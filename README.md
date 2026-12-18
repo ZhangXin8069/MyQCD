@@ -8,6 +8,13 @@ independent operator-construction and Feynman-diagram layers. Reference
 libraries are read-only Git submodules; GPL-3.0 or unlicensed upstream content is
 never copied.
 
+## Major direction
+
+The major direction of this library is to use strict Lean derivations to
+formalize and verify lattice QCD and the formal logic of broader theoretical
+physics. The SymPy audits below are the current executable baseline; Lean
+formalization is a declared direction, not a completed verification claim.
+
 ## Install
 
 ```bash

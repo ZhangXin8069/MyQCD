@@ -11,6 +11,13 @@ The package does not copy GPL-3.0 or unlicensed upstream source code. Reference
 libraries are read-only Git submodules; every implemented identity is asserted
 independently in the test suite.
 
+## Major direction
+
+MyQCD's major direction is to use strict Lean derivations to formalize and
+verify lattice QCD and the formal logic of broader theoretical physics. The
+current SymPy audit layer is the executable baseline; Lean proofs are a
+declared direction and are not yet claimed as verified here.
+
 ## Module map
 
 | Module | Purpose |

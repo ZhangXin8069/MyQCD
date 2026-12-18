@@ -3,7 +3,8 @@
 ## 项目边界
 
 - 本库的核心定位是解释 `refer/git-rep/PyQCD/` 中的物理，专注 QCD，尤其是格点
-  QCD、胶子算符、梯度流、重正化、匹配和 TMD-PDF。主包 `myqcd/` 提供可执行公式
+  QCD、胶子算符、梯度流、重正化、匹配和 TMD-PDF。本库的大方向是使用严格的
+  Lean 推导加验证格点 QCD 或更多理论物理领域的形式化逻辑。主包 `myqcd/` 提供可执行公式
   审计；`docs/` 保存物理说明与报告；`refer/papers/`、`refer/books/` 保存本地
   LaTeX 文献辅助；`skills/` 保存维护技能；`logs/` 保存机器证据；`data/` 保存
   不入库的运行数据。

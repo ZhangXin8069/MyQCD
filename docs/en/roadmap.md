@@ -1,5 +1,12 @@
 # Roadmap
 
+## Major direction
+
+The library's major direction is to use strict Lean derivations to formalize
+and verify lattice QCD and the formal logic of broader theoretical physics.
+Lean formalization is a declared direction, not a completed verification
+claim.
+
 The current checkpoint is an exact algebraic audit layer. The next content
 targets, in dependency order:
 

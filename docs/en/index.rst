@@ -2,7 +2,8 @@ myqcd
 =====
 
 Executable audits for lattice-QCD formulas, operator construction, and Feynman
-diagram structure.
+diagram structure, with a major direction of strict Lean formalization and
+verification for lattice QCD and broader theoretical physics.
 
 .. code-block:: bash
 
