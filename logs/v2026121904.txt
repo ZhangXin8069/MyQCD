@@ -1,0 +1,100 @@
+[日志元数据]
+日志类型: final
+生成时间: 2026-12-19 04:33:52 +0800
+批次: refer更新+方向文档+环境技能
+主任务: 更新 refer/git-rep、新增 myqcd-env-scnq 与 Lean 形式化大方向
+触发原因: 任务完成
+摘要: 子模块更新 PyQCD 0.5.21/feyncalc；Agent1 377 passed；新增 Lean 形式化大方向；Lean 4.33.0 经 mamba 安装；mathlib cache get 因 leantar 0.1.19 失败
+Git 根目录: /public/home/scnq0utpop/MyQCD
+
+## 关键日志
+### S1 — refer/git-rep 子模块更新
+- 目标: 更新本库 refer/git-rep 子模块，跳过网络阻塞项。
+- 命令/操作: `git submodule update --init --remote --depth 1 -- <path>`；GitHub 失败时设 `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/1.1` 重试。
+- 关键输出: PyQCD `2e6c868f...`→`cb38a0b6...`（0.5.21）；feyncalc `1ee48009...`→`409416c5...`；LQCD_Wickcontraction_reduce、RGBeta、pyfeyn2、pyfeyngen、syhep 均检出 `--remote` 当前 HEAD（与映射一致）；`git submodule status` 7 个子模块均已初始化；`refer/git-rep/README.md` 更新提交与日期。
+- 退出码: 全部最终成功（syhep 首次连接失败，HTTP/1.1 重试成功）。
+
+### S2 — MyQCD 专属环境技能与 Agent1 / mamba Lean / mathlib 配置
+- 目标: 参考 `~/PyQCD/skills/pyqcd-env-scnq` 新建 `skills/myqcd-env-scnq`，专用计算分区改 `Agent1`，用环境 mamba 配置 Lean/mathlib 并记录经验。
+- 命令/操作:
+  - 实测 `sinfo -p Agent1` / `scontrol show partition Agent1`：75 节点，32 核，126500 MB，无 GRES，Default/MaxTime=1 天，DefMemPerCPU=3569。
+  - `python -m pip install -q pytest` → pytest 9.2.0。
+  - `CONDA_PKGS_DIRS=$PWD/data/conda-pkgs mamba create -y -n lean4 -c conda-forge lean4` → Lean 4.33.0 / Lake 5.0.0-src+5da8a13。
+  - 创建 `data/lean/myqcd_lean`（toolchain `v4.33.0`，mathlib tag `v4.33.0` commit `db584cd6...`），按 mathlib `lake-manifest.json` 固定检出 8 个依赖并生成项目 manifest。
+  - `lake exe cache get` → 下载 8690 个 `.ltar`（约 171 MB）后全部解压失败：`leantar 0.1.19` 报 `bad .ltar file`（不支持 mathlib v4.33.0 LTR3 新编码）。
+  - 官方 Lean 4.33.0 tarball 已下载并抽出 `leantar` 到 `data/lean/official_extract/lean-4.33.0-linux/bin/leantar`，但执行许可被拒，未运行验证。
+- 关键输出: 写入 `skills/myqcd-env-scnq/{SKILL.md,AGENTS.md,references/environment-facts.md,references/lean-mathlib.md,scripts/agent1_job_template.sh}`；`skills/AGENTS.md` 登记；`.gitignore` 增加 `!*.sh`；`bash -n` 通过。
+- 退出码: 技能脚本 0；Lean 环境安装 0；mathlib cache get 1（未解决）。
+
+### S3 — 新增大方向
+- 目标: 新增“使用严格的 Lean 推导加验证格点 QCD 或更多理论物理领域的形式化逻辑”。
+- 命令/操作: 更新 `AGENTS.md`、`README.md`、`README.zh-CN.md`、`docs/en/index.rst`、`docs/en/overview.md`、`docs/en/roadmap.md`、`docs/zh/index.rst`、`docs/zh/overview.md`、`docs/zh/roadmap.md`。
+- 关键输出: 中英文均声明该大方向，并明确当前 SymPy 审计为可执行基线、Lean 形式化是已声明方向，不宣称已完成形式化验证。
+- 退出码: 0。
+
+### S4 — 验证与环境操作
+- 命令/操作: 提交 Agent1 作业 `131889477`（完整 pytest，8 CPU，13:37）、`131892957`（三个审计入口，3:12）、`131893798`（Sphinx `-W` 中英双站，1:03）、`131894245`（模板 lean 模式最小项目，0:20）。
+- 关键输出: pytest `377 passed, 1 warning in 792.19 s`；`python -m myqcd` status `verified_core_with_unparsed_inventory`（50 篇/402 文件/2263 公式）；operator_audit `verified` 54/54；pyqcd_theory_audit `verified_with_unverified_boundaries` 9 structural failed 0 missing 0；Sphinx 两站 `build succeeded.`；模板 lean 模式 `Build completed successfully (4 jobs).`。
+- 退出码: 全部 COMPLETED ExitCode 0。
+
+## 验证与证据
+- 完整测试：Agent1 作业 131889477，`--cpus-per-task=8`，`AllocTRES billing=8,cpu=8,mem=28552M,node=1`，日志 `data/tmp/myqcd-test-131889477.log` 末行 `377 passed, 1 warning in 792.19 s (0:13:12)`。
+- 审计：作业 131892957，`data/tmp/myqcd-audit-131892957.log` 中 `python -m myqcd`、`operator_audit`（54 checks, 0 failed）、`pyqcd_theory_audit`（overall_passed true）均为 verified 状态；输出 JSON 位于 ignored `logs/data/`。
+- 文档构建：作业 131893798，`data/tmp/docs-build-131893798.log` 中英文均 `build succeeded.`。
+- 格式与静态检查：`form-audit.sh --strict --quiet` 仅 8 条既有 `DOC_EXTENSION` 警告（docs/en|zh 的 `.readthedocs.yaml`、`conf.py`、`index.rst`、`requirements.txt`），无本次新增告警，退出码 1；`git diff --check` 退出码 0；`python -m compileall -q myqcd` 退出码 0；`bash -n skills/myqcd-env-scnq/scripts/agent1_job_template.sh` 通过。
+- Lean：`lean --version` = 4.33.0，`lake --version` = 5.0.0-src+5da8a13；`lean Smoke.lean` 成功（登录 10.66 s / Agent1 67.73 s，受 parastor 缺页影响）。
+- 未验证：`lake exe cache get` 解压失败（`leantar 0.1.19` 不支持 LTR3 新编码）；`lake build` 未验证；官方 toolchain 的 leantar 未执行（许可被拒）。
+- 远端：本地 3 个提交已生成，尚未推送（见后续步骤）。
+
+## 变更与产物
+- `refer/git-rep/PyQCD`、`refer/git-rep/feyncalc` 指针更新；`refer/git-rep/README.md` 更新。
+- 新技能 `skills/myqcd-env-scnq/`（5 个文件）。
+- `skills/AGENTS.md`、`.gitignore`、`AGENTS.md`、`README.md`、`README.zh-CN.md`、`docs/en/`、`docs/zh/` 的大方向与索引更新。
+- 本地环境：base pip pytest 9.2.0；mamba 环境 `lean4`；`data/conda-pkgs`、`data/lean/myqcd_lean`、`data/tmp/*`（全部 Git 忽略）。
+
+## 风险、限制与下一步
+- 阻塞：mathlib 缓存解压需要更新版 `leantar`；当前 conda-forge `lean4 4.33.0` 的 0.1.19 失败。可选项：获授权执行已下载官方 toolchain 的 leantar，或安装提供新版 leantar 的渠道；在此之前 `lake build` 保持 `unverified`。
+- 待推送：`origin/main` 落后本地 3 个提交（`2fc58f1`、`7175944`、`a809b7f`）；需普通推送验证。
+- 8 条 form-audit `DOC_EXTENSION` 告警为仓库既有问题，本次未修改 docs 构建入口。
+- 专用 100s 轮询监控器已派发（Monitor task `b3ichfm8u`，30 分钟自动到期）。
+
+## 用户输入指令
+更新本库refer/git-rep[网络阻塞的子库则跳过],并参考[~/PyQCD/skills/pyqcd-env-scnq],编辑本库专属的[skills/myqcd-env-scnq](专用计算节点调整为'Agent1',同时利用环境中的mamba配置lean/mathlib,并将配置经验写入此skill),新增本库的大方向:"使用严格的lean推导加验证格点QCD或更多理论物理领域的形式化逻辑"
+派发一个针对此代理的专用100s轮询监控器:"继续推进"
+继续
+
+## Agent 全文报告
+--- report begin ---
+## 改动内容
+
+1. **更新 `refer/git-rep` 子模块**：`PyQCD` 更新到 `cb38a0b6e7f29c69572267e13b7127bd9a4dfa47`（0.5.21），`feyncalc` 更新到 `409416c5aeef552ad9e04c5027831f03fba18d75`；其余 5 个子模块已检出上游当前 HEAD（与固定提交一致，`syhep` 经 HTTP/1.1 重试后成功初始化）。同步更新 `refer/git-rep/README.md`。
+2. **新增专属技能 `skills/myqcd-env-scnq/`**：包含 `SKILL.md`、`AGENTS.md`、`references/environment-facts.md`、`references/lean-mathlib.md` 与可执行模板 `scripts/agent1_job_template.sh`（`test`/`audit`/`lean` 三模式）；专用计算分区统一为 `Agent1`（75 节点 × 32 核 × 126500 MB，无 GRES）；记录 mamba 安装 Lean 4.33.0、mathlib v4.33.0 项目配置与踩坑。`skills/AGENTS.md` 登记技能，`.gitignore` 补 `!*.sh` 以允许跟踪脚本。
+3. **新增本库大方向**：在 `AGENTS.md`、`README.md`、`README.zh-CN.md`、`docs/en|zh/{index.rst,overview.md,roadmap.md}` 写入“使用严格的 Lean 推导加验证格点 QCD 或更多理论物理领域的形式化逻辑”，并明确 Lean 形式化是已声明方向、不宣称当前已完成形式化验证。
+4. **环境配置**：base 通过 pip 补装 pytest 9.2.0；通过 `CONDA_PKGS_DIRS=$PWD/data/conda-pkgs mamba create -n lean4 -c conda-forge lean4` 安装 Lean 4.33.0 / Lake 5.0.0-src+5da8a13；创建 `data/lean/myqcd_lean` 并固定 mathlib tag `v4.33.0` 及 8 个依赖 commit。
+
+## 推理依据
+
+- 子模块是只读源码事实源，更新时用 `git submodule update --init --remote --depth 1`；GitHub 在本机 HTTP/2 下间歇连接失败/挂起，`http.version=HTTP/1.1` 后通过。
+- `sinfo`/`scontrol` 证实 `Agent1` 是 SC 集群专用计算分区；登录节点共享且 shell 亲和性仅 2 CPU，完整 377 项 pytest 在登录节点 >300 s 未完成，在 `Agent1 --cpus-per-task=8` 实测 13:12，符合“专用计算节点调整为 Agent1”的要求。
+- mamba 默认包缓存 `~/miniforge3/pkgs` 存在 2177 个软链被物化为普通文件的问题，新建隔离 `CONDA_PKGS_DIRS` 可规避；conda-forge `lean4 4.33.0` 的 toolchain 与 mathlib tag `v4.33.0` 完全匹配，而 mathlib `master`（`v4.38.0-rc1`）不匹配。
+- `lake exe cache get` 失败根因已定位为 conda-forge 自带的 `leantar 0.1.19` 不支持 mathlib v4.33.0 LTR3 缓存的新 output hash 编码；未通过执行未经授权的第三方二进制绕过，故 `lake build` 保留为 `unverified`。
+- 证据边界：大方向仅是方向声明；SymPy 审计结果只代表已执行代数与结构检查，不外推到形式化证明或非微扰结论。
+
+## 验证结果
+
+| 项 | 结果 |
+|---|---|
+| Agent1 pytest（作业 131889477） | **377 passed, 1 warning in 792.19 s（0:13:12）**，COMPLETED ExitCode 0 |
+| Agent1 审计（作业 131892957） | `python -m myqcd` `verified_core_with_unparsed_inventory`（50 papers / 402 files / 2263 formulas）；`operator_audit` 54/54；`pyqcd_theory_audit` `verified_with_unverified_boundaries`，9 structural，0 failed / 0 missing；COMPLETED ExitCode 0 |
+| Sphinx `-W` 双语构建（作业 131893798） | 中英文均 `build succeeded.`，COMPLETED 1:03 ExitCode 0 |
+| 模板 lean 模式（作业 131894245） | 最小项目 `Build completed successfully (4 jobs).`，COMPLETED 0:20 ExitCode 0 |
+| Lean 工具链 | `Lean (version 4.33.0, commit 5da8a13c...)`；`Lake version 5.0.0-src+5da8a13`；冒烟定理输出 `one_plus_one : 1 + 1 = 2` |
+| 格式/静态 | `git diff --check` 通过；`compileall` 通过；`bash -n` 通过；`form-audit --strict --quiet` 仅有 8 条仓库既有 `DOC_EXTENSION` 警告（docs 构建入口），无本次新增发现 |
+| mathlib 缓存 / `lake build` | **未通过/未验证**：`lake exe cache get` 下载 8690 个 `.ltar`（约 171 MB）后 `leantar 0.1.19` 全部报 `bad .ltar file`（0 解压）；`lake build` 未运行成功 |
+
+## 后续步骤
+
+1. **解除 mathlib 缓存阻塞**：需要授权执行新版 `leantar`（官方 Lean 4.33.0 tarball 已下载并抽出 `data/lean/official_extract/lean-4.33.0-linux/bin/leantar`，但本轮执行被拒；或改用提供新版 leantar 的渠道）。授权后可重跑 `lake exe cache get` 与 `lake build`，再补测 `MyQcdLean`。
+2. **Git 推送**：本地已提交 3 个提交（`2fc58f1` 子模块、`7175944` 大方向文档、`a809b7f` 新技能），需执行普通 `git push origin main`；本轮尚未推送。
+3. 如不再需要，可停用每 100 s 的“继续推进”监控器（task `b3ichfm8u`）。
+--- report end ---
