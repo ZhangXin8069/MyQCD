@@ -1,0 +1,100 @@
+[日志元数据]
+日志类型: final
+生成时间: 2026-12-25 08:52:43 +0800
+批次: refer-update-comp
+主任务: 更新参考子库 refer/git-rep
+触发原因: 任务完成
+摘要: PyQCD 更新至 0.5.22（9c98d9cb）、feyncalc 恢复至 409416c5；README 同步；提交 f0096ae 已推送；377 passed
+Git 根目录: /home/zhangxin/MyQCD
+
+## 关键日志
+### S1 — 盘点参考子库
+- 目标: 更新 refer/git-rep 参考子库
+- 命令/操作: 检查 .gitmodules、git submodule status、各子模块 remote/branch、refer/git-rep/README.md 与上次日志 v2026121904
+- 关键输出: 7 个子模块；PyQCD 工作树 2e6c868(dev37) 落后于记录的 cb38a0b（本地对象缺失）；feyncalc 工作树 1ee4800 落后于记录的 409416c；其余 5 个已在记录提交
+- 退出码: 0
+- 证据与判断: 上游 PyQCD origin/main 已重写，远端 HEAD 9c98d9cb（0.5.22）；需拉取并修正 PyQCD 指针，恢复 feyncalc 工作树
+
+### S2 — 拉取与更新
+- 命令/操作: 以 GIT_CONFIG http.version=HTTP/1.1 执行 `git submodule update --init --remote --depth 1 -- refer/git-rep/PyQCD`；对 feyncalc 同样操作并重试（首次 GitHub 连接超时 rc=128，第二次成功）
+- 关键输出: PyQCD 检出 9c98d9cb1b8e388a81dd113697955f971461af78（0.5.22）；feyncalc 检出 409416c5aeef552ad9e04c5027831f03fba18d75；其余 5 个经 ls-remote 核对为远端 HEAD 未变
+- 退出码: 0
+- 证据与判断: pyqcd 导入输出 0.5.22；各工作树 clean；README 固定提交表逐项匹配
+
+### S3 — 文档、提交与验证
+- 命令/操作: 更新 refer/git-rep/README.md；git add refer/git-rep/PyQCD refer/git-rep/README.md；git commit；git push origin main；运行 compileall、myqcd 审计、operator_audit、pyqcd_theory_audit、完整 pytest、form-audit、git diff --check
+- 关键输出: 提交 f0096ae 已推送（de7ddc6..f0096ae）；pytest 377 passed in 258.75 s；operator 54/54；theory overall_passed true；audit rc=0
+- 退出码: 0
+- 证据与判断: 参考子库更新不影响 MyQCD 现有来源映射与测试
+
+## 验证与证据
+- 测试/检查: submodule status/README 提交表核对、工作树 clean 检查、pyqcd 导入、compileall、myqcd/operator_audit/pyqcd_theory_audit、完整 pytest、form-audit、git diff --check
+- 结果: 7 子模块指针与 README 一致；377 passed；operator 54/54 verified；theory verified_with_unverified_boundaries overall_passed=true；form-audit rc=0（仅既有 docs 8 条 DOC_EXTENSION 警告）；diff check rc=0；已推送 f0096ae
+- 未验证项: 未运行 PyQCD 子模块自身完整测试/构建；仅验证 MyQCD 侧回归与导入
+
+## 变更与产物
+- 文件: refer/git-rep/PyQCD（gitlink）、refer/git-rep/README.md（更新记录）；提交 f0096ae
+- 产物: 参考子库更新与远端同步；日志文件（未提交）
+- 未改动范围: 子模块内部文件、myqcd/、docs/、skills/；未改变 LICENSE/吸收边界
+
+## 风险、限制与下一步
+- 风险: PyQCD 0.5.22 相对 0.5.21 变更很大，新内容若需引用应按 absorb 流程审核
+- 阻塞: 无；GitHub 间歇超时已通过重试解决
+- 下一步: 无需追加操作；如吸收新版本内容另开任务
+
+## 用户输入指令
+更新参考子库
+本环境为'comp'[computer]不是scnq!
+
+## Agent 全文报告
+--- report begin ---
+# 参考子库更新报告
+
+身份：{代码}。环境确认：本机为 `comp`（主机名 `ZhangXin-Computer`，16 逻辑核），
+不是 SC 集群/`scnq`；本轮所有拉取、校验均在本地 `comp` 完成。
+
+## 改动内容
+
+- `PyQCD` 子模块：上游 `origin/main` 已重写，当前 HEAD `9c98d9cb1b8e388a81dd113697955f971461af78`
+  （`pyqcd.__version__ = 0.5.22`）；工作树由 `2e6c868f...`（dev37）更新至该提交，并更新
+  超级项目 gitlink（此前记录的 `cb38a0b6...` 在本地对象库不存在）。
+- `feyncalc` 子模块：工作树由旧的 `1ee48009...` 恢复为超级项目已记录的
+  `409416c5aeef552ad9e04c5027831f03fba18d75`（上游 `origin/master` 当前 HEAD），
+  gitlink 无需变动。
+- 其余 5 个子模块（`LQCD_Wickcontraction_reduce`、`RGBeta`、`pyfeyn2`、`pyfeyngen`、
+  `syhep`）核对为上游当前 HEAD，与登记一致，未改动。
+- `refer/git-rep/README.md`：更新 PyQCD 固定提交并追加 2026-12-25 更新记录。
+- 本地提交 `f0096ae`（`chore(refer): update PyQCD submodule to 0.5.22`）并普通推送至
+  `origin/main`（`de7ddc6..f0096ae`）。
+
+## 推理依据
+
+- 按 `refer/AGENTS.md` 与 `refer/git-rep/README.md` 维护边界：子模块只读、先检查
+  本地状态与上游差异、保留许可证与固定提交记录；不修改子模块内部文件。
+- 网络使用 `http.version=HTTP/1.1` 与重试；GitHub 偶发连接超时后重试成功。
+- `PyQCD` 版本变化很大（0.5.21→0.5.22，上游历史被重写），因此用本地审计与完整
+  pytest 验证 MyQCD 对参考树的引用没有被破坏。
+
+## 验证结果
+
+- `git submodule status`：7 个子模块均已初始化且指针与 `refer/git-rep/README.md`
+  固定提交表逐项一致；`PyQCD` HEAD `9c98d9cb...`、`feyncalc` HEAD `409416c5...`；
+  所有子模块工作树干净；`python3 -c "import pyqcd"` 报 `0.5.22`。
+- `python -m compileall -q myqcd`：exit=0。
+- `python -m myqcd`：exit=0。
+- `python -m myqcd.operator_audit --root .`：`status=verified`，54/54 通过。
+- `python -m myqcd.pyqcd_theory_audit --root .`：`status=verified_with_unverified_boundaries`，
+  `overall_passed=true`，9 个结构审计，0 failed / 0 missing。
+- `python -m pytest -q`（comp 本机）：**377 passed in 258.75 s（0:04:18）**，exit=0。
+- `form-audit.sh --root /home/zhangxin/MyQCD --quiet` exit=0（仅既有 `docs/` 8 条
+  `DOC_EXTENSION` 警告）；`git diff --check` exit=0。
+- 未验证项：未执行 PyQCD 自身的完整测试/构建（本轮只做 MyQCD 侧回归与导入检查）；
+  SC 集群 mathlib 等其他环境事项不在本轮范围。
+
+## 后续步骤
+
+1. 参考子库更新已提交并推送；无待处理阻塞。
+2. 若需吸收 PyQCD 0.5.22 新内容，另开 `~absorb` 任务评估许可证与 SHA-256 快照边界，
+   不要把上游源码复制进 `myqcd/` 或 `docs/`。
+3. 本轮生成的任务日志（以及此前未归档日志）尚未提交，可按需另行 `docs(log)` 归档。
+--- report end ---

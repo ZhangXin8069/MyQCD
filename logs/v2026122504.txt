@@ -1,0 +1,116 @@
+[日志元数据]
+日志类型: final
+生成时间: 2026-12-25 04:52:55 +0800
+批次: lean-intro
+主任务: 简述 Lean 入门
+触发原因: 任务完成
+摘要: Lean 4 入门知识简述；核实本机无 Lean 工具链，引用 SC 集群实测现状
+Git 根目录: /home/zhangxin/MyQCD
+
+## 关键日志
+### S1 — 路由、技能读取与事实核对
+- 目标: 简述 Lean 入门
+- 命令/操作: 读取 auto/all/log/myqcd-env-scnq 的 SKILL.md；检查本机 Lean 工具链与 data/lean
+- 关键输出: `command -v lean lake elan` 无输出；`data/lean` 不存在
+- 退出码: 0
+- 证据与判断: 当前 WSL 环境未安装 Lean；SC 集群环境事实引自 myqcd-env-scnq 的 2026-12-19 实测记录，不冒充本机验证
+
+## 验证与证据
+- 测试/检查: 工具链存在性检查、工作区目录检查
+- 结果: 本机无 lean/lake/elan、无 data/lean；未执行 Lean 编译或测试
+- 未验证项: 本机 Lean 安装与 mathlib 构建（本机未安装；SC 集群 mathlib 构建亦为 unverified）
+
+## 变更与产物
+- 文件: logs/ 下本次 final 日志与 logs/AGENTS.md 索引条目
+- 产物: data/tmp/lean-intro-report.md（临时草稿）；面向用户的 Lean 入门简述
+- 未改动范围: myqcd/、docs/、skills/、refer/ 均未改动
+
+## 风险、限制与下一步
+- 风险: 若直接以未固定版本的 mathlib 开工，易遇到 Lean 与 mathlib 版本错配
+- 阻塞: 本机未装 Lean 工具链；SC 集群 mathlib 缓存受 leantar 0.1.19 限制
+- 下一步: 本机可先安装 elan 并用最小 Smoke.lean 验证；SC 集群先解决 leantar/LTR3 缓存问题再跑 lake build
+
+## 用户输入指令
+简述lean入门
+
+## Agent 全文报告
+--- report begin ---
+# Lean 4 入门简述
+
+## 1. Lean 是什么
+
+- Lean 4 既是一门依赖类型函数式编程语言，也是一个交互式定理证明器。
+- 逻辑基础是归纳构造演算（CIC），核心思想是 Curry–Howard 对应：**命题 = 类型，证明 = 该类型的项**。`Prop` 是命题的类型，`Type` 是数据/程序的类型。
+- 用户写证明项或 tactic，elaborator 生成完整证明项，最后由很小的内核（kernel）检查；因此信任基相对小。
+- 主要生态是 mathlib4（大型数学形式化库）；也可用于程序正确性证明与物理理论形式化。
+
+## 2. 最小语法
+
+```lean
+-- 命题即类型，证明即项（term mode）
+theorem add_comm' (a b : Nat) : a + b = b + a :=
+  Nat.add_comm a b
+
+-- tactic mode
+example (n : Nat) : n + 0 = n := by
+  simp
+
+-- 归纳类型与结构体
+inductive Color where
+  | red | green | blue
+
+structure Vec2 where
+  x : Int
+  y : Int
+
+#check Nat.add_comm     -- 查看类型
+#eval 2 + 3             -- 求值（仅可执行定义）
+```
+
+- `def` 定义数据/函数，`theorem` / `lemma` 陈述并证明命题，`example` 仅做匿名演示。
+- 两种主要证明风格：term mode 直接构造证明项；tactic mode 用 `by` 后逐步变换目标状态（编辑器 infoview 实时显示目标与假设）。
+
+## 3. 常用 tactic
+
+- 基础：`intro`、`exact`、`apply`、`rw`、`rfl`、`cases`、`induction`、`constructor`、`calc`
+- 自动化/算术：`simp`、`decide`、`norm_num`、`omega`、`ring`、`linarith`、`aesop`
+- 引理搜索提示：`simp?`、`exact?`、`apply?`（mathlib 环境中可用）
+- `sorry` 能让文件通过编译但留下警告，表示证明尚未完成。
+
+## 4. 工具链与项目
+
+- `elan`：Lean 工具链管理器；项目用 `lean-toolchain` 固定版本（如 `leanprover/lean4:v4.33.0`）。
+- `lake`：构建与依赖管理（`lakefile.toml` / `lakefile.lean`、`lake-manifest.json`、`.lake/`）。
+- `mathlib4`：大型数学库，`import Mathlib`；预编译缓存通过 `lake exe cache get` 获取。**Lean 版本与 mathlib tag 必须严格匹配。**
+- 典型流程：
+
+```bash
+lake new myproj math    # 生成 mathlib 模板项目
+cd myproj
+lake exe cache get      # 下载预编译 .olean（需网络与匹配的工具链）
+lake build              # 构建项目
+```
+
+- 主流工作方式是 VS Code + Lean 4 扩展（infoview、即时错误与目标状态）。
+
+## 5. 学习路径（建议顺序）
+
+1. `Theorem Proving in Lean 4`（TPIL4）或 Natural Number Game：类型、命题、量词、归纳与 tactic 基础。
+2. `Functional Programming in Lean`：补 Lean 语法、代数数据类型、类型类与元编程基础。
+3. `Mathematics in Lean`：在 mathlib 中实战，熟悉 `simp`/`rw` 与库搜索。
+4. 小组件练手：唯一性证明、群/环基本引理、矩阵与迹恒等式，再过渡到本库 QCD 对象（有限维李代数、规范群恒等式、格点定义、重正化代数关系）。
+5. 参考资源：Lean 4 官方文档与 Language Reference、Mathlib API 文档、Loogle/Moogle 引理搜索。物理专用形式化库仍处早期，引用前核对版本与成熟度。
+
+## 6. 常见坑
+
+- **版本错配**：`lean-toolchain` 与 mathlib tag 不一致会导致构建/缓存错误；固定匹配版本，不要写 `master`。
+- 首次拉取 mathlib 与缓存体积大、耗时长；clone 中断易留脏工作树，建议新目录重试，不要中途杀进程。
+- 调用 `lake exe cache get` 时需保证 `lean` 在 `PATH` 中（`leantar` 依赖 sysroot 查找）。
+- 不要手改 `.lake/packages`；依赖声明放在 lakefile。
+- 提交前检查 `sorry`；`#print axioms 定理名` 可查看证明依赖的公理。
+
+## 7. 本机与 MyQCD 现状（经核对）
+
+- 当前环境检查：`command -v lean lake elan` 无输出，`data/lean/` 不存在——本机尚未安装 Lean 工具链，本次未运行任何 Lean 验证。
+- SC 集群已实测记录（见技能 `myqcd-env-scnq`，2026-12-19）：mamba 环境 `lean4` 中为 Lean 4.33.0 / Lake 5.0.0，mathlib 固定 `v4.33.0`，项目位于 `data/lean/myqcd_lean`；已知阻塞为 conda-forge 自带 `leantar 0.1.19` 无法解压 mathlib `v4.33.0` 的 LTR3 缓存，`lake exe cache get` 报 `bad .ltar file`，`lake build` 仍为 `unverified`。
+--- report end ---

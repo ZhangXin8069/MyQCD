@@ -241,3 +241,27 @@
 - 关键内容: 子模块更新 PyQCD 0.5.21/feyncalc；Agent1 377 passed；新增 Lean 形式化大方向；Lean 4.33.0 经 mamba 安装；mathlib cache get 因 leantar 0.1.19 失败
 - 验证: path, size, required sections, conflict markers
 - 批次状态: complete
+## lean-intro - final - 2026-12-25 04:52:55 +0800
+- 主任务: 简述 Lean 入门
+- 日志文件: logs/v2026122504.txt
+- 文件大小: 6010 bytes
+- 触发原因: 任务完成
+- 关键内容: Lean 4 入门知识简述；核实本机无 Lean 工具链，引用 SC 集群实测现状
+- 验证: path, size, required sections, conflict markers
+- 批次状态: complete
+## lean-docs - final - 2026-12-25 05:38:23 +0800
+- 主任务: 创建 skills/lean-docs：Lean 4 整理文档与示例
+- 日志文件: logs/v2026122505.txt
+- 文件大小: 8836 bytes
+- 触发原因: 任务完成
+- 关键内容: 新增 Lean 4 中文文档 7 篇与 7 个示例；全部示例在官方 4.33.0+mathlib v4.33.0 下编译通过；记录来源与验证状态
+- 验证: path, size, required sections, conflict markers
+- 批次状态: complete
+## refer-update-comp - final - 2026-12-25 08:52:43 +0800
+- 主任务: 更新参考子库 refer/git-rep
+- 日志文件: logs/v2026122508.txt
+- 文件大小: 6366 bytes
+- 触发原因: 任务完成
+- 关键内容: PyQCD 更新至 0.5.22（9c98d9cb）、feyncalc 恢复至 409416c5；README 同步；提交 f0096ae 已推送；377 passed
+- 验证: path, size, required sections, conflict markers
+- 批次状态: complete

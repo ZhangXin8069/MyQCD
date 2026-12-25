@@ -1,0 +1,123 @@
+[日志元数据]
+日志类型: final
+生成时间: 2026-12-25 05:38:23 +0800
+批次: lean-docs
+主任务: 创建 skills/lean-docs：Lean 4 整理文档与示例
+触发原因: 任务完成
+摘要: 新增 Lean 4 中文文档 7 篇与 7 个示例；全部示例在官方 4.33.0+mathlib v4.33.0 下编译通过；记录来源与验证状态
+Git 根目录: /home/zhangxin/MyQCD
+
+## 关键日志
+### S1 — 调研与设计
+- 目标: 在 skills/lean-docs 中建立完整、整理优化后的 Lean 4 文档并附各种应用实例
+- 命令/操作: 抓取 leanprover-community.github.io、mathlib.org 及官方文档页（learn、documentation、module-system、quickstart、reference、mathlib overview、linear algebra 等）；读取 skills/form、skill-creator、myqcd-env-scnq 规范与实测记录
+- 关键输出: 确定 7 个 reference 主题 + 7 个示例 + SKILL/AGENTS/README 的分层结构；记录来源 URL 与抓取日期 2026-12-25
+- 退出码: 0
+- 证据与判断: 在线 Language Reference 覆盖 4.38.0-rc2，而本库实测为 4.33.0，需在文档中标注版本差异
+
+### S2 — 示例编写与工具链校验
+- 目标: 所有示例可实际编译
+- 命令/操作: 在 data/tmp/lean-docs-check 下载官方 Lean 4.33.0 release（commit d8b18978...），lake update 拉取 mathlib v4.33.0（commit db584cd6...），解压 8690 个缓存文件，逐个编译 7 个示例
+- 关键输出: 01/07 核心示例 exit=0；02–06 mathlib 示例 lake env lean exit=0；verify.log 已保存
+- 退出码: 0
+- 证据与判断: 修正了归纳示例未用 ih、exists 后多余 norm_num、Point update 非定义等价、Fintype deriving 报错、continuity 对幂函数失败、commutator 与 Mathlib 重名等问题
+- 注意: 首次 lake update 因 GitHub 超时失败（curl 28），重试后成功；临时项目与下载全部位于 data/tmp，未入 Git
+
+### S3 — 文档、索引与跟踪边界
+- 目标: 完成文档、索引与可跟踪性
+- 命令/操作: 更新 skills/AGENTS.md 技能表；检查 .gitignore 发现 .lean 被 * 忽略，加入 !*.lean；运行本地链接、围栏、空白/冲突、form-audit、git diff --check 检查
+- 关键输出: skills/lean-docs 共 17 个文件；链接/围栏/空白 0 问题；form-audit exit=0（仅既有 8 条 docs DOC_EXTENSION 警告）；git diff --check exit=0
+- 退出码: 0
+- 证据与判断: 新增 .lean 现可被 Git 跟踪；data/tmp 仍被 data/.gitignore 忽略
+
+## 验证与证据
+- 测试/检查: 7 个 Lean 示例实际编译；grep sorry/admit；本地链接/围栏/空白/冲突检查；form-audit；git diff --check
+- 结果: 01–07 全部 exit=0；sorry/admit none；静态检查 0 问题；form-audit exit=0（仅既有 docs 警告）；diff check exit=0
+- 未验证项: SC 集群 conda lean4 4.33.0（leantar 0.1.19）的 mathlib 缓存/构建仍 unverified；本次为 WSL 官方 4.33.0 发布包临时校验；未跑全量 pytest（无 Python 改动）；文档内教学片段未逐个编译
+
+## 变更与产物
+- 文件: skills/lean-docs/{SKILL.md,AGENTS.md,references/*.md,examples/*.lean,examples/README.md}；skills/AGENTS.md；.gitignore
+- 产物: Lean 4 中文文档 7 篇、示例 7 个、来源/验证记录与技能索引
+- 未改动范围: myqcd/、docs/、refer/、测试代码；未创建 Git 提交
+
+## 风险、限制与下一步
+- 风险: 在线文档版本高于本库固定工具链；Mathlib API 随版本演进；物理/QCD 约定需逐项固定
+- 阻塞: SC 集群 mathlib 缓存受 leantar 0.1.19 限制，需更高版本 leantar/官方 toolchain 复验
+- 下一步: 审阅后按授权提交；在 SC 集群尝试官方 toolchain 验证 mathlib 构建；按 physics-qcd.md 推进 M1–M3 形式化
+
+## 用户输入指令
+在skills/lean-docs中完整给出的lean的整理并优化后的文档,在此skill中附上各种lean应用实例,参考源有但不唯一:"https://leanprover-community.github.io/"和"https://mathlib.org/"
+
+## Agent 全文报告
+--- report begin ---
+# skills/lean-docs 文档与示例包交付报告
+
+身份：{物理+代码}。已按用户要求创建 `skills/lean-docs`：一套完整、分层、可检索的
+Lean 4 中文文档（来自 leanprover-community.github.io、mathlib.org 及官方文档的整理，
+并附本库实测环境事实）和 7 个覆盖不同应用领域的 Lean 4 示例。
+
+## 改动内容
+
+新增 `skills/lean-docs/`（17 个文件）：
+
+- `SKILL.md`：技能入口、文档地图、核心原则、工作流程、错误处理与触发条件（150 行）。
+- `AGENTS.md`：本技能目录约束与导航。
+- `references/`：
+  - `language.md`：依赖类型、项与声明、归纳类型/结构体、类型类、命名空间、模块系统、宏/元编程基础；
+  - `proofs-and-tactics.md`：命题即类型、证明风格、tactic 速查、simp、自动化、归纳/calc、公理与 sorry 审计；
+  - `mathlib.md`：mathlib 结构、导入策略、命名与检索、代数/矩阵/分析/测度/Lie 代数覆盖、贡献规范；
+  - `toolchain.md`：安装路线、Lake 项目模板、版本配对、缓存/网络排障、SC 集群与当前环境实测；
+  - `physics-qcd.md`：QCD/格点形式化边界、约定、SU(2)/SU(N)、有限格点骨架与分阶段路线；
+  - `learning-resources.md`：学习路径、官方/社区资源链接、术语表、提问方式；
+  - `sources.md`：来源清单、抓取日期、版本口径与示例验证记录。
+- `examples/`：`README.md` + 7 个可运行示例：
+  - `01_core_basics.lean`（核心语法与证明，无 Mathlib）；
+  - `02_tactics.lean`（逻辑与算术 tactic）；
+  - `03_inductive_structures_classes.lean`（归纳类型、结构体、类型类）；
+  - `04_algebra_matrices.lean`（群引理、矩阵、迹与共轭）；
+  - `05_analysis.lean`（连续性、导数、序列极限）；
+  - `06_qcd_su2_example.lean`（Pauli 矩阵、交换子、迹、规范共轭不变的 SU(2) 代数骨架）；
+  - `07_metaprogramming.lean`（macro、syntax、elab 自定义 tactic）。
+
+同时修改：
+- `skills/AGENTS.md`：技能表新增 `lean-docs` 行；
+- `.gitignore`：扩展名白名单加入 `!*.lean`（原规则 `*` 会忽略所有 `.lean` 示例，必须放行才能跟踪）。
+
+未修改 `myqcd/`、`docs/`、`refer/` 等无关范围；未创建提交。
+
+## 推理依据
+
+- 文档结构采用渐进披露：`SKILL.md` 负责触发与导航，长内容按主题拆入 `references/`；
+  在线资料（Language Reference 抓取时覆盖 Lean 4.38.0-rc2）与本库固定工具链
+  （SC 集群实测 Lean 4.33.0 / mathlib v4.33.0）存在版本差，文档明确提醒以本机版本为准。
+- 物理/QCD 部分严格区分数值格点计算与 Lean 精确证明，写明约定（生成元归一化、`i` 因子、
+  链路方向、有限维先行），并给出从 SU(2)/矩阵恒等式到有限格点 plaquette、再到远期分析/
+  测度对象的分阶段路线。
+- 为验证示例，按 `data/` 落点规则在 `data/tmp/lean-docs-check/` 临时下载官方 Lean 4.33.0
+  release 工具链（commit `d8b18978...`）并配置 mathlib `v4.33.0`（commit `db584cd6...`）；
+  官方包自带 `leantar 0.1.20`，成功解压 8690 个 mathlib 缓存文件。
+
+## 验证结果
+
+- 全部 7 个示例实际编译通过（exit=0），证据保存在 `data/tmp/lean-docs-check/verify.log`：
+  - 核心：`lean 01_core_basics.lean`、`lean 07_metaprogramming.lean` 均 exit=0；
+  - Mathlib：`lake env lean` 运行 02–06 均 exit=0；
+  - 示例中 `sorry`/`admit` 搜索：none。
+- 文档检查：本地链接全部存在、代码围栏配对、行尾空白/冲突标记检查 0 问题；
+  `git diff --check` exit=0。
+- 格式审计 `form-audit.sh --root /home/zhangxin/MyQCD --quiet` exit=0，仅有本库 docs/
+  既有的 8 条 `DOC_EXTENSION` 警告（非本次引入）；新增文件因尚未 `git add` 不在其
+  `git ls-files` 检查范围，已按命名/扩展名规则人工核对。
+- 未验证项：SC 集群 conda `lean4 4.33.0`（`leantar 0.1.19`）的 mathlib 缓存仍为
+  `unverified`（本次校验用的是 WSL `data/tmp` 官方发布包，不能替代 SC 集群复验）；
+  未运行全量 pytest（本次无 Python 代码改动）；文档中少量教学性代码片段未逐个编译，
+  可运行示例全部以实际编译结果为准。
+
+## 后续步骤
+
+1. 审阅后按 `~form` 授权范围提交；若要更新验证状态，可把本次临时项目证据摘要同步到日志。
+2. SC 集群可尝试使用官方 4.33.0 toolchain（`leantar 0.1.20`）验证 mathlib 缓存与
+   `lake build`，解决 `myqcd-env-scnq` 记录的 `bad .ltar file` 阻塞。
+3. 按 `references/physics-qcd.md` 从 M1（SU(2) 矩阵恒等式）向 M3（有限格点 plaquette
+   与 Wilson loop 规范不变性）推进第一项可编译形式化成果。
+--- report end ---
