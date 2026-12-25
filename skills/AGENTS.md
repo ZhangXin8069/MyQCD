@@ -6,6 +6,7 @@
 | 技能 | 用途 |
 |---|---|
 | `form` | MyQCD 命名、目录、数据/日志边界、测试布局与 Git 交付格式治理 |
+| `lean-docs` | Lean 4 中文文档、语法/证明/mathlib/工具链参考、物理/QCD 形式化路线与可验证示例 |
 | `long-context-monograph` | 大体量只读资料的全量覆盖、分批评审、专著合并、LaTeX 与机器证据治理 |
 | `myqcd-release` | PyPI、Read the Docs、双语 README、算符/费曼图文档与 GitLab/Gitee 双远端发布 |
 | `myqcd-env-scnq` | SC 集群登录节点与 Agent1 专用计算分区、mamba 环境、Lean/mathlib 形式化工具链配置 |
