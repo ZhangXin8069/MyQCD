@@ -1,0 +1,112 @@
+[日志元数据]
+日志类型: final
+生成时间: 2026-12-26 11:23:01 +0800
+批次: pyqcd-absorb-20261226
+主任务: 更新参考子库并吸收 PyQCD 更新
+触发原因: 任务完成
+摘要: PyQCD 更新至 c3a788c（0.5.22）；181/181 吸收账本（adapt 6/reference-only 175）；新增 gluon_matching 与 bare-fit 统计规则；394 passed
+Git 根目录: /home/zhangxin/MyQCD
+
+## 关键日志
+### S1 — 更新参考子库并盘点变更
+- 目标: 更新 refer/git-rep 参考子库并吸收 PyQCD 更新内容
+- 命令/操作: 查询 7 个子模块远端 HEAD；更新 PyQCD 到 c3a788c5484b57378e1ab7b65ade47f913ba645e；读取 PyQCD 新短距/匹配核、bare_fit、契约与 onboarding 文档
+- 关键输出: 仅 PyQCD 更新（9c98d9cb→c3a788c5，版本 0.5.22，上游 origin/main 重写）；其余 6 个子模块核对未变
+- 退出码: 0
+- 证据与判断: 变更区间 181 文件（17 新增、164 修改），MIT 许可；构建 181 项全量吸收账本
+
+### S2 — 吸收适配与实现
+- 命令/操作: 新增 myqcd/gluon_matching.py；扩展 myqcd/statistics.py；新增理论审计记录与 17 项测试；更新双语文档/API 参考/README；生成 docs/absorb_pyqcd_20261226.md 与 data/runs/absorb/20261226-pyqcd/ledger.csv
+- 关键输出: adapt=6（胶子短距/匹配核、bare-fit、文档、两份契约测试参考值）；reference-only=175；reject=0；无秘密/外来执行
+- 退出码: 0
+- 证据与判断: MyQCD 原有树级匹配与 jackknife 统计缺口由独立 SymPy/标准库实现补齐，不复制 PyQCD 源码
+
+### S3 — 验证、提交与推送
+- 命令/操作: 运行 compileall、三入口审计、全量 pytest、form-audit、form-large-files-check、git diff --check；提交 74714ae 与 cfbdce8；归档本日志；普通推送
+- 关键输出: pytest 394 passed in 262.33 s；operator_audit 54/54；theory audit 10 structural、overall_passed=true、missing_sources=0；form-audit exit=0（仅既有 docs 8 条 DOC_EXTENSION）；diff check=0
+- 退出码: 0
+- 证据与判断: 参考子库更新与新吸收代码不破坏现有 394 项回归与来源映射
+
+## 验证与证据
+- 测试/检查: 全量 pytest、compileall、myqcd/operator_audit/pyqcd_theory_audit、docs 契约、form-audit、large-files、diff check、子模块/README 指针核对、181/181 账本
+- 结果: 394 passed；三入口全过；文档/格式/空白通过；无缺失来源；子模块指针与 README 一致
+- 未验证项: PyQCD 自身完整测试/CUDA/KUPL 构建、真实系综、两圈匹配核、未适配投影变体、Blending BI 管线、select_aic_candidates 全 fallback（均 reference-only）
+
+## 变更与产物
+- 文件: refer/git-rep/PyQCD；refer/git-rep/README.md；refer/git-rep/docs/pyqcd-physics-reference.md；docs/absorb_pyqcd_20261226.md；myqcd/gluon_matching.py；myqcd/statistics.py；myqcd/pyqcd_theory_audit.py；3 个双语文档与 2 个新测试文件；myqcd/README.md、__init__.py、API 参考
+- 产物: 提交 74714ae、cfbdce8；日志文件；忽略区账本 data/runs/absorb/20261226-pyqcd/
+- 未改动范围: PyQCD 子模块内部文件；其余 6 个参考子库；未触碰当前未涉及模块
+
+## 风险、限制与下一步
+- 风险: 上游 origin/main 连续重写，固定提交需以 README 与 gitlink 为准；reference-only 内容不得当作已验证吸收结果
+- 阻塞: 无
+- 下一步: 普通推送本日志提交；如需扩展 Blending BI / select_aic_candidates / 更多投影核，另立任务
+
+## 用户输入指令
+更新参考子库,吸收更新的参考子库
+
+## Agent 全文报告
+--- report begin ---
+# PyQCD 参考子库更新与吸收报告
+
+身份：{物理+代码}。本机为 `comp`（`ZhangXin-Computer`），不是 SC 集群/`scnq`。
+
+## 改动内容
+
+- 更新 `refer/git-rep/PyQCD` 子模块：从 `9c98d9cb...` 更新到
+  `c3a788c5484b57378e1ab7b65ade47f913ba645e`（版本仍为 0.5.22，上游
+  `origin/main` 再次重写）；同步 `refer/git-rep/README.md` 与
+  `refer/git-rep/docs/pyqcd-physics-reference.md` 的固定提交和参考入口。
+- 新增 `docs/absorb_pyqcd_20261226.md`：对 PyQCD 更新区间 181 个变更路径
+  （17 新增、164 修改）建立全量吸收矩阵；逐文件处置账本在
+  `data/runs/absorb/20261226-pyqcd/ledger.csv`（`data/` 已忽略）：
+  `adapt=6`、`reference-only=175`，无 `reject`，所有 candidate 唯一处置。
+- 新增 `myqcd/gluon_matching.py`：独立 SymPy 实现胶子局域短距 OPE/投影/
+  `Z_MS`/局域混合/归一化端点因子/`C_0`、ratio 核与坐标核、Si hybrid 附加、
+  direct delta、选定 gg/gq 动量与坐标匹配核、leading-twist OPE 矩与 ratio
+  shift、LO 单态 splitting、APV renormalon 和与 T-S RGR 参照。
+- 扩展 `myqcd/statistics.py`：吸收 bare-fit 纯规则子集（严格物理时间窗、连续
+  T 子窗、省略惩罚 AIC/权重、复数 fallback 分数、anchor 商重建、对称两态
+  模型、联合 C2 有理模型、参数计数与 GeV/格点能隙换算）。
+- `myqcd/pyqcd_theory_audit.py` 新增 `audit_gluon_short_distance_matching`
+  （结构审计 9→10）；新增测试 `test_myqcd_gluon_matching.py`（12 项）与
+  `test_myqcd_fit_selection.py`（5 项）；更新双语
+  `docs/{en,zh}/{renormalization,statistics,matching,api-reference}.md`、
+  `myqcd/README.md`、`myqcd/__init__.py`。
+- 提交：`74714ae`（参考子库与吸收报告）、`cfbdce8`（MyQCD 吸收实现、测试与文档）；
+  本任务日志随后单独归档。
+
+## 推理依据
+
+- 按 `absorb` 技能：先固定来源/许可/提交（PyQCD MIT，`c3a788c`），静态盘点
+  全量候选并逐项处置，不执行任何 PyQCD 脚本/二进制；适配仅针对 MyQCD 本地缺口，
+  独立重写、不复制上游源码。
+- 选择的高价值适配项：新增胶子短距 OPE/ratio/RGR 公式（MyQCD 原有匹配仅树级）
+  与 bare-fit 窗口/AIC/锚点/两态规则（原统计模块仅有 jackknife/bootstrap）。
+  `pyqcd/einsum`、CUDA/KUPL、后端/IO、Blending BI、onboarding/技能与日志等
+  保留 `reference-only` 并写明理由。
+- 遵守只读边界：不修改子模块工作树内部文件，不递归初始化嵌套参考子模块；运行
+  数据与账本只写 `data/` 忽略区。
+
+## 验证结果
+
+- 全量 `python -m pytest -q`：**394 passed in 262.33 s（0:04:22）**，exit=0。
+- `python -m compileall -q myqcd`：exit=0。
+- 三入口审计：`python -m myqcd` exit=0；`operator_audit` `verified` 54/54；
+  `pyqcd_theory_audit` `verified_with_unverified_boundaries`、`overall_passed=true`、
+  10 项结构审计、0 failed、0 missing sources。
+- 文档/格式：双语代码块契约与执行测试通过；`git diff --check` exit=0；
+  `form-audit.sh --quiet` exit=0（仅既有 `docs/` 8 条 `DOC_EXTENSION` 警告）；
+  `form-large-files-check.sh` exit=0。
+- 安全：新增 17 文件静态扫描无密钥/凭据；无外来代码执行；181/181 账本覆盖。
+- 未验证：PyQCD 自身全量测试/CUDA/KUPL 构建、真实系综、两圈匹配核、未适配的
+  projection 变体、Blending BI 管线、`select_aic_candidates` 全 fallback 逻辑
+  （均标 `reference-only`）。
+
+## 后续步骤
+
+1. 参考子库与吸收实现已提交并准备普通推送；无阻塞项。
+2. 如需继续扩展，可另立任务处理 `reference-only` 中的 Blending BI 数组管线、
+   `select_aic_candidates` 全 fallback 与更多匹配核投影通道；不得把参考项表述为
+   已验证物理结果。
+--- report end ---

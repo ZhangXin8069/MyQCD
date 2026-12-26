@@ -265,3 +265,11 @@
 - 关键内容: PyQCD 更新至 0.5.22（9c98d9cb）、feyncalc 恢复至 409416c5；README 同步；提交 f0096ae 已推送；377 passed
 - 验证: path, size, required sections, conflict markers
 - 批次状态: complete
+## pyqcd-absorb-20261226 - final - 2026-12-26 11:23:01 +0800
+- 主任务: 更新参考子库并吸收 PyQCD 更新
+- 日志文件: logs/v2026122611.txt
+- 文件大小: 7535 bytes
+- 触发原因: 任务完成
+- 关键内容: PyQCD 更新至 c3a788c（0.5.22）；181/181 吸收账本（adapt 6/reference-only 175）；新增 gluon_matching 与 bare-fit 统计规则；394 passed
+- 验证: path, size, required sections, conflict markers
+- 批次状态: complete
