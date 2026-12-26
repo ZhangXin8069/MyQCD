@@ -7,7 +7,7 @@
 - 源码根：`refer/git-rep/PyQCD/`
 - 上游参考根：`refer/git-rep/PyQCD/refer/`
 - 上游 URL：<https://gitlab.itp.ac.cn/zhangxin8069/PyQCD.git>
-- 当前检出：`0a2f85d30881fc8ead60972c0afb9c028abc348f`
+- 当前检出：`c3a788c5484b57378e1ab7b65ade47f913ba645e`（2026-12-26 更新）
 - 已吸收文档入口：`docs/pyqcd_reference/README.md`
 
 ## 一级入口
@@ -21,6 +21,10 @@
 | `refer/git-rep/PyQCD/refer/huangcl/` | Chroma 多步流水线、RK3、ratio、matching、拟合 | 流程和数值实现交叉核验 |
 | `refer/git-rep/PyQCD/refer/sush/` | 蒸馏、Wick 收缩、重采样和谱学分析 | 收缩拓扑与统计基元 |
 | `refer/git-rep/PyQCD/refer/git-rep/` | 外部软件来源与二手分析文档 | 仅作来源导航；未初始化子模块不视为已验证源码 |
+| `refer/git-rep/PyQCD/pyqcd/renorm/` | 胶子短距 OPE、ratio 核与 RGR/LRR | `_gluon_short_distance.py`、`_gluon_matching.py`（0.5.22 新增） |
+| `refer/git-rep/PyQCD/pyqcd/analysis/` | bare-fit 时间窗/AIC/锚点/两态模型 | `_bare_fit.py`（0.5.22 新增） |
+| `refer/git-rep/PyQCD/skills/` | PyQCD 领域技能与 onboarding | `pyqcd-gluon-renorm/references/gluon-short-distance.md` 等 |
+| `refer/git-rep/PyQCD/docs/` | PyQCD 吸收报告与笔记 | `absorb_refer_20261225.md`（只读参考） |
 
 ## 主题映射
 
@@ -37,7 +41,8 @@
 | 胶子 TMD 与 CS 核 | `refer/papers/Nonperturbative Determination of Collins-Soper Kernel from Quasi Transverse-Momentum Dependent Wave Functions.pdf`、`refer/papers/Lattice-QCD Calculations of TMD Soft Function Through Large-Momentum Effective Theory.pdf` |
 | 强子关联函数与谱学 | `refer/books/INTRODUCTION_TO_LATTICE_QCD_latex/chapters/sec17_correlators.tex`、`sec18_hadron_spectrum.tex` |
 | Wick 收缩与蒸馏 | `refer/sush/_distillation/corr_wick.py`、`corr_contraction.py` |
-| 统计与拟合 | `refer/zhangxin/lsq_tools.py`、`refer/huangcl/_0xxx/fit_tools.py`、`refer/sush/_distillation/analyse.py` |
+| 统计与拟合 | `refer/zhangxin/lsq_tools.py`、`refer/huangcl/_0xxx/fit_tools.py`、`refer/sush/_distillation/analyse.py`、`pyqcd/analysis/_bare_fit.py` |
+| 胶子短距匹配 | `pyqcd/renorm/_gluon_matching.py`、`pyqcd/renorm/_gluon_short_distance.py`、`skills/pyqcd-gluon-renorm/references/gluon-short-distance.md` |
 
 ## 使用边界
 
