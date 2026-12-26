@@ -79,7 +79,39 @@ assert renormalization.mixing_matrix_is_invertible(sp.eye(3))
 print(renormalization.projector_table()[:2])
 ```
 
+## 胶子短距匹配
+
+`myqcd.gluon_matching` 吸收 PyQCD 0.5.22 引入的代数短距构件：局域
+$T/S/T-S$ NLO OPE 系数、$Z_{\mathrm{MS}}^{\mathrm{norm/abs}}$、
+ratio 方案系数 $C_0$、`unpolar_c` ratio 核与 LO 单态 splitting 求和规则。
+实现采用
+$C_0=1+\frac{\alpha_s C_A}{2\pi}\left(\frac56 L_z+\frac83\right)$ 与
+$L_z=\log(z^2\mu^2 e^{2\gamma_E}/4)$；局域自旋 2 系数满足
+$C_{T-S}=(C_T+C_S)/2$。下面数值检查使用参考点
+$z=0.15\,\mathrm{fm}$、$\mu=2\,\mathrm{GeV}$、$\alpha_s=0.296$。
+
+```python
+import sympy as sp
+
+from myqcd import gluon_matching as gm
+
+alpha = sp.Rational(37, 125)
+L = sp.Symbol("L")
+t = gm.local_spin2_coefficients("T", alpha, L)
+s = gm.local_spin2_coefficients("S", alpha, L)
+ts = gm.local_spin2_coefficients("T-S", alpha, L)
+assert sp.simplify(ts["C_g"] - (t["C_g"] + s["C_g"]) / 2) == 0
+c0 = float(sp.N(gm.short_distance_c0(0.15, 2.0, 0.296)))
+assert abs(c0 - 1.4482477114698424) < 1e-12
+sum_rule = float(sp.N(gm.lo_splitting_moment("P_gg", 1))) + 2 * 3 * float(
+    sp.N(gm.lo_splitting_moment("P_qg", 1))
+)
+assert abs(sum_rule) < 1e-12
+print(c0)
+```
+
 ## 边界
 
-本包不声称完成完整 RI/MOM 分析：圈积分、带外线旋量的投影器、微扰匹配核
-与连续极限外推属于独立任务。
+本包在 `myqcd.gluon_matching` 中包含局域 NLO 短距 OPE 系数、ratio 方案系数与
+选定胶子匹配核，但不声称完成完整 RI/MOM 分析：圈积分、带外线旋量的投影器、
+非微扰 Z 因子与连续极限外推属于独立任务。

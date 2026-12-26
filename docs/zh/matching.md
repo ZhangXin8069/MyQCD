@@ -14,7 +14,9 @@ C_\Gamma^{(0)}=1,
 \mathcal{O}_\Gamma^{\mathrm{lattice}}+\cdots
 $$
 
-本包检查系数与卷积前因子；不推导圈阶匹配核。
+本包检查系数与卷积前因子；`myqcd.gluon_matching` 提供选定的胶子一圈匹配核
+（ratio、unpolarized、helicity 与 transversity 通道）和 OPE 矩；本包仍不计算
+圈积分、非微扰矩阵元或连续极限。
 
 ## Hybrid 开关
 

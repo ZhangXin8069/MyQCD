@@ -14,8 +14,11 @@ C_\Gamma^{(0)}=1,
 \mathcal{O}_\Gamma^{\mathrm{lattice}}+\cdots
 $$
 
-The package checks the coefficient and the convolution prefactor; it does
-not derive loop matching kernels.
+The package checks the coefficient and the convolution prefactor. Selected
+one-loop gluon matching kernel expressions (ratio, unpolarized, helicity and
+transversity channels) and OPE moments are provided by `myqcd.gluon_matching`;
+the package still does not compute loop integrals, nonperturbative matrix
+elements or continuum limits.
 
 ## Hybrid switch
 

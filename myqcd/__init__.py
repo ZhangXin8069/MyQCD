@@ -20,6 +20,7 @@ from . import (
     fierz,
     gamma,
     gamma_traces,
+    gluon_matching,
     lattice,
     lorentz,
     matching,

@@ -45,6 +45,38 @@ assert all(abs(mass - 1.0) < 1e-12 for mass in masses)
 print(result)
 ```
 
+## Fit-window and AIC rules
+
+`myqcd.statistics` also provides deterministic fit-window rules absorbed from
+PyQCD's `fit_bare` layer: strict physical intervals
+$t_{\min}<Ta<t_{\max}$, contiguous $T$ sub-windows, omission-penalized
+$\mathrm{AIC}=\chi^2+2k+2N_{\mathrm{omit}}$, normalized AIC weights,
+adjacent/anchor ratio reconstruction, symmetric two-state ratios and
+GeV-to-lattice gap conversion.
+
+```python
+from myqcd import statistics
+
+assert statistics.physical_t_separation_interval(0.1053, 0.6, 1.5) == (6, 14)
+windows = statistics.contiguous_t_windows([6, 7, 8])
+assert (6, 8) in windows and len(windows) == 6
+assert statistics.omission_count(10, 7) == 3
+assert statistics.omission_penalized_aic(4.0, 3, 2) == 14.0
+weights = statistics.aic_weights([10.0, 12.0, 13.0])
+assert abs(sum(weights) - 1.0) < 1e-14
+z = [0.0, 0.1, 0.2, 0.3, 0.4]
+anchor = statistics.anchor_index(z, 0.25)
+assert anchor == 2
+ratio = [1.0, 2.0, 4.0, 6.0, 8.0]
+factors = statistics.adjacent_anchor_factors(ratio, anchor)
+reconstructed = statistics.reconstruct_adjacent_amplitudes(ratio[0], factors, anchor)
+assert all(abs(a - b) < 1e-12 for a, b in zip(reconstructed, ratio))
+model = statistics.symmetric_two_state_ratio(7.0, 3.0, 0.5, 0.2, -0.05, 0.4)
+import math
+assert abs(model - (0.5 + 0.2 * (math.exp(-0.4 * 3.0) + math.exp(-0.4 * 4.0)) - 0.05 * math.exp(-0.4 * 7.0))) < 1e-12
+print(model)
+```
+
 ## Comparison
 
 | Quantity | MyQCD | Standard |

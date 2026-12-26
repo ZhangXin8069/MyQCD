@@ -78,6 +78,52 @@ gamma5 traces and chiral projector traces。
 - `trace_projector_orthogonality`
 - `trace_right_projector`
 
+## `myqcd.gluon_matching`
+
+胶子短距 OPE、ratio 核与单态 RGR/LRR 的独立审计（吸收 PyQCD 0.5.22）。
+
+- `APV_B_R`
+- `APV_D1`
+- `APV_N_A`
+- `APV_R_A0`
+- `CA`
+- `CF`
+- `CL2_PI_OVER_3`
+- `EULER_GAMMA`
+- `HBARC_GEV_FM`
+- `RGR_P_TILDE2_NF3`
+- `TR`
+- `agl_alpha_factor`
+- `apv_renormalon_sum`
+- `direct_kernel_delta`
+- `gluon_coordinate_kernel_gg`
+- `gluon_coordinate_kernel_gq`
+- `gluon_momentum_kernel_gg`
+- `gluon_momentum_kernel_gq`
+- `hybrid_kernel_addition`
+- `local_mixing_factors`
+- `local_scalar_coefficients`
+- `local_short_distance_ope`
+- `local_spin2_coefficients`
+- `local_tensor_projections`
+- `local_zms_reference`
+- `lo_splitting_delta`
+- `lo_splitting_function`
+- `lo_splitting_moment`
+- `momentum_scale_log`
+- `normalized_endpoint_factor`
+- `ope_moment_coefficients`
+- `projection_key`
+- `ratio_kernel`
+- `ratio_kernel_coordinate`
+- `ratio_moment_coefficients`
+- `ratio_moment_shift`
+- `rgr_natural_scale`
+- `short_distance_c0`
+- `short_distance_log`
+- `singlet_rgr_evolution`
+- `t_minus_s_rgr_reference`
+
 ## `myqcd.operators`
 
 Dirac bilinears and PyQCD index mapping。
@@ -225,14 +271,30 @@ lattice momenta, phases and dispersion。
 
 ## `myqcd.statistics`
 
-jackknife, bootstrap and effective mass。
+jackknife、bootstrap、有效质量与拟合窗口/AIC 规则。
 
+- `HBARC_GEV_FM`
+- `adjacent_anchor_factors`
+- `aic_weights`
+- `anchor_index`
 - `bootstrap_indices`
 - `bootstrap_mean`
+- `complex_fallback_score`
+- `contiguous_t_windows`
 - `effective_mass`
+- `gap_gev_from_lattice`
+- `gap_lattice_from_gev`
 - `jackknife_covariance`
 - `jackknife_mean`
 - `jackknife_samples`
+- `joint_c2_rational_models`
+- `joint_c2_rational_parameter_count`
+- `omission_count`
+- `omission_penalized_aic`
+- `physical_t_separation_interval`
+- `reconstruct_adjacent_amplitudes`
+- `symmetric_two_state_parameter_count`
+- `symmetric_two_state_ratio`
 
 ## `myqcd.wick`
 

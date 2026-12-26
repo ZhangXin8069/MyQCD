@@ -44,6 +44,36 @@ assert all(abs(mass - 1.0) < 1e-12 for mass in masses)
 print(result)
 ```
 
+## 拟合窗口与 AIC 规则
+
+`myqcd.statistics` 还吸收 PyQCD `fit_bare` 层的确定性拟合窗口规则：严格
+物理区间 $t_{\min}<Ta<t_{\max}$、连续 $T$ 子窗、省略惩罚
+$\mathrm{AIC}=\chi^2+2k+2N_{\mathrm{omit}}$、归一化 AIC 权重、
+相邻/锚点商重建、对称两态模型以及 GeV 与格点能隙换算。
+
+```python
+from myqcd import statistics
+
+assert statistics.physical_t_separation_interval(0.1053, 0.6, 1.5) == (6, 14)
+windows = statistics.contiguous_t_windows([6, 7, 8])
+assert (6, 8) in windows and len(windows) == 6
+assert statistics.omission_count(10, 7) == 3
+assert statistics.omission_penalized_aic(4.0, 3, 2) == 14.0
+weights = statistics.aic_weights([10.0, 12.0, 13.0])
+assert abs(sum(weights) - 1.0) < 1e-14
+z = [0.0, 0.1, 0.2, 0.3, 0.4]
+anchor = statistics.anchor_index(z, 0.25)
+assert anchor == 2
+ratio = [1.0, 2.0, 4.0, 6.0, 8.0]
+factors = statistics.adjacent_anchor_factors(ratio, anchor)
+reconstructed = statistics.reconstruct_adjacent_amplitudes(ratio[0], factors, anchor)
+assert all(abs(a - b) < 1e-12 for a, b in zip(reconstructed, ratio))
+model = statistics.symmetric_two_state_ratio(7.0, 3.0, 0.5, 0.2, -0.05, 0.4)
+import math
+assert abs(model - (0.5 + 0.2 * (math.exp(-0.4 * 3.0) + math.exp(-0.4 * 4.0)) - 0.05 * math.exp(-0.4 * 7.0))) < 1e-12
+print(model)
+```
+
 ## 比对
 
 | 量 | MyQCD | 标准 |

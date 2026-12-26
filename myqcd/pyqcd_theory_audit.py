@@ -2,9 +2,9 @@
 
 本模块只验证可以在有限维、符号或代数代理中闭合的不变量：Clifford
 代数、颜色指标反对称性、Wilson 线端点变换、Clover 对偶、重采样协方差、
-谱学 ratio 极限、混合重整化的拼接连续性以及梯度流的量纲换算。它不会
-读取真实系综，也不会把匹配核、软因子或 rapidity 重整化接口的存在升级
-为完整 TMD/PDF 物理验证。
+谱学 ratio 极限、混合重整化的拼接连续性、梯度流的量纲换算以及胶子短距
+OPE/ratio-scheme/RGR 对照。它不会读取真实系综，也不会把匹配核、软因子或
+rapidity 重整化接口的存在升级为完整 TMD/PDF 物理验证。
 
 脚本的 JSON 输出是报告的机器可读证据源。默认输出到
 logs/data/pyqcd_theory_audit/theory_audit.json，可用
@@ -22,6 +22,7 @@ from typing import Any, Mapping, Sequence
 
 import sympy as sp
 
+from . import gluon_matching
 from .derivations import run_core_checks
 
 
@@ -723,6 +724,121 @@ def audit_matching_tmd_boundary() -> AuditRecord:
     )
 
 
+def audit_gluon_short_distance_matching() -> AuditRecord:
+    """审计胶子短距 OPE、ratio 核与 T-S RGR/LRR 的代数与数值边界。"""
+
+    alpha = sp.Symbol("alpha", positive=True)
+    L_z = sp.Symbol("L_z")
+    X_g, X_sigma, Y_g, Y_m = sp.symbols("X_g X_sigma Y_g Y_m")
+    spin2_t = gluon_matching.local_spin2_coefficients("T", alpha, L_z)
+    spin2_s = gluon_matching.local_spin2_coefficients("S", alpha, L_z)
+    spin2_ts = gluon_matching.local_spin2_coefficients("T-S", alpha, L_z)
+    projections = gluon_matching.local_tensor_projections(X_g, Y_g)
+    h_ts = gluon_matching.local_short_distance_ope(
+        "T-S", alpha, L_z, X_g, X_sigma, Y_g, Y_m
+    )
+    z_norm = gluon_matching.local_zms_reference(
+        "T-S", alpha, L_z, X_g=X_g, X_sigma=X_sigma, normalized=True
+    )
+    c0_value = float(
+        sp.N(gluon_matching.short_distance_c0(0.15, 2.0, 0.296))
+    )
+    lo_pgg = float(sp.N(gluon_matching.lo_splitting_moment("P_gg", 1)))
+    lo_pqg = float(sp.N(gluon_matching.lo_splitting_moment("P_qg", 1)))
+    lo_pgq = float(sp.N(gluon_matching.lo_splitting_moment("P_gq", 1)))
+    lo_pqq = float(sp.N(gluon_matching.lo_splitting_moment("P_qq", 1)))
+    ratio_alpha = 0.296
+    ratio_sample = 0.35
+    q_gev = 1.7
+    mu_gev = 2.0
+    log_scale = float(
+        sp.N(gluon_matching.momentum_scale_log(ratio_sample, q_gev, mu_gev))
+    )
+    ratio_kernel_value = float(
+        sp.N(gluon_matching.ratio_kernel(ratio_sample, q_gev, mu_gev))
+    )
+    unpolar_c_kernel = float(
+        sp.N(
+            gluon_matching.gluon_momentum_kernel_gg(
+                "unpolar_c", ratio_sample, log_scale, ratio_alpha
+            )
+        )
+    )
+    pair_prefix = ratio_alpha * 3.0 / (2.0 * sp.pi)
+    checks = {
+        "local_spin2_average_relation": _zero(
+            spin2_ts["C_g"] - (spin2_t["C_g"] + spin2_s["C_g"]) / 2
+        )
+        and _zero(
+            spin2_ts["C_sigma"] - (spin2_t["C_sigma"] + spin2_s["C_sigma"]) / 2
+        ),
+        "local_projection_identities": _zero(
+            projections["D_T"] + projections["D_S"] - projections["D_T_plus_S"]
+        )
+        and _zero(
+            projections["D_T"] - projections["D_S"] - projections["D_T_minus_S"]
+        ),
+        "zms_normalized_equals_abs_over_projection": _zero(
+            z_norm - h_ts / projections["D_T_minus_S"]
+        ),
+        "short_distance_c0_reference_value": abs(c0_value - 1.4482477114698424)
+        < 1e-12,
+        "ratio_kernel_matches_twice_unpolar_c": abs(
+            ratio_kernel_value - 2.0 * unpolar_c_kernel / pair_prefix
+        )
+        < 1e-12,
+        "lo_splitting_momentum_sum_rule": abs(
+            lo_pgg + 2.0 * 3.0 * lo_pqg
+        )
+        < 1e-12,
+        "lo_splitting_quark_momentum_rule": abs(lo_pgq + lo_pqq) < 1e-12,
+        "apv_renormalon_reference_value": abs(
+            gluon_matching.apv_renormalon_sum(0.296) - 0.42695745183955475
+        )
+        < 1e-12,
+    }
+    return _record(
+        "gluon_short_distance_matching",
+        "胶子短距 OPE、ratio 核与 T-S RGR/LRR 代数边界",
+        r"C_g^{(2)}=1+a_s(5L_z+c_A),\quad "
+        r"C_0=1+\frac{\alpha_sC_A}{2\pi}\left(\frac56L_z+\frac83\right),\quad "
+        r"P^{(0)}_{gg}(1)+2n_fP^{(0)}_{qg}(1)=0,\quad "
+        r"Z_{T-S,\mathrm{norm}}=h^{OPE}_{T-S}/D_{T-S}",
+        (
+            "alpha_s>0；局域系数用 a_s=alpha_s/(4*pi)，匹配核用 alpha_s*C_A/(2*pi)",
+            "L_z=ln(z^2 mu^2 e^{2 gamma_E}/4)，z 用 fm 经 hbar c 换算",
+            "T-S RGR 常数仅在 nf=3 下给出；局域混合 j1,j2 不是本检查输入",
+        ),
+        {
+            "C_g_T_minus_S": spin2_ts["C_g"],
+            "C_sigma_T_minus_S": spin2_ts["C_sigma"],
+            "D_T_plus_S": projections["D_T_plus_S"],
+            "D_T_minus_S": projections["D_T_minus_S"],
+            "C0_at_0p15fm_2GeV": c0_value,
+            "ratio_kernel_at_0p35": ratio_kernel_value,
+            "S_APV_at_0p296": gluon_matching.apv_renormalon_sum(0.296),
+        },
+        checks,
+        "verified",
+        "SymPy 精确检查局域投影/OPE 与迹归一化恒等式；数值点检查 C0、ratio 核与 APV 和，"
+        "并核对 PyQCD 契约中的参考值。",
+        (
+            "refer/git-rep/PyQCD/pyqcd/renorm/_gluon_short_distance.py:155-477",
+            "refer/git-rep/PyQCD/pyqcd/renorm/_gluon_matching.py:606-1117",
+            "refer/git-rep/PyQCD/pyqcd/testing/_gluon_matching_short_distance_contract.py:1-582",
+        ),
+        (
+            "refer/git-rep/PyQCD/skills/pyqcd-gluon-renorm/references/gluon-short-distance.md",
+            "refer/git-rep/PyQCD/docs/absorb_refer_20261225.md",
+            "refer/git-rep/PyQCD/README.md",
+        ),
+        "不验证完整一圈/两圈核的所有投影变体、真实系综矩阵元、连续极限或非微扰 TMD/PDF；"
+        "C0 常数 8/3 取代旧 3/2 的口径差异已记录，不把旧核混入结论。",
+        "新 PyQCD 0.5.22 的局域 OPE/RGR 参照来自 matching_formulas 与项目 note；"
+        "本审计只覆盖 MyQCD 独立重写并在测试中锁定的子集。",
+    )
+
+
 def run_structural_audits() -> list[AuditRecord]:
     """运行本文件定义的全部独立审计。"""
 
@@ -736,6 +852,7 @@ def run_structural_audits() -> list[AuditRecord]:
         audit_bare_hybrid_fourier(),
         audit_gradient_flow_dimensions(),
         audit_matching_tmd_boundary(),
+        audit_gluon_short_distance_matching(),
     ]
 
 

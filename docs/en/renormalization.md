@@ -82,8 +82,42 @@ assert renormalization.mixing_matrix_is_invertible(sp.eye(3))
 print(renormalization.projector_table()[:2])
 ```
 
+## Gluon short-distance matching
+
+`myqcd.gluon_matching` absorbs the algebraic short-distance ingredients
+introduced in PyQCD 0.5.22: local $T/S/T-S$ NLO OPE coefficients,
+$Z_{\mathrm{MS}}^{\mathrm{norm/abs}}$, the ratio-scheme
+coefficient $C_0$, the `unpolar_c` ratio kernel and the LO singlet splitting
+sum rules. The implementation uses
+$C_0=1+\frac{\alpha_s C_A}{2\pi}\left(\frac56 L_z+\frac83\right)$ and
+$L_z=\log(z^2\mu^2 e^{2\gamma_E}/4)$; the local spin-2 coefficients obey
+$C_{T-S}=(C_T+C_S)/2$. The numerical checks below use the reference point
+$z=0.15\,\mathrm{fm}$, $\mu=2\,\mathrm{GeV}$, $\alpha_s=0.296$.
+
+```python
+import sympy as sp
+
+from myqcd import gluon_matching as gm
+
+alpha = sp.Rational(37, 125)
+L = sp.Symbol("L")
+t = gm.local_spin2_coefficients("T", alpha, L)
+s = gm.local_spin2_coefficients("S", alpha, L)
+ts = gm.local_spin2_coefficients("T-S", alpha, L)
+assert sp.simplify(ts["C_g"] - (t["C_g"] + s["C_g"]) / 2) == 0
+c0 = float(sp.N(gm.short_distance_c0(0.15, 2.0, 0.296)))
+assert abs(c0 - 1.4482477114698424) < 1e-12
+sum_rule = float(sp.N(gm.lo_splitting_moment("P_gg", 1))) + 2 * 3 * float(
+    sp.N(gm.lo_splitting_moment("P_qg", 1))
+)
+assert abs(sum_rule) < 1e-12
+print(c0)
+```
+
 ## Boundary
 
-The package does not claim a complete RI/MOM analysis: loop integrals,
-trace projectors with external spinors, perturbative matching kernels and
-continuum extrapolation are separate tasks.
+The package includes local NLO short-distance OPE coefficients, ratio-scheme
+coefficients and selected gluon matching kernels in `myqcd.gluon_matching`,
+but does not claim a complete RI/MOM analysis: loop integrals, trace
+projectors with external spinors, nonperturbative Z factors and continuum
+extrapolation are separate tasks.

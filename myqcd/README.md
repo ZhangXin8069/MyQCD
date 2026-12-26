@@ -9,7 +9,7 @@
 
 | 模块 | 作用 |
 |---|---|
-| `pyqcd_theory_audit.py` | 审计 PyQCD 的 gamma/宇称、顶点、Wilson 线、Clover/对偶场强、Jackknife、3pt/2pt ratio、混合方案、梯度流量纲和 TMD 边界 |
+| `pyqcd_theory_audit.py` | 审计 PyQCD 的 gamma/宇称、顶点、Wilson 线、Clover/对偶场强、Jackknife、3pt/2pt ratio、混合方案、梯度流量纲、TMD 边界与胶子短距匹配 |
 | `derivations.py` | 用 SymPy 检查格点规范场、梯度流、LaMET、PDF/TMD、重正化、统计和格点 QFT 的代数代理 |
 | `formula_registry.py` | 把结构公式绑定到 `docs/pyqcd_physics/report_pyqcd_lattice_qcd_theory_20260906.tex`、来源行号和推导入口 |
 | `latex_inventory.py` | 扫描 `refer/papers/INDEX.md` 中的论文转排，建立显示公式的可追溯清单 |
@@ -19,6 +19,8 @@
 | `operators.py` | 16 个 Dirac 双线性结构、精确分解、宇称/C 分类、质量量纲与 PyQCD 索引映射 |
 | `feynman.py` | 费曼图数据结构、QCD 顶点/传播子规则清单、Wick 配对图与圈数 |
 | `diagram_export.py` | 零依赖导出 TikZ-Feynman、Graphviz DOT 与 SVG |
+| `gluon_matching.py` | 胶子短距 OPE、ratio 核、选定的 gg/gq 一圈匹配核、LO splitting 与 T-S RGR/LRR 的独立 SymPy 审计（吸收 PyQCD 0.5.22） |
+| `statistics.py` | jackknife/bootstrap/有效质量与 fit_bare 拟合窗口、AIC、锚点、两态模型规则 |
 | `operator_audit.py` | 算符/图构建的一键审计入口 |
 | `audit.py` | 命令行入口：核心公式检查、论文公式索引和可选 JSON 输出 |
 
