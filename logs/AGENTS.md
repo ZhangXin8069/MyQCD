@@ -353,3 +353,11 @@
 - 关键内容: 新增 6 条 Lean 定理（投影算符代数、实区间 Feynman 参数恒等式）与数据契约 jackknife 摘要；54 定理，全量 407 passed
 - 验证: path, size, required sections, conflict markers
 - 批次状态: complete
+## formalization-finite-group-cutoff - final - 2026-12-28 17:38:25 +0800
+- 主任务: 有限群 Haar 平均、有限截断蝌蚪积分与比值样本摘要
+- 日志文件: logs/v2026122817-2.txt
+- 文件大小: 7229 bytes
+- 触发原因: 任务完成
+- 关键内容: 新增 5 条 Lean 定理（一般有限群 Haar 平均、有限截断蝌蚪积分及 L→∞ 极限）与 3pt/2pt 比值 jackknife 摘要；59 定理，全量 407 passed
+- 验证: path, size, required sections, conflict markers
+- 批次状态: complete

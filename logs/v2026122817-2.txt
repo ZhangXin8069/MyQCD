@@ -1,0 +1,78 @@
+[日志元数据]
+日志类型: final
+生成时间: 2026-12-28 17:38:25 +0800
+批次: formalization-finite-group-cutoff
+主任务: 有限群 Haar 平均、有限截断蝌蚪积分与比值样本摘要
+触发原因: 任务完成
+摘要: 新增 5 条 Lean 定理（一般有限群 Haar 平均、有限截断蝌蚪积分及 L→∞ 极限）与 3pt/2pt 比值 jackknife 摘要；59 定理，全量 407 passed
+Git 根目录: /home/zhangxin/MyQCD
+
+## 关键日志
+### S1 — 一般有限群 Haar 平均与有限截断蝌蚪积分
+- 目标: 推进后续步骤中的 Haar 测度代理与有限动量截断圈积分方案。
+- 命令/操作: 在 `lattice_chain.lean` 新增 `finiteGroupHaarAverage` 及左右乘不变性、归一化 3 条定理；新增 `oneLoopTadpoleFiniteCutoff` 与 `oneLoopTadpoleFiniteCutoff_tendsto` 2 条定理；扩展 LaTeX 导出器支持一般有限群、`arctan`、`Filter.atTop` 与类型/实例变量渲染，并用 `omit` 清理未使用 section 变量。
+- 关键输出: 59 条 theorem 的 `lattice_chain.tex`；任意有限群 Haar 平均 `E[f]=1/|G|∑f` 的左右乘不变性与归一化；有限截断蝌蚪积分 `∫_{-L}^{L} dp (p²+m²)⁻¹ = 2 arctan(L/m)/m` 与 `L→∞` 极限 `π/m`；57 条定理使用标准公理，2 条有限 `decide` 定理无公理。
+- 退出码: 0
+- 证据与判断: 一般有限群平均是 Haar 测度的有限群代理，不是 SU(3) 连续 Haar 测度路径积分；截断蝌蚪积分是一维圈积分代理，不是四维 QCD 圈积分。
+
+### S2 — 数据契约比值样本摘要
+- 命令/操作: 扩展 `data_contract.py`，为匹配的 `three_point/two_point_ref` 样本计算逐配置比值样本及 jackknife error 摘要，写入 `derived_ratios[name]["sample_summary"]`；同步文档、README 与测试断言。
+- 关键输出: 测试夹具 `pion_3pt` 比值摘要给出 `n_configs=2` 与两个 `jackknife_error=0.04`；保留样本均值一致性与 `--sha256` 文件认证。
+- 退出码: 0
+- 证据与判断: 比值样本摘要使用与通道样本相同的 leave-one-out jackknife 公式，仍只是数值统计契约，不认证真实系综来源。
+
+### S3 — 回归与交付
+- 命令/操作: 直接编译 Lean 4.33.0 + mathlib v4.33.0、XeLaTeX、全量 pytest、compileall、三入口审计、wheel、form-audit、数据/大文件/diff 检查；提交 `afb137d`。
+- 关键输出: 全量 pytest 407 passed in 278.13s；formalization audit verified（6 阶段 / 59 定理）；XeLaTeX exit=0，7 页 PDF，0 Missing character；operator_audit 54/54；theory audit 10 项结构审计 overall_passed=true、missing_sources=0；wheel 含全部 formalization 资产；form-audit 仅 8 条既有 docs warnings（errors=0）。
+- 退出码: 0（form-audit strict 因既有 docs 构建入口 warnings 返回 1；无新增告警）
+- 证据与判断: 功能、测试、文档与打包闭环；日志归档后普通推送 main，未创建新 tag。
+
+## 验证与证据
+- 测试/检查: Lean 编译与 `#latex_export`；XeLaTeX；formalization/data_contract audit；定向与全量 pytest；compileall；三入口审计；wheel；form-audit；数据/大文件/diff 检查。
+- 结果: Lean/LaTeX exit=0；59 条定理无 sorry/admit；57 条标准公理 + 2 条无公理；407 passed；审计全部通过；wheel 含全部资产；无新增格式错误。
+- 未验证项: 完整三夸克自旋-颜色-时空收缩、真实系综认证、非微扰 QCD 矩阵元、QCD 连续极限、完整四维 QCD 圈积分与 SU(3) 连续 Haar 测度路径积分仍未完全形式化。
+
+## 变更与产物
+- 文件: `myqcd/formalization/{lattice_chain.lean,lattice_chain.tex,__init__.py,data_contract.py,README.md}`；`myqcd/testing/myqcd/{test_myqcd_formalization.py,test_myqcd_formalization_data_contract.py}`；`docs/{en,zh}/formalization.md`。
+- 产物: 提交 `afb137d`；`logs/v2026122817-2.txt`（本日志）；XeLaTeX PDF 与 wheel 校验产物在 `data/tmp/`（忽略）。
+- 未改动范围: `refer/` 子模块、既有 SymPy 推导/算符实现。
+
+## 风险、限制与下一步
+- 风险: 有限群 Haar 平均和有限截断一维蝌蚪积分不能替代 SU(3) Haar 路径积分或四维 QCD 圈积分；比值样本摘要只是统计描述。
+- 阻塞: 无。
+- 下一步: 普通推送 main；后续可继续形式化四维 Feynman 参数积分组合、完整自旋-颜色投影与真实系综读取器。
+
+## 用户输入指令
+继续推进'后续步骤',不要停
+
+## Agent 全文报告
+--- report begin ---
+**终态：finished**
+
+### 改动内容
+- Lean 4 推导链扩展为 6 阶段 59 条定理（新增 5 条）：
+  - `finiteGroupHaarAverage` 及 3 条定理：任意有限群上的归一化 Haar 平均、左右乘不变性与常数函数归一化；
+  - `oneLoopTadpoleFiniteCutoff`：有限动量截断一维标量蝌蚪积分 `∫_{-L}^{L} dp (p²+m²)⁻¹ = 2 arctan(L/m)/m`（`m>0`）；
+  - `oneLoopTadpoleFiniteCutoff_tendsto`：截断 `L→∞` 收敛到 `π/m`。
+- LaTeX 导出器支持一般有限群定理、`arctan`、`Filter.atTop`、类型/实例变量，并用 `omit` 清理未使用 section 变量警告；生成 59 个 `theorem` 环境。
+- `data_contract.py` 在 `derived_ratios` 中加入逐配置 `three_point/two_point` 比值样本及 jackknife error 摘要；保留样本均值一致性校验与 `--sha256` 文件认证。
+- 同步 `STAGES`、测试、双语文档、README 与打包资产。
+
+### 推理依据
+- 一般有限群 Haar 平均通过 `Fintype.sum_equiv` 与 `Equiv.mulLeft`/`Equiv.mulRight` 证明左右乘不变；归一化通过 `Fintype.card_ne_zero` 与 `field_simp` 证明。
+- 有限截断蝌蚪积分直接使用 Mathlib `integral_inv_sq_add_sq`，并用 `Real.tendsto_arctan_atTop` 与 `Filter.Tendsto.atTop_div_const` 证明 `L→∞` 极限。
+- 比值样本 jackknife 使用 leave-one-out 公式；数据契约仍不把数值校验当作真实格点系综认证。
+- 边界保持明确：有限群平均与一维/截断积分只是代理；完整四维 QCD 圈积分、SU(3) 连续 Haar 测度路径积分、完整自旋-颜色收缩与非微扰矩阵元仍未完全形式化。
+
+### 验证结果
+- Lean 4.33.0 + mathlib v4.33.0 直接编译：exit=0；59 条 theorem，无 `sorry`/`admit`；57 条定理使用标准公理 `propext, Classical.choice, Quot.sound`，2 条有限 `decide` 定理无公理。
+- XeLaTeX：exit=0，7 页 PDF，0 条 Missing character。
+- `python -m myqcd.formalization --root .`：status=verified，stage_count=6，theorem_count=59，failed_checks=0，missing_sources=0；`data_contract --scope` exit=0。
+- 全量测试：`407 passed in 278.13s`；定向测试 95 passed；`compileall` exit=0。
+- 三入口审计通过；wheel 含全部 formalization 资产；`form-audit --strict` errors=0，仅 8 条既有 docs warnings；数据跟踪、大文件与 `git diff --check` exit=0。
+- 提交 `afb137d`（`feat(formalization): add finite-group Haar average and cutoff tadpole`），日志归档后普通推送 main；未创建新 tag。
+
+### 后续步骤
+- 可继续形式化四维 Feynman 参数积分组合、完整自旋-颜色投影与真实系综读取器；
+- 继续把有限群/有限截断积分代理与完整 QCD 边界分开记录。
+--- report end ---
