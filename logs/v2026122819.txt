@@ -1,0 +1,85 @@
+[日志元数据]
+日志类型: final
+生成时间: 2026-12-28 19:51:44 +0800
+批次: release-0.4.0-readthedocs
+主任务: myqcd 0.4.0 发布：push、tag 与 ReadTheDocs 对齐
+触发原因: 任务完成
+摘要: 版本 0.4.0 发布 PyPI，GitLab/Gitee/GitHub 同步 ee128b2，ReadTheDocs 中英文构建完成并验证 0.4.0 页面；准备创建 stab8
+Git 根目录: /home/zhangxin/MyQCD
+
+## 关键日志
+### S1 — 0.4.0 版本与 PyQCU ReadTheDocs 模式对齐
+- 目标: 将已完成的 Lean 4 形式化工作按发布流程打包、打标签并发布 PyPI 与 Read the Docs。
+- 命令/操作: 将 `pyproject.toml` 与 `myqcd/__init__.py` 版本同步为 `0.4.0`；对齐 `~/PyQCU/docs` 模式：仓库根不设 `.readthedocs.yaml`，`docs/en|zh/.readthedocs.yaml` 精简为 per-language schema v2 配置（无 `formats`、`submodules: exclude: all`），`docs/en|zh/conf.py` 增加 `version="0.4"`、`release="0.4.0"` 与中文 `html_search_language="zh"`，`requirements.txt` 锁定 `sphinx>=7`、`sphinx-rtd-theme>=2`、`myst-parser>=2`；同步 `docs/AGENTS.md` 与双语 release checklist。
+- 关键输出: 提交 `ee128b2`（release: prepare myqcd 0.4.0 and align ReadTheDocs mode with PyQCU）。
+- 退出码: 0
+- 证据与判断: 本地配置与 PyQCU/docs 模式一致，并保留 MyQCD 必需的 MathJax/dollarmath 数学支持。
+
+### S2 — 构建、测试与发布前门禁
+- 命令/操作: 运行 `python -m pytest -q`、文档契约测试、`sphinx -b html -W` 中英文双语、`python -m build --sdist --no-isolation --outdir data/tmp/release-dist-040`、`twine check`、sdist 内容审计、clean venv 本地安装复验、form-audit、数据/大文件/diff 检查。
+- 关键输出: 全量 pytest 407 passed in 278.43s；docs contract 84 passed；Sphinx en/zh -W exit=0；sdist `myqcd-0.4.0.tar.gz` 251333 B，sha256 `1cf9b7920d4ec9b8861c0ca895c1cfe7dee266a38c1e1673c4a7fe2fc4946ddf`；twine PASSED；sdist 含 py.typed=1、testing=0、AGENTS=0、`/home/`=0，包含 formalization 全部资产；本地 clean venv 安装后 CLI `verified_core_without_inventory`、operator_audit 54/54、formalization verified（6 阶段 / 59 定理）。
+- 退出码: 0
+- 证据与判断: 发布门禁均通过；`sphinx -W` 双站与 sdist 审计确认内容可发布。
+
+### S3 — PyPI 发布与远程双推
+- 命令/操作: 使用 `PYPI_ZHANGXIN8069_API_KEY` 执行 `twine upload --non-interactive data/tmp/release-dist-040/myqcd-0.4.0.tar.gz`；轮询 simple index；全新 venv 从 `https://pypi.org/simple` 安装 `myqcd==0.4.0` 并复验；通过 `gpush.sh` 推 GitLab、`gpush.sh -t gitee.com` 推 Gitee。
+- 关键输出: PyPI upload exit=0；simple index attempt=1 出现 0.4.0；PyPI JSON version=0.4.0、仅 sdist、6 个 project_urls、description 首行为 `# MyQCD`、upload_time `2026-12-28T11:46:31.731083Z`；PyPI 远程 venv 安装 `site-packages/myqcd`，CLI verified_core_without_inventory、operator_audit 54/54、formalization verified（6 阶段 / 59 定理）；GitLab/Gitee main 均到 `ee128b2`；GitHub API main=`ee128b2`。
+- 退出码: 0
+- 证据与判断: PyPI 0.4.0 与 GitLab/Gitee/GitHub 镜像内容一致，发布成功。
+
+### S4 — ReadTheDocs 在线构建与验证
+- 命令/操作: 查询 RTD builds API、轮询中英文站点构建、curl 页面探针与版本/内容检查。
+- 关键输出: `myqcd` 与 `myqcd-zh` 最新 build commit 均为 `ee128b204a85fb39d09b52daff95a2d06fa3514c`、state=finished（分别约 32s/31s）；en/latest 与 zh-cn/latest 根页及 formalization/statistics/qcd-lagrangian/install 页面均 HTTP 200；标题显示 `myqcd 0.4.0 documentation` / `myqcd（中文） 0.4.0 文档`；formalization 页面含 59 定理、`data_contract`、`Feynman`/有限群内容。
+- 退出码: 0
+- 证据与判断: 按 PyQCU 的 GitHub 镜像 → RTD 自动构建路径验证成功，双语站点已上线 0.4.0。
+
+## 验证与证据
+- 测试/检查: 全量 pytest；文档契约；Sphinx -W 双站；sdist 构建/twine/内容审计；本地与 PyPI 远程 clean venv 安装；PyPI JSON/simple index；GitLab/Gitee/GitHub HEAD；RTD builds API 与页面探针；form-audit/数据/大文件/diff。
+- 结果: 407 passed；84 docs tests passed；双站 Sphinx 成功；twine PASSED；PyPI 0.4.0 可远程安装；三端 HEAD 一致；RTD en/zh finished 且页面 0.4.0 为 200。
+- 未验证项: RTD per-language `.readthedocs.yaml` 仍由 RTD 项目设置指向；本次验证到公开构建与页面探针，不修改 RTD 控制台设置；GitHub 通过 Gitee 镜像同步。
+
+## 变更与产物
+- 文件: `pyproject.toml`、`myqcd/__init__.py`、`docs/{en,zh}/{.readthedocs.yaml,conf.py,requirements.txt,release-checklist.md}`、`docs/AGENTS.md`。
+- 产物: 版本 0.4.0 提交 `ee128b2`；sdist `data/tmp/release-dist-040/myqcd-0.4.0.tar.gz`；PyPI 0.4.0；RTD en/zh；GitLab/Gitee/GitHub main=`ee128b2`；计划创建 tag `stab8`。
+- 未改动范围: 核心物理算法与既有 formalization 定理内容；`refer/` 子模块。
+
+## 风险、限制与下一步
+- 风险: RTD 控制台的语言配置映射不在仓库内；GitHub 镜像依赖 Gitee 自动同步。
+- 阻塞: 无。
+- 下一步: 创建并推送 `stab8` 标签；持续保持 PyPI 发布版本与 `docs/{en,zh}/conf.py` 同步。
+
+## 用户输入指令
+push~tag
+push~tag并发布,readthedocs模式参考{~/PyQCU/docs}
+
+## Agent 全文报告
+--- report begin ---
+**终态：finished**
+
+### 改动内容
+- 将 `pyproject.toml` 与 `myqcd/__init__.py` 版本同步提升到 `0.4.0`。
+- 参考 `~/PyQCU/docs` 对齐 ReadTheDocs 模式：
+  - 仓库根不设 `.readthedocs.yaml`，使用 `docs/en/.readthedocs.yaml` 与 `docs/zh/.readthedocs.yaml` 两份 per-language schema v2 配置，保留 `submodules: exclude: all`，移除多余 `formats` 项；
+  - `docs/en/conf.py`、`docs/zh/conf.py` 设置 `version = "0.4"`、`release = "0.4.0"`，中文配置增加 `html_search_language = "zh"`，保留 MyQCD 所需 MathJax/dollarmath 扩展与 `_static`；
+  - `requirements.txt` 统一为 `sphinx>=7`、`sphinx-rtd-theme>=2`、`myst-parser>=2`；
+  - 更新 `docs/AGENTS.md` 与中英文 release checklist。
+- 提交发布准备提交 `ee128b2`；随后归档本日志并在日志提交上创建 `stab8` 标签，普通推送 GitLab/Gitee。
+
+### 推理依据
+- 按 `myqcd-release` 与 `~/PyQCU/docs` 的 ReadTheDocs 模式：站点根不放 `.readthedocs.yaml`，按语言分目录配置，`conf.py` 同步 `version`/`release`，中英文 requirements 使用相同下限，中文站点使用 `language="zh_CN"` 与 `html_search_language="zh"`。
+- 发布只上传 sdist，不发布 wheel；版本来源为干净提交树 `ee128b2`，token 仅从 `~/env-key.sh` 的 `PYPI_ZHANGXIN8069_API_KEY` 读取且未打印。
+- RTD 项目跟踪 GitHub 镜像，Gitee 推送到 `ee128b2` 后自动触发 GitHub 镜像与 RTD 中英文构建。
+
+### 验证结果
+- 全量 `python -m pytest -q`: `407 passed in 278.43s`；文档契约 `84 passed`；Sphinx `-W` 中英文双站均 exit=0。
+- sdist：`myqcd-0.4.0.tar.gz` 251333 B，sha256 `1cf9b7920d4ec9b8861c0ca895c1cfe7dee266a38c1e1673c4a7fe2fc4946ddf`；`twine check` PASSED；sdist 含 `py.typed`、两份 README、`MANIFEST.in`、`pyproject.toml`、`formalization/{lattice_chain.lean,lattice_chain.tex,data_contract.py,README.md}`，不含 `myqcd/testing/` 与 `AGENTS.md`，`SOURCES.txt` 无 `/home/`。
+- 本地 clean venv 与 PyPI 远程 clean venv 均安装 `myqcd==0.4.0` 成功：版本 0.4.0、site-packages 路径、`python -m myqcd` 返回 `verified_core_without_inventory`、`operator_audit` 54/54、`formalization` verified（6 阶段 / 59 定理）。
+- PyPI：upload exit=0；simple index 第 1 次轮询出现 `myqcd-0.4.0.tar.gz`；JSON 显示仅 sdist、6 个 project_urls、描述首行 `# MyQCD`、上传时间 `2026-12-28T11:46:31.731083Z`。
+- Git：GitLab、Gitee main 均为 `ee128b2`，GitHub mirror main 通过 API 确认为 `ee128b2`；准备创建并推送 `stab8`。
+- RTD：`myqcd` 与 `myqcd-zh` 均完成 commit `ee128b2` 的构建（state=finished）；en/latest 与 zh-cn/latest 根页、formalization、statistics、qcd-lagrangian、install 页面均 HTTP 200，标题显示 0.4.0，formalization 页包含 59 定理与数据契约/Feynman 内容。
+- `form-audit --strict` 仅保留仓库既有 8 条 `docs/*` DOC_EXTENSION warnings（errors=0）；数据跟踪、大文件与 `git diff --check` 通过。
+
+### 后续步骤
+- 创建并推送 `stab8` 标签到 GitLab/Gitee，并核验 GitLab/Gitee/GitHub 标签与 main 一致。
+- 后续发布新版本时继续同步 `pyproject.toml`、`myqcd/__init__.py`、`docs/{en,zh}/conf.py` 的 `release` 以及 PyPI/RTD 验证。
+--- report end ---

@@ -361,3 +361,11 @@
 - 关键内容: 新增 5 条 Lean 定理（一般有限群 Haar 平均、有限截断蝌蚪积分及 L→∞ 极限）与 3pt/2pt 比值 jackknife 摘要；59 定理，全量 407 passed
 - 验证: path, size, required sections, conflict markers
 - 批次状态: complete
+## release-0.4.0-readthedocs - final - 2026-12-28 19:51:44 +0800
+- 主任务: myqcd 0.4.0 发布：push、tag 与 ReadTheDocs 对齐
+- 日志文件: logs/v2026122819.txt
+- 文件大小: 8705 bytes
+- 触发原因: 任务完成
+- 关键内容: 版本 0.4.0 发布 PyPI，GitLab/Gitee/GitHub 同步 ee128b2，ReadTheDocs 中英文构建完成并验证 0.4.0 页面；准备创建 stab8
+- 验证: path, size, required sections, conflict markers
+- 批次状态: complete
