@@ -1,0 +1,103 @@
+[日志元数据]
+日志类型: final
+生成时间: 2026-12-28 10:36:51 +0800
+批次: lean-system-latex
+主任务: 系统环境 mamba 安装 Lean 与 Wilson 示例 LaTeX 同步
+触发原因: 任务完成
+摘要: mamba lean4 4.33.0 安装并接入 PATH；08 Wilson 示例新增 #latex_export 自动生成 .tex 并通过 XeLaTeX 编译
+Git 根目录: /home/zhangxin/MyQCD
+
+## 关键日志
+### S1 — 使用 mamba 安装系统 Lean
+- 目标: 按用户授权用 mamba 将 Lean 安装到系统环境
+- 命令/操作: `mamba create -y -n lean4 -c conda-forge lean4`；在 `/home/zhangxin/.local/bin` 建 lean/lake/leantar 符号链接
+- 关键输出: lean4 4.33.0 h6c1889d_0（commit 5da8a13）、Lake 5.0.0-src、leantar 0.1.19；`lean --version`/`lake --version`/`lean --print-prefix` 正常
+- 退出码: 0
+- 证据与判断: 系统 PATH 中的 `.local/bin/lean` 解析到 env 4.33.0；核心示例 01_core_basics.lean 用系统 lean exit=0
+
+### S2 — Lean 生成 Wilson 示例 LaTeX 同步说明
+- 目标: 为 08_wilson_loop_gauge_invariance.lean 提供由 Lean 生成的准确 LaTeX 同步说明
+- 命令/操作: 在 Lean 文件内实现 `#latex_export`（Expr→LaTeX，含 List/Prod/矩阵迹/投影、`collectAxioms`、`getFileName` 推导同目录 .tex）；运行示例生成 `.tex`；用 XeLaTeX 编译检查
+- 关键输出: 生成 skills/lean-docs/examples/08_wilson_loop_gauge_invariance.tex；包含三条定理陈述与公理审计，中文说明用 fontspec/DejaVu Serif + Droid Sans Fallback；xelatex exit=0 无缺失字符
+- 退出码: 0
+- 证据与判断: 精确用户命令在 mathlib v4.33.0 项目下 exit=0；生成 .tex 与 Lean 类型一致；更新 README/sources/toolchain
+
+## 验证与证据
+- 测试/检查: 系统 lean --version/lake --version、核心示例、08 Lean 编译、xelatex 两遍/单遍编译、git diff --check
+- 结果: 全部 exit=0；08 无 sorry，公理 [propext, Classical.choice, Quot.sound]；PDF 输出一页且无 Missing character
+- 未验证项: 未重新运行 SC 集群 mathlib 缓存；未提交当前变更
+
+## 变更与产物
+- 文件: skills/lean-docs/examples/08_wilson_loop_gauge_invariance.lean、08_wilson_loop_gauge_invariance.tex；examples/README.md、references/sources.md、references/toolchain.md；系统环境 /home/zhangxin/miniforge3/envs/lean4 与 ~/.local/bin 链接
+- 产物: Lean 4.33.0 系统环境与自动生成 LaTeX
+- 未改动范围: 未改 base 环境、未改 shell 启动文件、未改子模块源码
+
+## 风险、限制与下一步
+- 风险: conda leantar 0.1.19 对 mathlib 缓存是否兼容未重测；生成 .tex 的字体配置使用本机可用字体
+- 阻塞: 无
+- 下一步: 如需入库可提交相关文件；可在其他 TeX 环境调整字体配置
+
+## 用户输入指令
+lean可以安装在系统环境中[使用mamba]
+同时上述的" lake env lean /home/zhangxin/MyQCD/skills/lean-docs/examples/08_wilson_loop_gauge_invariance.lean"需要有latex的同步说明[由lean生成的准确latex]
+
+## Agent 全文报告
+--- report begin ---
+# 系统环境安装 Lean 与 Wilson 示例 LaTeX 同步说明
+
+身份：{物理+代码}。本机为 `comp`（`ZhangXin-Computer`）。
+
+## 改动内容
+
+### 1. 用 mamba 将 Lean 4 安装到系统用户环境
+
+- 命令：`mamba create -y -n lean4 -c conda-forge lean4`（`MAMBA_ROOT_PREFIX=/home/zhangxin/miniforge3`）；
+- 环境：`/home/zhangxin/miniforge3/envs/lean4`；
+- 版本：Lean `4.33.0`（commit `5da8a13c...`）、Lake `5.0.0-src+5da8a13`、`leantar 0.1.19`；
+- 系统 PATH 接入：在 `/home/zhangxin/.local/bin/` 建立
+  `lean`、`lake`、`leantar` 指向 env 内二进制的符号链接（该目录已在 PATH 中，
+  无需修改 shell 启动文件）；`command -v lean` = `/home/zhangxin/.local/bin/lean`；
+- 验证：`lean --version`、`lake --version`、`lean --print-prefix` 正常；
+  核心示例 `lean skills/lean-docs/examples/01_core_basics.lean` exit=0。
+
+### 2. Wilson 示例的 Lean 生成 LaTeX 同步说明
+
+- 新增/扩展 `skills/lean-docs/examples/08_wilson_loop_gauge_invariance.lean`：
+  - 证明来自 `refer/git-rep/PyQCD/refer/docs/格点QCD中的Wilson线.tex:161-184`
+    的规范链接变换、路径端点公式与闭合 Wilson 圈迹不变性；
+  - 含 `#latex_export` 命令：从 Lean 环境读取定理类型（`Expr → LaTeX` 渲染器 +
+    `Lean.collectAxioms`），通过 `getFileName` 自动写出同目录 `.tex`；
+- 自动生成 `skills/lean-docs/examples/08_wilson_loop_gauge_invariance.tex`：
+  包含由 Lean 类型导出的三条定理陈述（`product_transform`、
+  `wilson_loop_trace_invariant`、`four_link_wilson_loop_trace_invariant`）、
+  公理审计与来源/约定说明；
+- 同步更新 `skills/lean-docs/examples/README.md`、`references/sources.md`、
+  `references/toolchain.md` 的系统工具链与 LaTeX 验证记录。
+
+## 推理依据
+
+- 用户明确授权使用 mamba 安装到系统环境；选择独立 `lean4` 环境并在已存在于 PATH 的
+  `~/.local/bin` 建链接，避免修改系统 shell 配置或污染 base 环境；conda-forge 提供
+  的版本 4.33.0 与本库 Lean 文档/示例一致。
+- LaTeX 不做人工抄写：由 Lean 元编程直接读取当前环境中的定理常量类型，
+  `#print axioms` 等审计信息同样由 `Lean.collectAxioms` 获取并写入 `.tex`，
+  运行示例即自动重新生成。
+
+## 验证结果
+
+- 系统 Lean：`lean --version` / `lake --version` 正常；核心示例 `lean .../01_core_basics.lean` exit=0。
+- Wilson 示例：在 `data/tmp/lean-docs-check`（mathlib v4.33.0 项目）执行
+  `lake env lean /home/zhangxin/MyQCD/skills/lean-docs/examples/08_wilson_loop_gauge_invariance.lean`
+  exit=0，`#print axioms` 为 `[propext, Classical.choice, Quot.sound]`（无 sorry），
+  输出 `LaTeX written to .../08_wilson_loop_gauge_invariance.tex`。
+- LaTeX 编译：`xelatex -interaction=nonstopmode -halt-on-error` exit=0，无缺失字符，
+  输出一页 PDF（在 `data/tmp/lean-latex-build/`，未入库）。
+- `git diff --check` exit=0；无冲突标记/行尾空白。
+
+## 后续步骤
+
+- 当前工作区包含未提交的 `08_wilson_loop_gauge_invariance.{lean,tex}` 与三个技能
+  文档更新（以及既有日志文件）；如需纳入版本库可提交/推送。
+- SC 集群 conda mathlib 缓存（`leantar 0.1.19`）仍未重新验证；本机系统 Lean 已安装
+  并可直接用于 `lake env lean` 与 core 示例。
+--- report end ---

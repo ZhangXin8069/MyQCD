@@ -289,3 +289,19 @@
 - 关键内容: Lean 核心无内建 LaTeX 导出；自定义命令实测可输出 LaTeX 字符串，ppExpr 需进一步翻译
 - 验证: path, size, required sections, conflict markers
 - 批次状态: complete
+## lean-wilson-proof - final - 2026-12-28 09:45:45 +0800
+- 主任务: Lean 形式化 Wilson 圈规范不变性定理
+- 日志文件: logs/v2026122809-3.txt
+- 文件大小: 4548 bytes
+- 触发原因: 任务完成
+- 关键内容: 新增 08_wilson_loop_gauge_invariance.lean；Lean 4.33.0 + mathlib v4.33.0 编译通过，无 sorry，标准公理
+- 验证: path, size, required sections, conflict markers
+- 批次状态: complete
+## lean-system-latex - final - 2026-12-28 10:36:51 +0800
+- 主任务: 系统环境 mamba 安装 Lean 与 Wilson 示例 LaTeX 同步
+- 日志文件: logs/v2026122810.txt
+- 文件大小: 6461 bytes
+- 触发原因: 任务完成
+- 关键内容: mamba lean4 4.33.0 安装并接入 PATH；08 Wilson 示例新增 #latex_export 自动生成 .tex 并通过 XeLaTeX 编译
+- 验证: path, size, required sections, conflict markers
+- 批次状态: complete

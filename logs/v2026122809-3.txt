@@ -1,0 +1,91 @@
+[日志元数据]
+日志类型: final
+生成时间: 2026-12-28 09:45:45 +0800
+批次: lean-wilson-proof
+主任务: Lean 形式化 Wilson 圈规范不变性定理
+触发原因: 任务完成
+摘要: 新增 08_wilson_loop_gauge_invariance.lean；Lean 4.33.0 + mathlib v4.33.0 编译通过，无 sorry，标准公理
+Git 根目录: /home/zhangxin/MyQCD
+
+## 关键日志
+### S1 — 选取文献定理与形式化
+- 目标: 真正用 Lean 给出 refer/git-rep/PyQCD/refer/docs 中一段常用定理的证明
+- 命令/操作: 阅读 `格点QCD中的Wilson线.tex:161-184`；在 Lean 4.33.0 + mathlib v4.33.0 项目编写开路径端点公式与闭合 Wilson 圈迹不变性证明
+- 关键输出: 新文件 skills/lean-docs/examples/08_wilson_loop_gauge_invariance.lean；使用 Matrix (Fin 3) (Fin 3) ℂ、GaugeVertex 双侧逆、product_transform 归纳、trace_mul_comm 循环性
+- 退出码: 0
+- 证据与判断: 首次尝试 import Mathlib 超时；改用 Mathlib.Data.Matrix.Basic / LinearAlgebra.Matrix.Trace / Data.Complex.Basic 后 1.4s 编译通过。修正证明中的矩阵结合律后证明闭环
+
+## 验证与证据
+- 测试/检查: `lake env lean skills/lean-docs/examples/08_wilson_loop_gauge_invariance.lean`
+- 结果: exit=0；`wilson_loop_trace_invariant` 类型检查成功；`#print axioms` 仅 [propext, Classical.choice, Quot.sound]；无 sorry
+- 未验证项: 未形式化 SU(3) Haar 测度/路径积分/连续极限；未对 08 做独立其它版本回归
+
+## 变更与产物
+- 文件: 新增 skills/lean-docs/examples/08_wilson_loop_gauge_invariance.lean；更新 skills/lean-docs/examples/README.md、skills/lean-docs/references/sources.md；本任务日志
+- 产物: 可编译 Lean 证明文件与验证记录
+- 未改动范围: myqcd/、refer/、PyQCD 子模块内容
+
+## 风险、限制与下一步
+- 风险: 定理为矩阵代数层代理，不覆盖格点 QCD 的非微扰物理结论
+- 阻塞: 无
+- 下一步: 可将该示例纳入版本库提交；如需扩展可证明更多 Wilson/plaquette 或 gamma 矩阵恒等式
+
+## 用户输入指令
+能否真正地用lean给出"refer/git-rep/PyQCD/refer/docs"中的一段常用定理的证明?
+
+## Agent 全文报告
+--- report begin ---
+# Lean 证明试作：PyQCD Wilson 线文档中的规范不变性定理
+
+身份：{物理+代码}。结论：**可以，而且已实际用 Lean 4.33.0 + mathlib v4.33.0
+编译验证通过（exit=0，无 `sorry`）**。
+
+## 来源定理
+
+取自 `refer/git-rep/PyQCD/refer/docs/格点QCD中的Wilson线.tex:161-184`：
+
+- 规范链接变换（eq:link_gauge_trans）：
+  `U_μ(n) → Ω(n) U_μ(n) Ω†(n+μ)`；
+- 一般路径乘积的端点公式（eq:path_product–eq:path_product_gauge）：
+  `P[U] → Ω(n_start) P[U] Ω†(n_end)`；
+- 闭合 Wilson 圈迹不变性（第 183 行）：
+  `tr P[U]` 因 `tr(AB)=tr(BA)` 在规范变换下不变。
+
+## 已保存的 Lean 文件
+
+`skills/lean-docs/examples/08_wilson_loop_gauge_invariance.lean`
+
+核心形式化：
+- `LinkMatrix := Matrix (Fin 3) (Fin 3) ℂ` 表示 SU(3) 规范链接；
+- `GaugeVertex` 携带 `g`、`ginv` 与双侧逆证明（SU(3) 中可取 `ginv = g†`）；
+- `productLinks` 定义路径乘积；
+- `transformLinks` 按 `U_i ↦ g_i U_i g_{i+1}^{-1}` 变换每条链接；
+- `product_transform` 用归纳法证明开路径端点公式；
+- `wilson_loop_trace_invariant` 在闭合条件 `lastVertex start steps = start` 下，
+  用 `Matrix.trace_mul_comm` 证明迹不变；
+- 附带 4 条链接闭合回路的 `example`。
+
+## 验证记录
+
+命令（在 `data/tmp/lean-docs-check`，Lean 4.33.0 + mathlib v4.33.0 项目）：
+
+```bash
+export PATH="/home/zhangxin/MyQCD/data/tmp/lean43-extract/lean-4.33.0-linux/bin:$PATH"
+cd /home/zhangxin/MyQCD/data/tmp/lean-docs-check
+lake env lean /home/zhangxin/MyQCD/skills/lean-docs/examples/08_wilson_loop_gauge_invariance.lean
+```
+
+结果：exit=0；`#print axioms wilson_loop_trace_invariant` 输出
+`[propext, Classical.choice, Quot.sound]`（标准公理，无 `sorryAx`）。
+
+同时更新：
+- `skills/lean-docs/examples/README.md` 示例表与运行命令；
+- `skills/lean-docs/references/sources.md` §4 验证状态与说明。
+
+## 边界
+
+- 证明的是有限维复矩阵层面的 Wilson 链/闭合回路规范不变性代数定理；不包含
+  SU(3) Haar 测度、路径积分、连续极限或非微扰矩阵元。
+- `GaugeVertex` 显式假设 `ginv * g = 1` 与 `g * ginv = 1`；`ginv = Ω†` 的酉性
+  可由调用方提供，当前定理对任意可逆规范变换矩阵成立。
+--- report end ---
