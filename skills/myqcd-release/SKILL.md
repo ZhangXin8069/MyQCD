@@ -99,6 +99,7 @@ twine 上传、PyPI 远程安装复验、双远端推送、Read the Docs 双语�
 - 图页必须给出图的 `V`、`E_int`、`C`、`L=E_int-V+C`，并与树图/单圈/两圈标准值对照；至少包含两点链、三角形、单圈自能、两圈 sunset；QCD 顶点表列出颜色因子与耦合幂次。
 - 对照表只写可复现的精确值（Dirac 迹、`C_F=4/3`、`C_A=3`、`T_F=1/2`、`f_123=1`、`d_118=1/sqrt(3)`、`sum f^2=24`、`sum d^2=40/3`），不写未验证的数值。
 - 公式用 LaTeX：`conf.py` 加 `sphinx.ext.mathjax`，`myst_enable_extensions = ["dollarmath", "amsmath"]`；页面中的物理量写 `$...$`。PyPI README 不渲染 MathJax，README 用 Unicode（γ、δ、√）并链接到 RTD 公式页。
+- MathJax 采用单文件 MathJax 3 SVG（`cdnjs.cloudflare.com`）并设 `myst_update_mathjax = False`；Sphinx 9/MyST 默认的 MathJax 4 CHTML 从 jsDelivr 动态加载字体/子包，受限网络下会导致公式与符号不显示。发布后须用真实浏览器/探针确认 `mjx-container` 与符号渲染。
 - 导出器布局：树图水平链、纯环图圆周、平行边二次曲线、外部腿短桩；新增复杂图后同时更新 `_static` 与 `diagrams.md`。
 
 ## 踩坑清单（全部实测）

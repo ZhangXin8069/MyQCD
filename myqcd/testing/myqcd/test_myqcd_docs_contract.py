@@ -169,6 +169,8 @@ def test_docs_enable_latex_math(language: str) -> None:
     conf = (DOCS / language / "conf.py").read_text(encoding="utf-8")
     assert "sphinx.ext.mathjax" in conf
     assert "dollarmath" in conf
+    assert "myst_update_mathjax = False" in conf
+    assert "tex-svg.js" in conf
     operators_page = (DOCS / language / "operators.md").read_text(
         encoding="utf-8"
     )

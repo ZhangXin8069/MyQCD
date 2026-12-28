@@ -21,3 +21,7 @@
   下限；`docs/zh/conf.py` 使用 `language = "zh_CN"` 与 `html_search_language = "zh"`。
   RTD 项目为 `myqcd`（英文）与 `myqcd-zh`（中文），URL 分别为
   `https://myqcd.readthedocs.io/en/latest/` 与 `https://myqcd.readthedocs.io/zh-cn/latest/`。
+- 数学公式固定使用单文件 MathJax 3 SVG（`cdnjs.cloudflare.com`）并设置
+  `myst_update_mathjax = False`，避免 Sphinx 9/MyST 默认的 MathJax 4 CHTML 从
+  jsDelivr 动态加载字体/子包在受限网络下失败；修改 `conf.py` 后须用真实浏览器或
+  MathJax 页面探针验证公式与符号渲染。
