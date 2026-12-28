@@ -409,3 +409,11 @@
 - 关键内容: 新增 9 条定理：显式电荷共轭/双夸克矩阵关系与三夸克自旋-颜色交换对称/Pauli 消失；96 定理，407 passed
 - 验证: path, size, required sections, conflict markers
 - 批次状态: complete
+## release-0.5.0-grassmann-wick - final - 2026-12-29 01:26:41 +0800
+- 主任务: myqcd 0.5.0 发布：有限外代数 Grassmann Wick 定理与全文档/技能/接口同步
+- 日志文件: logs/v2026122901.txt
+- 文件大小: 10736 bytes
+- 触发原因: 任务完成
+- 关键内容: 新增 8 条 Grassmann 外代数 Wick 定理（7 阶段 104 定理），同步文档/技能/接口与测试，发布 PyPI 0.5.0、RTD 双语与 Git 三端；准备 stab9
+- 验证: path, size, required sections, conflict markers
+- 批次状态: complete

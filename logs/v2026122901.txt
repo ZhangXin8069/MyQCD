@@ -1,0 +1,76 @@
+[日志元数据]
+日志类型: final
+生成时间: 2026-12-29 01:26:41 +0800
+批次: release-0.5.0-grassmann-wick
+主任务: myqcd 0.5.0 发布：有限外代数 Grassmann Wick 定理与全文档/技能/接口同步
+触发原因: 任务完成
+摘要: 新增 8 条 Grassmann 外代数 Wick 定理（7 阶段 104 定理），同步文档/技能/接口与测试，发布 PyPI 0.5.0、RTD 双语与 Git 三端；准备 stab9
+Git 根目录: /home/zhangxin/MyQCD
+
+## 关键日志
+### S1 — 有限维外代数 Grassmann 模型与四变量高斯 Wick 定理
+- 目标: 推进“有限维外代数/Grassmann 模型上的 Wick 定理”后续步骤，并把成果作为 0.5.0 正式发布。
+- 命令/操作: 在 `lattice_chain.lean` 新增 `GrassmannWickModel` 段：定义 `GrassmannVector n = Fin (2n) → ℂ`、`GrassmannAlgebra n = ExteriorAlgebra ℂ (GrassmannVector n)`、`grassmannBasis`、`grassmannExtBasis`、`grassmannTopCoeff`、`grassmannGen` 与接口包装 `grassmannTopEval`/`grassmannIota`/`grassmannIotaMulti`/`grassmannMatrixOf`；证明生成元反对易/幂零、`Λ^{2n}` 顶系数与 `exteriorPower.ιMultiDual` 一致、满次数外积顶系数的行列式公式 `grassmannExteriorTopDet`/`grassmannTopCoeff4_det_raw`、非顶次数零化 `grassmannTopCoeff_eq_zero_of_degree_ne`。
+- 关键输出: 在四个 Grassmann 变量（两对规范配对 `θ₀θ₁`、`θ₂θ₃`）上定义 `grassmannWeight = (1+θ₀θ₁)(1+θ₂θ₃)` 与 `grassmannExpectation x = topCoeff(G x)`，证明 `grassmannGaussian_normalization : ω(1)=1`、`grassmannWick_one_point`/`grassmannWick_three_point` 奇数矩为零、`grassmannWick_two_point` 任意线性形式二点辛协方差、`grassmannWick_four_point` 四点 Pfaffian Wick 展开；共新增 8 条导出定理，统一目录为 7 阶段 104 条定理。
+- 退出码: 0
+- 证据与判断: 所有证明在显式有限维外代数上完成，无 `sorry`/`admit`；`grassmannWick_four_point` 的行列式-Pfaffian 恒等式通过 `Matrix.det_succ_row_zero` 与 `det_fin_three` 展开严格证明；明确不冒充一般 `2n` 点无限维 Grassmann 路径积分或 QCD 费米子行列式。
+
+### S2 — 版本、接口、文档、技能与契约同步
+- 目标: 按发布要求同步更新所有文档、日志、skills、代码注释和接口到 0.5.0。
+- 命令/操作: 版本同步为 `0.5.0`（`pyproject.toml`、`myqcd/__init__.py`、`docs/en/conf.py`、`docs/zh/conf.py`）；更新 `STAGES` 与 LaTeX 导出器（新增第 7 阶段、104 条导出定理、Grassmann 常量/接口宏）；扩展 `data_contract.scope_contract()`（新增 `spacetime_block_propagator`、更新 `baryon_nucleon_three_point` 状态、新增 `grassmann_four_variable_wick_model`）；更新 README、`README.zh-CN.md`、`docs/{en,zh}/{formalization,release-checklist,roadmap,limitations,validation,api-reference}.md`、`myqcd/formalization/README.md`、`myqcd/wick.py` 注释、测试断言、`skills/lean-docs/references/physics-qcd.md` 与 `skills/myqcd-release/SKILL.md`。
+- 关键输出: Lean 4.33.0 + mathlib v4.33.0 编译 exit=0，104 条导出 theorem 无 `sorry`/`admit`，公理审计 102 条标准公理 `propext, Classical.choice, Quot.sound` + 2 条有限 `decide` 空公理；XeLaTeX exit=0，11 页 PDF，0 Missing character；`python -m myqcd.formalization --root . --json` 为 `verified`（7 阶段 / 104 定理）。
+- 退出码: 0
+- 证据与判断: Sphinx 双语 `-W` 构建均 `build succeeded.`；全量 pytest 407 passed in 261.98s；定向测试 95 passed；compileall exit=0；`myqcd.operator_audit` 54/54、`myqcd.pyqcd_theory_audit --root .` 边界审计通过；form-audit 仅 8 条既有 `docs` 扩展名 warnings；数据跟踪/大文件/diff 检查通过。
+
+### S3 — 0.5.0 sdist、PyPI、双远端与 ReadTheDocs 发布验证
+- 命令/操作: 运行 `python -m build --sdist --no-isolation --outdir data/tmp/release-dist-050`、`twine check`、sdist 内容审计、本地 clean venv 安装验证；从 `~/env-key.sh` 读取 `PYPI_ZHANGXIN8069_API_KEY`（不打印）上传 `data/tmp/release-dist-050/myqcd-0.5.0.tar.gz`；轮询 PyPI JSON/simple index 并从 PyPI 在全新 venv 安装复验；推送 release 提交 `9803314` 到 GitLab/Gitee；查询 RTD builds API、curl 双语页面并用真实 Chromium 验证 MathJax 渲染。
+- 关键输出: sdist `myqcd-0.5.0.tar.gz` 271397 B，sha256 `2cc343e3634880f803f35409c90fab1dd881621f28aee619e8c1ff369150933b`；`twine check` PASSED；sdist 含 `py.typed`=1、testing=0、AGENTS=0、`SOURCES.txt` 无 `/home/`，包含 104 定理 `.tex`；本地 clean venv 安装 0.5.0 后 `python -m myqcd` 降级 `verified_core_without_inventory`、operator audit 54/54、formalization verified（7 阶段 / 104 定理）。
+- 退出码: 0
+- 证据与判断: PyPI upload exit=0；PyPI JSON version=0.5.0、仅 sdist 1 个文件、6 个 project_urls、description 首行 `# MyQCD`；simple index 出现 `myqcd-0.5.0.tar.gz`；PyPI 远程 venv 安装成功并复验核心/算符/形式化入口。GitLab/Gitee/GitHub main 均到 `9803314`；RTD `myqcd` 与 `myqcd-zh` 最新构建 commit `98033149a569`、state finished；en/zh-cn 的 index/install/formalization/operators/diagrams 页面全部 HTTP 200，标题含 0.5.0，formalization 页面包含 104 与 Grassmann 内容；Chromium 阻断 jsDelivr 条件下双语 formalization 页面 `mjx-container`=18、mathSpans=18、mathError=0。
+
+## 验证与证据
+- 测试/检查: Lean 编译与 `#latex_export`；XeLaTeX；formalization audit；全量/定向 pytest；compileall；operator/theory audit；Sphinx `-W` 双语；form-audit；数据/大文件/diff 检查；sdist/twine/内容审计；本地与 PyPI clean venv；PyPI JSON/simple index；Git 三端 HEAD；RTD builds API 与页面；Playwright/Chromium MathJax 探针。
+- 结果: 7 阶段 104 定理无 `sorry`/`admit`；XeLaTeX 11 页 0 缺字；407 passed；双语文档构建成功；PyPI 0.5.0 可远程安装；三端 HEAD 一致；RTD 双语构建成功且页面渲染正常。
+- 未验证项: 未修改 RTD 控制台设置；GitHub 镜像依赖 Gitee 自动同步；四变量 Grassmann 模型不是一般 2n 点无限维路径积分。
+
+## 变更与产物
+- 文件: `myqcd/formalization/lattice_chain.lean`、`myqcd/formalization/lattice_chain.tex`、`myqcd/formalization/{__init__.py,data_contract.py,README.md}`；`myqcd/testing/myqcd/test_myqcd_formalization.py`、`myqcd/testing/myqcd/test_myqcd_formalization_data_contract.py`；`myqcd/__init__.py`、`pyproject.toml`、`myqcd/wick.py`；`docs/{en,zh}/{formalization,release-checklist,roadmap,limitations,validation,api-reference,conf.py}`；`README.md`、`README.zh-CN.md`；`skills/lean-docs/references/physics-qcd.md`、`skills/myqcd-release/SKILL.md`；本日志与 `logs/AGENTS.md`。
+- 产物: release 提交 `9803314`；PyPI `myqcd 0.5.0` sdist（sha256 `2cc343e3634880f803f35409c90fab1dd881621f28aee619e8c1ff369150933b`，271397 B）；RTD en/zh 0.5.0；归档日志后创建并推送标签 `stab9`。
+- 未改动范围: `refer/` 子模块、已发布 0.4.0 产物与已推送历史标签；未强推、未改写标签。
+
+## 风险、限制与下一步
+- 风险: 有限维四变量 Grassmann 模型仅覆盖 2 对规范配对高斯矩；一般 2n 点无限维 Grassmann 路径积分、真实系综、非微扰 QCD 矩阵元、连续极限与完整四维圈积分仍未形式化。
+- 阻塞: 无。
+- 下一步: 提交本日志、创建/推送 `stab9` 标签并复核三端与 RTD；后续可继续一般 2n 点 Wick/Pfaffian 形式化、更多格点时空结构与多圈/重整化有限模型。
+
+## 用户输入指令
+继续推进'后续步骤',不要停,最后push~tag并发布[同步更新所有的文档和日志和skills和代码注释和接口]
+
+## Agent 全文报告
+--- report begin ---
+**终态：finished**
+
+### 改动内容
+- Lean 形式化新增第 7 阶段 `grassmann_exterior_wick_model`：
+  - 定义有限维外代数 `GrassmannAlgebra n`、典范基、顶系数泛函、生成元与接口包装；
+  - 证明生成元反对易/幂零、满次数外积顶系数的行列式公式与非顶次数零化；
+  - 定义四变量（两对规范配对）高斯权重与期望泛函，证明正规化 `ω(1)=1`、一/三点矩为零、二点辛协方差与四点 Pfaffian Wick 展开；新增 8 条导出定理，总计 **7 阶段 104 条**；
+  - 同步 Lean 模块注释、LaTeX 导出器（104 定理，11 页）、`STAGES`、`scope_contract`、测试、README、双语文档、发布清单、路线/限制/验证/API 文档、`myqcd/wick.py` 注释与 skills 文档。
+- 版本同步提升到 `0.5.0`（`pyproject.toml`、`myqcd/__init__.py`、`docs/{en,zh}/conf.py`）。
+
+### 推理依据
+- 用 Mathlib `ExteriorAlgebra` 与 `exteriorPower` 对偶配对将顶系数泛函、满次数行列式公式与度数零化严格连接；四变量高斯权重 `(1+θ₀θ₁)(1+θ₂θ₃)` 的 0–4 点矩由外积行列式与 4×4 Pfaffian 恒等式直接证明，所有步骤无 `sorry`/`admit`。
+- 按 `myqcd-release` 与既有 0.4.0 发布闭环：只发布 sdist，凭据仅从 `~/env-key.sh` 读取且不打印；双远端普通推送，不改写已推送标签；RTD 通过 GitHub 镜像自动构建并核验双语言页面与 MathJax 渲染。
+
+### 验证结果
+- Lean 4.33.0 + mathlib v4.33.0：编译 exit=0；104 条 theorem；无 `sorry`/`admit`；公理审计 102 条标准公理 + 2 条有限 `decide` 空公理。
+- XeLaTeX：exit=0，11 页，0 Missing character；`formalization` audit `verified`（7 阶段 / 104 定理）。
+- 全量 `pytest`：407 passed in 261.98s；定向 95 passed；compileall exit=0；`operator_audit` 54/54；`pyqcd_theory_audit` 通过边界审计；Sphinx 双语 `-W` 均成功；form-audit 仅 8 条既有 docs warnings。
+- sdist：`myqcd-0.5.0.tar.gz` 271397 B，sha256 `2cc343e3634880f803f35409c90fab1dd881621f28aee619e8c1ff369150933b`；twine PASSED；内容审计通过；本地 clean venv 安装复验通过。
+- PyPI：上传 exit=0；JSON 显示 0.5.0 仅 sdist 1 个文件、6 个 project_urls、描述首行 `# MyQCD`；simple index 出现；PyPI 远程 venv 安装并验证核心/算符/形式化入口（7 阶段 / 104 定理）。
+- Git：GitLab/Gitee/GitHub main 均到 release 提交 `9803314`。
+- RTD：`myqcd` 与 `myqcd-zh` 最新构建 commit `98033149a569`、state finished；en/zh-cn 页面均 HTTP 200，标题含 0.5.0，formalization 页面含 104 与 Grassmann；Chromium 验证双语 formalization 页 `mjx-container`=18、mathSpans=18、mathError=0。
+
+### 后续步骤
+- 提交最终日志并创建/推送 `stab9` 标签；复核三端 HEAD/标签与 RTD；继续一般 2n 点 Wick/Pfaffian 形式化与更多格点 QCD 有限模型。
+--- report end ---
