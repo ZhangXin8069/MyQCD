@@ -172,16 +172,24 @@ lake clean                      # 清理构建产物（谨慎，确认无未保�
 - 官方 Lean 4.33.0 tarball 的 `leantar` 曾抽出到
   `data/lean/official_extract/lean-4.33.0-linux/bin/leantar`，当时未获执行授权未验证。
 
-### 7.2 当前 WSL 开发环境（2026-12-25 检查）
+### 7.2 当前 WSL 开发环境（`comp`，2026-12-25 检查；2026-12-28 更新）
 
-- `command -v lean lake elan` 无输出；`data/lean/` 不存在——初始状态本机无 Lean
-  工具链，不能直接运行示例。
-- 本次文档验证在 `data/tmp/lean-docs-check` 下载官方 Lean 4.33.0 release tarball
+- 初始状态（2026-12-25）：`command -v lean lake elan` 无输出；`data/lean/` 不存在。
+- 2026-12-28 已按用户授权用 mamba 安装到系统用户环境：在
+  `mamba create -y -n lean4 -c conda-forge lean4` 创建的
+  `/home/zhangxin/miniforge3/envs/lean4` 中安装 Lean 4.33.0（commit
+  `5da8a13c...`）、Lake `5.0.0-src+5da8a13`、`leantar 0.1.19`；并在
+  `/home/zhangxin/.local/bin` 建立 `lean`/`lake`/`leantar` 符号链接（该目录已在
+  `PATH` 中）。`lean --version` 与 `lake --version` 已通过；核心示例
+  `01_core_basics.lean` 用系统 `lean` 编译 exit=0。
+- 先前文档验证在 `data/tmp/lean-docs-check` 下载官方 Lean 4.33.0 release tarball
   （commit `d8b18978...`，`leantar 0.1.20`）并拉取 mathlib `v4.33.0`（commit
   `db584cd6...`）；`lake update` 触发缓存下载并解压 8690 个 `.ltar` 成功，5 个
-  Mathlib 示例 + 2 个核心示例全部 `exit=0`。这是本机临时校验，**不等于** SC 集群
-  conda 工具链（`leantar 0.1.19`）的 mathlib 构建已解决；SC 记录仍为 `unverified`。
-- 若在本机下载官方工具链做临时校验，必须放在 `data/tmp/` 并记录验证结果；
+  Mathlib 示例 + 2 个核心示例全部 `exit=0`。在该项目内使用系统 mamba `lake env lean`
+  运行 `08_wilson_loop_gauge_invariance.lean`（2026-12-28）亦 exit=0。
+- 注意：系统 conda 工具的 `leantar 0.1.19` 尚未用于重新下载 mathlib 缓存；SC 集群
+  mathlib 缓存/构建状态仍以 `skills/myqcd-env-scnq` 记录为准（当时 `unverified`）。
+- 若在本机下载官方工具链做临时校验，仍应放在 `data/tmp/` 并记录验证结果；
   这类校验不等于 SC 集群 mathlib 项目已构建成功。
 
 ## 8. 测试、精度与验收建议

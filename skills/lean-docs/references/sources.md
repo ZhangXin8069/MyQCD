@@ -57,7 +57,7 @@
 - Mathlib API 名称随版本变化；本技能示例验证以实际编译结果为准（见 §4），
   未编译的片段不作“已通过”声明。
 
-## 4. 示例验证状态（2026-12-25）
+## 4. 示例验证状态（2026-12-25；2026-12-28 增补 08）
 
 | 文件 | 依赖 | 验证命令 | 状态 |
 |---|---|---|---|
@@ -68,11 +68,21 @@
 | `../examples/05_analysis.lean` | Mathlib | `lake env lean <repo>/skills/lean-docs/examples/05_analysis.lean` | 通过（exit=0） |
 | `../examples/06_qcd_su2_example.lean` | Mathlib | `lake env lean <repo>/skills/lean-docs/examples/06_qcd_su2_example.lean` | 通过（exit=0） |
 | `../examples/07_metaprogramming.lean` | `import Lean`（核心） | `data/tmp/lean43-extract/.../bin/lean <repo>/skills/lean-docs/examples/07_metaprogramming.lean` | 通过（exit=0） |
+| `../examples/08_wilson_loop_gauge_invariance.lean` | Mathlib + 系统 mamba Lean 4.33.0 | `lake env lean /home/zhangxin/MyQCD/skills/lean-docs/examples/08_wilson_loop_gauge_invariance.lean` | 通过（exit=0；无 sorry；标准公理；生成同名 `.tex`，XeLaTeX exit=0） |
 
 - 全部示例在 2026-12-25 实际编译通过（exit=0）：01、07 用官方 Lean 4.33.0 直接运行；
   02–06 在临时项目 `data/tmp/lean-docs-check`（`lean-toolchain` = `leanprover/lean4:v4.33.0`，
   mathlib `v4.33.0` commit `db584cd6...`，缓存 8690 个文件解压成功）用 `lake env lean`
   运行。验证命令与摘要保存在 `data/tmp/lean-docs-check/verify.log`（`data/` 被 Git 忽略）。
+- `08_wilson_loop_gauge_invariance.lean`（2026-12-28 新增）：对应
+  `refer/git-rep/PyQCD/refer/docs/格点QCD中的Wilson线.tex:161-184`
+  的 Wilson 线规范变换与闭合 Wilson 圈迹不变定理；在本机 `data/tmp/lean-docs-check`
+  的 Lean 4.33.0 + mathlib v4.33.0 环境用 `lake env lean` 编译通过（exit=0），
+  `#print axioms` 仅依赖标准公理 `[propext, Classical.choice, Quot.sound]`。
+  文件内 `#latex_export` 命令从 Lean 环境导出准确 LaTeX，生成同目录
+  `08_wilson_loop_gauge_invariance.tex`；XeLaTeX 编译 exit=0（2026-12-28 实测）。
+  系统用户环境已通过 mamba 安装 Lean 4.33.0（`/home/zhangxin/miniforge3/envs/lean4`，
+  `lean`/`lake`/`leantar` 链接到 `/home/zhangxin/.local/bin`，在 PATH 上）。
 - 验证范围限制：这是 WSL 本机用官方 4.33.0 发布包（`leantar 0.1.20`）做的临时项目
   校验，**不是** SC 集群 conda `lean4 4.33.0`（`leantar 0.1.19`）的复验；SC 集群的
   mathlib 缓存/构建状态仍以 `skills/myqcd-env-scnq` 记录为准（当时 `unverified`）。
