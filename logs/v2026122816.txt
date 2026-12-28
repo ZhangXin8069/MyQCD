@@ -1,0 +1,78 @@
+[日志元数据]
+日志类型: final
+生成时间: 2026-12-28 16:28:46 +0800
+批次: formalization-color-tadpole-auth
+主任务: 颜色行列式、三夸克颜色收缩、一维蝌蚪积分与数据认证
+触发原因: 任务完成
+摘要: 新增 4 条 Lean 定理（SU(3) epsilon 行列式、三夸克颜色交换/Pauli 消失、一维蝌蚪积分）与数据样本均值/SHA-256 认证；48 定理，全量 407 passed
+Git 根目录: /home/zhangxin/MyQCD
+
+## 关键日志
+### S1 — Lean 颜色行列式、三夸克颜色收缩与一维蝌蚪积分
+- 目标: 推进后续步骤中的完整三夸克颜色/SU(3) 对称性代理与单圈积分方案。
+- 命令/操作: 在 `lattice_chain.lean` 新增 `epsilonTransform`、`threeQuarkColorContract`、`epsilonTransform_eq_det`、`threeQuarkColorContract_swap12`、`threeQuarkColorContract_zero_of_equal` 与 `oneLoopTadpole1D`；引入 Mathlib `ImproperIntegrals`、`Determinant.Basic`、`Haar.NormedSpace`；扩展 LaTeX 导出器支持 `Matrix.det`、`abs`、`Inv.inv`、`Int.cast` 与新宏定义。
+- 关键输出: 48 条 theorem 的 `lattice_chain.tex`；三色 epsilon 收缩恒等式 `∑ ε U U U = det(U) ε`、三夸克颜色收缩交换反号与全同消失、一维 Euclidean 标量蝌蚪积分 `∫ dp (p²+m²)⁻¹ = π/|m|`；公理审计仍为 42 条标准公理 + 2 条无公理 `decide` 定理（新增四定理均为标准公理）。
+- 退出码: 0
+- 证据与判断: 这些是有限颜色张量与一维积分代理，仍不等于完整三夸克自旋-颜色-时空收缩或四维 QCD 圈积分；scope contract 保持相应 `not_formalized` 边界。
+
+### S2 — 数值数据读取与认证增强
+- 命令/操作: 扩展 `data_contract.py`：校验 samples 均值与中央值一致性（相对/绝对容差 1e-7/1e-9），文件入口支持外部 `--sha256 <hex>` 摘要比对；更新 scope contract、README、双语文档与回归测试。
+- 关键输出: 新增 `test_sample_mean_consistency_is_enforced`、SHA-256 认证断言；`python -m myqcd.formalization.data_contract --scope` 仍 verified；数据契约仍不把 JSON 校验等同于真实系综认证。
+- 退出码: 0
+- 证据与判断: 样本均值与摘要认证提供了可执行的读取/认证契约；真实系综来源、非微扰矩阵元、QCD 连续极限、完整四维圈积分与 SU(3) Haar 测度路径积分仍为边界项。
+
+### S3 — 回归与交付
+- 命令/操作: 直接编译 Lean 4.33.0 + mathlib v4.33.0、XeLaTeX、全量 pytest、compileall、三入口审计、wheel、form-audit、数据/大文件/diff 检查；提交 `8d1c797`。
+- 关键输出: 全量 pytest 407 passed in 257.45s；targeted 95 passed；operator_audit 54/54；theory audit 10 项结构审计 overall_passed=true、missing_sources=0；formalization audit verified（6 阶段 / 48 定理）；XeLaTeX exit=0，6 页 PDF，0 Missing character；wheel 含全部 formalization 资产；form-audit 仅 8 条既有 docs DOC_EXTENSION warnings（errors=0）。
+- 退出码: 0（form-audit strict 因既有 docs 构建入口 warnings 返回 1；无新增告警）
+- 证据与判断: 功能、测试、文档与打包闭环；日志归档后普通推送 main，未创建新 tag。
+
+## 验证与证据
+- 测试/检查: Lean 编译与 `#latex_export`；XeLaTeX；formalization/data_contract audit；定向与全量 pytest；compileall；三入口审计；wheel；form-audit；数据/大文件/diff 检查。
+- 结果: Lean/LaTeX exit=0；48 条定理无 sorry/admit；407 passed；审计全部通过；wheel 含全部资产；无新增格式错误。
+- 未验证项: 完整三夸克自旋-颜色-时空收缩、真实系综数据认证、非微扰 QCD 矩阵元、QCD 连续极限、完整四维圈积分与 SU(3) Haar 测度路径积分仍未完全形式化。
+
+## 变更与产物
+- 文件: `myqcd/formalization/{lattice_chain.lean,lattice_chain.tex,__init__.py,data_contract.py,README.md}`；`myqcd/testing/myqcd/{test_myqcd_formalization.py,test_myqcd_formalization_data_contract.py}`；`docs/{en,zh}/formalization.md`；`README.md`、`README.zh-CN.md`、`myqcd/README.md`、`myqcd/AGENTS.md`。
+- 产物: 提交 `8d1c797`；`logs/v2026122816.txt`（本日志）；XeLaTeX PDF 与 wheel 校验产物在 `data/tmp/`（忽略）。
+- 未改动范围: `refer/` 子模块、既有 SymPy 推导/算符实现。
+
+## 风险、限制与下一步
+- 风险: 一维蝌蚪/高斯积分与有限颜色张量代理不能替代完整四维 QCD 圈积分或 SU(3) Haar 路径积分；SHA-256 只认证文件字节不认证物理来源。
+- 阻塞: 无。
+- 下一步: 普通推送 main；后续可形式化四维 Feynman 参数积分、完整自旋-颜色投影与真实系综读取器。
+
+## 用户输入指令
+继续推进'后续步骤'
+
+## Agent 全文报告
+--- report begin ---
+**终态：finished**
+
+### 改动内容
+- Lean 4 推导链扩展为 6 阶段 48 条定理（新增 4 条）：
+  - `epsilonTransform` 与 `epsilonTransform_eq_det`：证明三色 Levi-Civita 收缩恒等式 `∑_{abc} ε_{abc} U_{ai}U_{bj}U_{ck} = det(U) ε_{ijk}`；
+  - `threeQuarkColorContract`、`threeQuarkColorContract_swap12`、`threeQuarkColorContract_zero_of_equal`：三夸克颜色单态收缩的交换反号与全同消失；
+  - `oneLoopTadpole1D`：一维 Euclidean 标量单圈蝌蚪积分 `∫ dp (p²+m²)⁻¹ = π/|m|`。
+- `data_contract.py` 增强：校验各通道 `samples` 均值与 central value 的一致性，文件入口支持外部 `--sha256 <hex>` 摘要比对；更新 scope contract 条目。
+- 更新 LaTeX 导出器支持 `Matrix.det`、`abs`、`Inv.inv`、`Int.cast` 与新增符号宏；重新生成 48 定理 `.tex`。
+- 同步形式化 `STAGES`、测试、双语文档、README 与打包资产。
+
+### 推理依据
+- 三色 epsilon 与三夸克颜色收缩依据 `格点QCD中的维克收缩与傅里叶变换.tex:74-94` 与 `格点QCD中的3pt构造.tex:225-240`；使用 `Matrix.det_fin_three` 和有限 `Fin 3` 求和验证行列式恒等式。
+- 一维蝌蚪积分使用 Mathlib `Intervals`/`ImproperIntegrals` 的 `integral_univ_inv_one_add_sq`、`Measure.integral_comp_div` 及缩放，得到 `π/|m|`。
+- 数据契约的样本均值一致性容差为 rel=1e-7、abs=1e-9；SHA-256 为外部期望摘要认证，不嵌入自引用摘要。
+- 边界保持明确：完整三夸克自旋-颜色-时空收缩、真实系综认证、四维 QCD 圈积分与 SU(3) Haar 测度路径积分仍标注为 `not_formalized` 或仅有限代理。
+
+### 验证结果
+- Lean 4.33.0 + mathlib v4.33.0 直接编译：exit=0；48 条 theorem，无 `sorry`/`admit`；42 条为 `propext, Classical.choice, Quot.sound`，2 条 `decide` 定理无公理。
+- XeLaTeX：exit=0，6 页 PDF，0 Missing character；仅有既有 no-author / 字体替换 / overfull hbox 提示。
+- `python -m myqcd.formalization --root .`：status=verified，stage_count=6，theorem_count=48，failed_checks=0，missing_sources=0；`data_contract --scope` exit=0。
+- 全量 `python -m pytest -q`：407 passed in 257.45s；定向测试 95 passed；`compileall` exit=0。
+- 三入口审计通过；wheel 含 `data_contract.py` 与全部 formalization 资产；`form-audit --strict` errors=0，仅 8 条既有 docs 警告；数据/大文件/`git diff --check` exit=0。
+- 提交 `8d1c797`（`feat(formalization): add color determinant, tadpole loop and data authentication`），日志归档后普通推送 main；未创建新 tag。
+
+### 后续步骤
+- 可继续形式化四维 Feynman 参数积分、完整自旋-颜色投影与真实系综数据读取器；
+- 继续把有限代理与完整 QCD 边界分开记录，避免把当前颜色/一维积分代理表述为完整 QCD 证明。
+--- report end ---

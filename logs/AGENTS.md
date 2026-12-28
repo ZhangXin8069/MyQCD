@@ -337,3 +337,11 @@
 - 关键内容: 新增 18 条 Lean 定理（顺序源、重子3pt、有限系综/Haar/连续外推/高斯积分/重组化矩阵元）与数值数据契约；44 定理，全量 406 passed
 - 验证: path, size, required sections, conflict markers
 - 批次状态: complete
+## formalization-color-tadpole-auth - final - 2026-12-28 16:28:46 +0800
+- 主任务: 颜色行列式、三夸克颜色收缩、一维蝌蚪积分与数据认证
+- 日志文件: logs/v2026122816.txt
+- 文件大小: 7699 bytes
+- 触发原因: 任务完成
+- 关键内容: 新增 4 条 Lean 定理（SU(3) epsilon 行列式、三夸克颜色交换/Pauli 消失、一维蝌蚪积分）与数据样本均值/SHA-256 认证；48 定理，全量 407 passed
+- 验证: path, size, required sections, conflict markers
+- 批次状态: complete
