@@ -1,0 +1,78 @@
+[日志元数据]
+日志类型: final
+生成时间: 2026-12-28 23:51:01 +0800
+批次: formalization-spacetime-block-propagator
+主任务: 传播子时空分块切片、时间局域解耦与 Schur 补分块逆形式化
+触发原因: 任务完成
+摘要: 新增 8 条定理：时间块卷积、时间局域传播子解耦、Site 时间切片等价与 Schur 补显式逆；87 定理，407 passed
+Git 根目录: /home/zhangxin/MyQCD
+
+## 关键日志
+### S1 — 传播子时间分块与块卷积恒等式
+- 目标: 推进“把有限矩阵传播子切片明确映射到格点时空块结构”的后续步骤。
+- 命令/操作: 在 `lattice_chain.lean` 新增 `SpacetimeBlockPropagator` 段，定义通用有限矩阵双侧逆结构 `MatrixPropagator`、时间切片 `timeBlock`、`timeLocalDirac` 与 `latticeTimeBlock`；证明 `timeBlock_mul`、`timeBlockPropagator_left/right` 块卷积方程及单位切片引理。
+- 关键输出: `timeBlock_mul` 给出 `(A B)` 第 `(t₁,t₃)` 块等于全部中间时间块乘积之和；`timeBlockPropagator_left/right` 将 `S D=1` 与 `D S=1` 精确切开为时间片卷积恒等式；`timeLocalPropagator_blocks_eq` 证明时间局域 Dirac 传播子逐片解耦且对角块等于 `Ainv t₁`；`timeLocalDirac_propagator` 构造显式时间局域传播子。
+- 退出码: 0
+- 证据与判断: 上述均为有限指标矩阵代数严格证明，无 `sorry`/`admit`，不把模型定义直接当作物理 QCD 连续极限。
+
+### S2 — 四维有限格点的时间切片显式映射与 Schur 补分块逆
+- 目标: 将 `Site = Fin 4 → ZMod 3` 明确拆成时间×空间坐标，并给出两块矩阵的显式分块逆。
+- 命令/操作: 定义 `TimeCoordinate`, `SpaceCoordinate`, `LatticeInternal`（颜色×Dirac 自旋），构造 `siteTimeSplit : Site ≃ TimeCoordinate × SpaceCoordinate` 与 `latticeSliceEquiv`；证明 `latticeTimeBlock_mul`；定义 `schurComplementBlockInverse` 并证明 `schurComplementBlockInverse_inverse` 双侧逆恒等式。
+- 关键输出: 格点四维矩阵按时间片切块的乘法规则通过显式等价从 `timeBlock_mul` 推出；两块 `fromBlocks A B C D` 在 `A` 与 Schur 补 `D - C A⁻¹ B` 可逆时有显式 `fromBlocks` 逆。
+- 退出码: 0
+- 证据与判断: 时间分块模型是严格有限矩阵模型，不包含完整四维 Wilson hopping 解析解；Schur 补公式使用 `A⁻¹` 与 `S⁻¹`，不声称覆盖连续 QCD 极限。
+
+### S3 — 导出器、文档与回归
+- 命令/操作: 更新 Lean `#latex_export` 的定理列表、常量/投影/`fromBlocks`/`Invertible.invOf`/`ite` 渲染与宏；同步 `STAGES`、README、中英文档与测试（87 条导出定理，阶段二 15 条）；运行 Lean、XeLaTeX、formalization audit、全量 pytest、compileall、审计入口与 form-audit。
+- 关键输出: Lean 4.33.0 + mathlib v4.33.0 编译 exit=0；导出 87 条 theorem（85 条标准公理 + 2 条有限 `decide` 无公理）；XeLaTeX exit=0、9 页、0 Missing character；formalization audit verified（6 阶段 / 87 定理）；全量 pytest 407 passed in 313.63s；定向测试 95 passed；compileall exit=0；`python -m myqcd` exit=0；form-audit 仅 8 条既有 docs warnings；数据/大文件/`git diff --check` 通过。
+- 退出码: 0（form-audit strict 返回 1 仅因既有 docs 8 条 warnings，无错误）
+- 证据与判断: 提交 `51c65f3`（`feat(formalization): slice propagators into spacetime blocks`）；未修改版本 0.4.0、未发布新版本、未触碰 `stab8` 标签。
+
+## 验证与证据
+- 测试/检查: Lean `lake env lean` 编译并自动导出 LaTeX；XeLaTeX；`python -m myqcd.formalization --root . --json`；`python -m myqcd`；全量 pytest；定向 pytest；compileall；form-audit；数据跟踪/大文件/diff 检查。
+- 结果: 87 条导出定理无 `sorry`/`admit`，公理审计完整（85 标准公理 + 2 空公理）；XeLaTeX 9 页 0 缺字；407 passed；所有审计无新增失败。
+- 未验证项: 未重新发布 PyPI/RTD/新标签；未形式化 Grassmann 路径积分 Wick 定理、完整三夸克自旋-颜色-时空收缩、真实系综、非微扰 QCD 矩阵元、完整四维圈积分或 SU(3) Haar 路径积分。
+
+## 变更与产物
+- 文件: `myqcd/formalization/{lattice_chain.lean,lattice_chain.tex,__init__.py,README.md}`；`myqcd/testing/myqcd/test_myqcd_formalization.py`；`docs/{en,zh}/formalization.md`。
+- 产物: 提交 `51c65f3`；`logs/v2026122823-2.txt`（本日志）；构建与测试证据在 `data/tmp/`（忽略）。
+- 未改动范围: 包版本 0.4.0、PyPI 产物、已推送标签 `stab8`、`refer/` 子模块。
+
+## 风险、限制与下一步
+- 风险: 时间局域 Dirac 模型与 Schur 补分块模型都是有限矩阵代理；不能替代完整四维 Wilson hopping 或连续 QCD 结果。
+- 阻塞: 无。
+- 下一步: 普通推送 main；继续推进有限维 Grassmann/外代数 Wick 定理、完整三夸克自旋-颜色投影与格点时空块传播子的进一步物理连接。
+
+## 用户输入指令
+继续推进'后续步骤',不要停
+
+## Agent 全文报告
+--- report begin ---
+**终态：finished**
+
+### 改动内容
+- 在 `myqcd/formalization/lattice_chain.lean` 新增 `SpacetimeBlockPropagator` 段：
+  - 定义 `MatrixPropagator`（任意有限指标矩阵的双侧逆结构）；
+  - 定义 `timeBlock` 与 `timeLocalDirac`，证明 `timeBlock_mul`、`timeBlock_one`、`timeBlockPropagator_left`、`timeBlockPropagator_right`；
+  - 证明 `timeBlock_timeLocalDirac`、`timeLocalPropagator_blocks_eq`、`timeLocalDirac_mul`、`timeLocalDirac_one`、`timeLocalDirac_propagator`，得到时间局域 Dirac 算符传播子的逐片解耦与显式存在性；
+  - 将有限格点 `Site = Fin 4 → ZMod 3` 通过 `siteTimeSplit` 显式拆成 `ZMod 3 × (Fin 3 → ZMod 3)`，定义 `latticeSliceEquiv` 与 `latticeTimeBlock` 并证明 `latticeTimeBlock_mul`；
+  - 定义 `schurComplementBlockInverse`，证明两块矩阵 `fromBlocks A B C D` 在 `A` 与 Schur 补可逆时的显式双侧逆 `schurComplementBlockInverse_inverse`。
+- 更新 Lean LaTeX 导出器（新定理列表、常量/投影/`fromBlocks`/`Invertible.invOf`/`ite` 渲染与宏），将形式化目录扩展到 **6 阶段 87 条导出定理/引理**；同步更新 `STAGES`、README、中文与英文文档以及测试断言。
+
+### 推理依据
+- 时间分块乘法直接把 `(A B)` 的矩阵乘和按中间时间指标分组，得到严格的块卷积公式；传播子双侧逆随之给出块卷积方程。
+- 对时间局域 Dirac 算符，利用传播子右侧逆方程与每片 `Ainv t * A t = 1` 左乘消去，严格推出非对角块为零、对角块为逐片逆；构造性定理给出显式时间局域传播子。
+- `Site` 到时间×空间坐标的等价由 `Fin 4` 的向量展开直接验证；格点分块乘法由矩阵重索引与一般 `timeBlock_mul` 得到。
+- Schur 补分块逆是两块矩阵代数恒等式且由 Mathlib 的 `invOf_fromBlocks₁₁_eq` 验证，不将有限分块模型夸大为完整 Wilson hopping 解析解或连续 QCD 结论。
+
+### 验证结果
+- Lean 4.33.0 + mathlib v4.33.0：`lake env lean lattice_chain.lean` exit=0；导出 87 条 theorem；无 `sorry`/`admit`；公理审计 85 条标准公理 `propext, Classical.choice, Quot.sound` + 2 条有限 `decide` 空公理。
+- XeLaTeX：exit=0，9 页 PDF，0 Missing character。
+- `python -m myqcd.formalization --root . --json`：`status=verified`, `stage_count=6`, `theorem_count=87`, `failed_checks=[]`, `missing_sources=[]`。
+- 全量 `python -m pytest -q`：407 passed in 313.63s；定向测试 95 passed；`compileall` exit=0。
+- `python -m myqcd` audit exit=0；`form-audit --strict` 仅 8 条既有 `docs` warnings，无错误；数据/大文件/`git diff --check` 通过。
+- 提交 `51c65f3`（`feat(formalization): slice propagators into spacetime blocks`）；随后归档日志并普通推送 main 到 GitLab/Gitee；未修改包版本 0.4.0、PyPI 产物或 `stab8` 标签。
+
+### 后续步骤
+- 继续推进有限维 Grassmann/外代数 Wick 定理、完整三夸克自旋-颜色投影，以及格点时空块传播子的进一步物理连接。
+--- report end ---

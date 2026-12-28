@@ -393,3 +393,11 @@
 - 关键内容: 新增 14 条定理：显式 4x4 gamma Clifford/Hermitian/gamma5 与显式自旋/手征投影算符性质；79 定理，407 passed
 - 验证: path, size, required sections, conflict markers
 - 批次状态: complete
+## formalization-spacetime-block-propagator - final - 2026-12-28 23:51:01 +0800
+- 主任务: 传播子时空分块切片、时间局域解耦与 Schur 补分块逆形式化
+- 日志文件: logs/v2026122823-2.txt
+- 文件大小: 8187 bytes
+- 触发原因: 任务完成
+- 关键内容: 新增 8 条定理：时间块卷积、时间局域传播子解耦、Site 时间切片等价与 Schur 补显式逆；87 定理，407 passed
+- 验证: path, size, required sections, conflict markers
+- 批次状态: complete
