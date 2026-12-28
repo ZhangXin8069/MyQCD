@@ -135,7 +135,8 @@ STAGES: tuple[StageSpec, ...] = (
             "连通三点函数的顺序传播子迹等价；定义蒸馏 perambulator 与广义"
             "perambulator，形式化重子三点函数蒸馏迹、两点函数两个 u 夸克交换"
             "反对称性、三色 Levi-Civita 张量的反对称/循环/平方归一化，及其"
-            "行列式变换与三夸克颜色单态收缩的交换/Pauli 消失。"
+            "行列式变换与三夸克颜色单态收缩的交换/Pauli 消失；并形式化正宇称与"
+            "手征投影算符的幂等、分解和正交性。"
         ),
         theorems=(
             "sequentialPropagator_left_dirac",
@@ -150,6 +151,11 @@ STAGES: tuple[StageSpec, ...] = (
             "epsilonTransform_eq_det",
             "threeQuarkColorContract_swap12",
             "threeQuarkColorContract_zero_of_equal",
+            "positiveParityProjector_idempotent",
+            "chiralityProjector_add",
+            "leftChiralityProjector_idempotent",
+            "rightChiralityProjector_idempotent",
+            "chiralityProjector_orthogonal",
         ),
         source_refs=(
             "refer/git-rep/PyQCD/refer/docs/格点QCD中的3pt构造.tex:266-315",
@@ -161,12 +167,13 @@ STAGES: tuple[StageSpec, ...] = (
     ),
     StageSpec(
         stage_id="finite_ensemble_and_physical_limits",
-        title="有限系综、有限群 Haar 平均、连续外推、高斯/蝌蚪积分与重组化矩阵元",
+        title="有限系综、有限群 Haar 平均、连续外推、高斯/蝌蚪/Feynman 参数积分与重组化矩阵元",
         summary=(
             "定义有限样本系综平均并证明常数、加法、减法与真空减除协方差恒等式；"
             "证明有限群 ZMod 3 上 Haar 平均的平移不变性与归一化；证明 O(a²) 连续"
             "外推模型在 a→0 时收敛到连续值；并形式化重组化矩阵元与裸三点/两点"
-            "比值的代数关系，以及一维 Euclidean 高斯积分和一维标量单圈蝌蚪积分。"
+            "比值的代数关系、一维 Euclidean 高斯积分、一维标量单圈蝌蚪积分，以及"
+            "实区间 Feynman 参数恒等式。"
         ),
         theorems=(
             "finiteEnsembleMean_const",
@@ -179,6 +186,7 @@ STAGES: tuple[StageSpec, ...] = (
             "renormalizedMatrixElement_from_ratio",
             "gaussianIntegral_one_dimensional",
             "oneLoopTadpole1D",
+            "feynmanParameterIdentity",
         ),
         source_refs=(
             "refer/git-rep/PyQCD/refer/docs/格点QCD中的3pt构造.tex:242-264",

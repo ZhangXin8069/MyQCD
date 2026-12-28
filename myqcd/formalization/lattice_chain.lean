@@ -9,9 +9,12 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 open Matrix
 open scoped Matrix
+open MeasureTheory intervalIntegral
 
 /-!
 # 格点 QCD 推导链：组态 → 场强张量 / 传播子 → 2pt → 有效质量 → 3pt → 裸矩阵元
@@ -750,6 +753,92 @@ theorem threeQuarkColorContract_zero_of_equal (v v3 : Fin 3 → ℂ) :
       _ = 0 := hsum
   exact (mul_eq_zero.mp h2).resolve_left (by norm_num)
 
+/-- 正宇称/正能投影算符 `P₊ = (1 + γ)/2`（自旋投影的有限矩阵代理）。 -/
+noncomputable def positiveParityProjector
+    (γ : Matrix (Fin N) (Fin N) ℂ) : Matrix (Fin N) (Fin N) ℂ :=
+  (1 / 2 : ℂ) • ((1 : Matrix (Fin N) (Fin N) ℂ) + γ)
+
+/-- 若 `γ² = 1`，则 `P₊` 是幂等投影算符。 -/
+theorem positiveParityProjector_idempotent
+    (γ : Matrix (Fin N) (Fin N) ℂ) (hγ2 : γ * γ = 1) :
+    positiveParityProjector γ * positiveParityProjector γ
+      = positiveParityProjector γ := by
+  unfold positiveParityProjector
+  rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul]
+  have h1 : ((1 : Matrix (Fin N) (Fin N) ℂ) + γ) * (1 + γ)
+      = (2 : ℂ) • (1 + γ) := by
+    simp only [Matrix.add_mul, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one, hγ2]
+    simp only [two_smul]
+    abel
+  rw [h1, smul_smul]
+  congr 1
+  norm_num
+
+/-- 左手征投影算符 `P_L = (1 - γ5)/2`。 -/
+noncomputable def leftChiralityProjector
+    (γ5 : Matrix (Fin N) (Fin N) ℂ) : Matrix (Fin N) (Fin N) ℂ :=
+  (1 / 2 : ℂ) • ((1 : Matrix (Fin N) (Fin N) ℂ) - γ5)
+
+/-- 右手征投影算符 `P_R = (1 + γ5)/2`。 -/
+noncomputable def rightChiralityProjector
+    (γ5 : Matrix (Fin N) (Fin N) ℂ) : Matrix (Fin N) (Fin N) ℂ :=
+  (1 / 2 : ℂ) • ((1 : Matrix (Fin N) (Fin N) ℂ) + γ5)
+
+/-- 手征投影分解 `P_L + P_R = 1`。 -/
+theorem chiralityProjector_add (γ5 : Matrix (Fin N) (Fin N) ℂ) :
+    leftChiralityProjector γ5 + rightChiralityProjector γ5 = 1 := by
+  unfold leftChiralityProjector rightChiralityProjector
+  rw [← smul_add]
+  have h1 : ((1 : Matrix (Fin N) (Fin N) ℂ) - γ5) + (1 + γ5)
+      = (2 : ℂ) • (1 : Matrix (Fin N) (Fin N) ℂ) := by
+    simp only [two_smul]
+    abel
+  rw [h1, smul_smul]
+  norm_num
+
+/-- 若 `γ5² = 1`，则 `P_L` 为幂等投影。 -/
+theorem leftChiralityProjector_idempotent
+    (γ5 : Matrix (Fin N) (Fin N) ℂ) (hγ2 : γ5 * γ5 = 1) :
+    leftChiralityProjector γ5 * leftChiralityProjector γ5
+      = leftChiralityProjector γ5 := by
+  unfold leftChiralityProjector
+  rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul]
+  have h1 : ((1 : Matrix (Fin N) (Fin N) ℂ) - γ5) * (1 - γ5)
+      = (2 : ℂ) • (1 - γ5) := by
+    simp only [Matrix.sub_mul, Matrix.mul_sub, Matrix.one_mul, Matrix.mul_one, hγ2]
+    simp only [two_smul]
+    abel
+  rw [h1, smul_smul]
+  congr 1
+  norm_num
+
+/-- 若 `γ5² = 1`，则 `P_R` 为幂等投影。 -/
+theorem rightChiralityProjector_idempotent
+    (γ5 : Matrix (Fin N) (Fin N) ℂ) (hγ2 : γ5 * γ5 = 1) :
+    rightChiralityProjector γ5 * rightChiralityProjector γ5
+      = rightChiralityProjector γ5 := by
+  unfold rightChiralityProjector
+  rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul]
+  have h1 : ((1 : Matrix (Fin N) (Fin N) ℂ) + γ5) * (1 + γ5)
+      = (2 : ℂ) • (1 + γ5) := by
+    simp only [Matrix.add_mul, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one, hγ2]
+    simp only [two_smul]
+    abel
+  rw [h1, smul_smul]
+  congr 1
+  norm_num
+
+/-- 手征投影正交性 `P_L P_R = 0`。 -/
+theorem chiralityProjector_orthogonal
+    (γ5 : Matrix (Fin N) (Fin N) ℂ) (hγ2 : γ5 * γ5 = 1) :
+    leftChiralityProjector γ5 * rightChiralityProjector γ5 = 0 := by
+  unfold leftChiralityProjector rightChiralityProjector
+  rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul]
+  have h1 : ((1 : Matrix (Fin N) (Fin N) ℂ) - γ5) * (1 + γ5) = 0 := by
+    simp only [Matrix.sub_mul, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one, hγ2]
+    abel
+  rw [h1, smul_zero]
+
 end SequentialAndBaryon
 
 section EnsembleAndLimits
@@ -881,6 +970,79 @@ theorem oneLoopTadpole1D (m : ℝ) (hm : m ≠ 0) :
   simp only [smul_eq_mul, abs_of_pos hmpos]
   field_simp [hmpos.ne']
 
+/-- 实区间 Feynman 参数恒等式：对正数 `A,B`，
+`∫_0^1 dt / (tA + (1-t)B)² = 1/(AB)`（四维 Feynman 参数化的标量代理）。 -/
+theorem feynmanParameterIdentity (A B : ℝ) (hA : 0 < A) (hB : 0 < B) :
+    (∫ t : ℝ in (0 : ℝ)..1, (t * A + (1 - t) * B)⁻¹ ^ 2) = (A * B)⁻¹ := by
+  have huIcc : Set.uIcc (0 : ℝ) 1 = Set.Icc (0 : ℝ) 1 := Set.uIcc_of_le (by norm_num)
+  have hLpos : ∀ t ∈ Set.uIcc (0 : ℝ) 1, 0 < t * A + (1 - t) * B := by
+    intro t ht
+    rw [huIcc] at ht
+    rcases ht with ⟨ht0, ht1⟩
+    rcases le_total A B with hABle | hBAle
+    · have hnonneg : 0 ≤ (1 - t) * (B - A) :=
+        mul_nonneg (sub_nonneg.mpr ht1) (sub_nonneg.mpr hABle)
+      nlinarith
+    · have hnonneg : 0 ≤ t * (A - B) :=
+        mul_nonneg ht0 (sub_nonneg.mpr hBAle)
+      nlinarith
+  by_cases hAB : A = B
+  · subst B
+    have hfun : (fun t : ℝ => (t * A + (1 - t) * A)⁻¹ ^ 2) = fun _ => A⁻¹ ^ 2 := by
+      funext t
+      have hlin : t * A + (1 - t) * A = A := by ring
+      rw [hlin]
+    rw [hfun, intervalIntegral.integral_const]
+    simp only [sub_zero, one_smul]
+    field_simp [hA.ne']
+  · have hABne : A - B ≠ 0 := sub_ne_zero.mpr hAB
+    let L : ℝ → ℝ := fun t => t * A + (1 - t) * B
+    let g : ℝ → ℝ := fun t => -(((A - B) * L t)⁻¹)
+    have hLderiv : ∀ t : ℝ, HasDerivAt L (A - B) t := by
+      intro t
+      have h1 : HasDerivAt (fun y : ℝ => y * A) A t := by
+        simpa using (hasDerivAt_id t).mul_const A
+      have h2 : HasDerivAt (fun y : ℝ => (1 - y) * B) (-B) t := by
+        simpa using ((hasDerivAt_const t (1 : ℝ)).sub (hasDerivAt_id t)).mul_const B
+      have hsum_fun : (fun y : ℝ => y * A + (1 - y) * B)
+          = (fun y : ℝ => y * A) + fun y : ℝ => (1 - y) * B := by
+        funext y
+        rfl
+      have h := h1.add h2
+      rw [← hsum_fun] at h
+      change HasDerivAt (fun y : ℝ => y * A + (1 - y) * B) (A - B) t
+      simpa [sub_eq_add_neg] using h
+    have hderiv : ∀ t ∈ Set.uIcc (0 : ℝ) 1, HasDerivAt g ((L t)⁻¹ ^ 2) t := by
+      intro t ht
+      have hLpos_t : 0 < L t := hLpos t ht
+      have hLne : L t ≠ 0 := hLpos_t.ne'
+      have hprod : HasDerivAt (fun y : ℝ => (A - B) * L y) ((A - B) * (A - B)) t :=
+        (hLderiv t).const_mul (A - B)
+      have hprodne : (A - B) * L t ≠ 0 := mul_ne_zero hABne hLne
+      have hinv := hprod.inv hprodne
+      have hneg := hinv.neg
+      have heq : -(-((A - B) * (A - B)) / ((A - B) * L t) ^ 2) = (L t)⁻¹ ^ 2 := by
+        field_simp [hABne, hLne]
+      exact hneg.congr_deriv heq
+    have hLcont : Continuous L := by
+      unfold L
+      fun_prop
+    have hLposL : ∀ x ∈ Set.uIcc (0 : ℝ) 1, L x ≠ 0 := by
+      intro x hx
+      exact (hLpos x hx).ne'
+    have hcont : ContinuousOn (fun t : ℝ => (L t)⁻¹ ^ 2) (Set.uIcc (0 : ℝ) 1) := by
+      exact (hLcont.continuousOn.inv₀ hLposL).pow 2
+    have hint : IntervalIntegrable (fun t : ℝ => (L t)⁻¹ ^ 2) volume 0 1 :=
+      hcont.intervalIntegrable
+    have hcalc := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint
+    rw [hcalc]
+    have hL0 : L 0 = B := by unfold L; ring
+    have hL1 : L 1 = A := by unfold L; ring
+    unfold g
+    rw [hL0, hL1]
+    field_simp [hABne, hA.ne', hB.ne']
+    ring
+
 end EnsembleAndLimits
 
 end LatticeChain
@@ -983,6 +1145,9 @@ partial def latexConstName (n : Name) : String :=
   | "LatticeChain.epsilonColor" => "\\epsilonColor"
   | "LatticeChain.epsilonTransform" => "\\epsilonTransform"
   | "LatticeChain.threeQuarkColorContract" => "\\threeQuarkColorContract"
+  | "LatticeChain.positiveParityProjector" => "\\positiveParityProjector"
+  | "LatticeChain.leftChiralityProjector" => "\\leftChiralityProjector"
+  | "LatticeChain.rightChiralityProjector" => "\\rightChiralityProjector"
   | "LatticeChain.finiteEnsembleMean" => "\\ensMean"
   | "LatticeChain.finiteEnsembleCovariance" => "\\ensCov"
   | "LatticeChain.finiteHaarAverage" => "\\haarAvg"
@@ -1284,6 +1449,29 @@ partial def appToLatex (locals : List String) (e : Expr) : String :=
             "\\threeQuarkColorContract(" ++ exprToLatex locals (arg 3) ++ ","
               ++ exprToLatex locals (arg 2) ++ "," ++ exprToLatex locals (arg 1) ++ ")"
           else latexConstName n
+      | "LatticeChain.positiveParityProjector" =>
+          if args.size >= 1 then
+            "\\positiveParityProjector(" ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.leftChiralityProjector" =>
+          if args.size >= 1 then
+            "\\leftChiralityProjector(" ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.rightChiralityProjector" =>
+          if args.size >= 1 then
+            "\\rightChiralityProjector(" ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "intervalIntegral" =>
+          if args.size >= 4 then
+            let a := exprToLatex locals (arg 3)
+            let b := exprToLatex locals (arg 2)
+            match arg 4 with
+            | .lam n _ body _ =>
+                let nS := latexVar n
+                "\\int_{" ++ a ++ "}^{" ++ b ++ "} "
+                  ++ exprToLatex (nS :: locals) body
+            | f => "\\int_{" ++ a ++ "}^{" ++ b ++ "} " ++ exprToLatex locals f
+          else latexConstName n
       | "Int.cast" =>
           if args.size >= 1 then exprToLatex locals (arg 1)
           else "\\mathrm{Int.cast}"
@@ -1357,7 +1545,16 @@ partial def appToLatex (locals : List String) (e : Expr) : String :=
           if args.size >= 2 then exprToLatex locals (arg 2) ++ " - " ++ exprToLatex locals (arg 1)
           else "-"
       | "HMul.hMul" =>
-          if args.size >= 2 then exprToLatex locals (arg 2) ++ " \\cdot " ++ exprToLatex locals (arg 1)
+          if args.size >= 2 then
+            let wrap (x : Expr) : String :=
+              match x.getAppFn with
+              | .const nm _ =>
+                  let ns := nm.toString
+                  if ns == "HAdd.hAdd" || ns == "HSub.hSub" then
+                    "(" ++ exprToLatex locals x ++ ")"
+                  else exprToLatex locals x
+              | _ => exprToLatex locals x
+            wrap (arg 2) ++ " \\cdot " ++ wrap (arg 1)
           else "\\cdot"
       | "HDiv.hDiv" =>
           if args.size >= 2 then "\\frac{" ++ exprToLatex locals (arg 2) ++ "}{" ++ exprToLatex locals (arg 1) ++ "}"
@@ -1502,13 +1699,17 @@ elab "#latex_export" : command => do
         `baryonThreePointDistillation_cyclic, `baryonTwoPointWick_antisymm,
         `epsilonColor_antisymm, `epsilonColor_cyclic, `epsilonColor_sum_sq,
         `epsilonTransform_eq_det, `threeQuarkColorContract_swap12,
-        `threeQuarkColorContract_zero_of_equal]),
-      ("Finite ensemble, finite-group Haar average, continuum extrapolation, Gaussian integral, tadpole loop, and renormalized matrix elements",
+        `threeQuarkColorContract_zero_of_equal,
+        `positiveParityProjector_idempotent, `chiralityProjector_add,
+        `leftChiralityProjector_idempotent, `rightChiralityProjector_idempotent,
+        `chiralityProjector_orthogonal]),
+      ("Finite ensemble, finite-group Haar average, continuum extrapolation, Gaussian integral, tadpole loop, Feynman parameter identity, and renormalized matrix elements",
        [`finiteEnsembleMean_const, `finiteEnsembleMean_add, `finiteEnsembleMean_sub,
         `finiteEnsembleCovariance_eq, `finiteHaarAverage_shift,
         `finiteHaarAverage_const, `linearContinuumExtrapolation_tendsto,
         `renormalizedMatrixElement_from_ratio,
-        `gaussianIntegral_one_dimensional, `oneLoopTadpole1D]) ]
+        `gaussianIntegral_one_dimensional, `oneLoopTadpole1D,
+        `feynmanParameterIdentity]) ]
   let mut body := ""
   for (sectionTitle, names) in sections do
     body := body ++ "\\section*{" ++ sectionTitle ++ "}\n"
@@ -1578,6 +1779,9 @@ elab "#latex_export" : command => do
     ++ "\\newcommand{\\epsilonColor}{\\varepsilon}\n"
     ++ "\\newcommand{\\epsilonTransform}{\\operatorname{T}_{\\varepsilon}}\n"
     ++ "\\newcommand{\\threeQuarkColorContract}{\\operatorname{B}_{\\varepsilon}}\n"
+    ++ "\\newcommand{\\positiveParityProjector}{P_{+}}\n"
+    ++ "\\newcommand{\\leftChiralityProjector}{P_L}\n"
+    ++ "\\newcommand{\\rightChiralityProjector}{P_R}\n"
     ++ "\\newcommand{\\ensMean}{\\operatorname{E}}\n"
     ++ "\\newcommand{\\ensCov}{\\operatorname{Cov}}\n"
     ++ "\\newcommand{\\haarAvg}{\\operatorname{Haar}}\n"

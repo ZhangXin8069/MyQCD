@@ -47,10 +47,15 @@ _SCOPE_ITEMS: tuple[dict[str, Any], ...] = (
             "epsilonTransform_eq_det",
             "threeQuarkColorContract_swap12",
             "threeQuarkColorContract_zero_of_equal",
+            "positiveParityProjector_idempotent",
+            "chiralityProjector_add",
+            "leftChiralityProjector_idempotent",
+            "rightChiralityProjector_idempotent",
+            "chiralityProjector_orthogonal",
         ),
         "note": "蒸馏迹公式、两个 u 夸克交换反对称性、三色 Levi-Civita 归一化、"
-        "行列式变换与三夸克颜色单态收缩的交换/Pauli 消失；仍不是完整三夸克"
-        "自旋-颜色-时空收缩。",
+        "行列式变换、三夸克颜色单态收缩的交换/Pauli 消失，以及正宇称/手征"
+        "投影算符幂等、分解与正交性；仍不是完整三夸克自旋-颜色-时空收缩。",
     },
     {
         "id": "finite_ensemble_average",
@@ -91,6 +96,13 @@ _SCOPE_ITEMS: tuple[dict[str, Any], ...] = (
         "不包含四维 QCD 圈图、重整化方案或非微扰修正。",
     },
     {
+        "id": "feynman_parameter_identity",
+        "status": "formalized_integral_proxy",
+        "lean_theorems": ("feynmanParameterIdentity",),
+        "note": "实区间 Feynman 参数恒等式 ∫_0^1 dt/(tA+(1-t)B)² = 1/(AB) "
+        "(A,B>0)；是四维费曼参数化的标量代理，不包含完整 QCD 圈图积分。",
+    },
+    {
         "id": "renormalized_matrix_element",
         "status": "formalized_algebraic_proxy",
         "lean_theorems": ("renormalizedMatrixElement_from_ratio",),
@@ -101,8 +113,8 @@ _SCOPE_ITEMS: tuple[dict[str, Any], ...] = (
         "status": "contract_only",
         "lean_theorems": (),
         "note": "validate_correlator_data 校验 JSON 结构、有限值、数组形状、来源标注、"
-        "样本均值一致性；文件入口可校验可选 SHA-256。它不证明数据来自真实格点"
-        "系综或满足物理正定性。",
+        "样本均值一致性并计算样本 mean/jackknife 误差摘要；文件入口可校验可选 "
+        "SHA-256。它不证明数据来自真实格点系综或满足物理正定性。",
     },
     {
         "id": "nonperturbative_matrix_element",
@@ -120,8 +132,9 @@ _SCOPE_ITEMS: tuple[dict[str, Any], ...] = (
         "id": "full_loop_integrals",
         "status": "not_formalized",
         "lean_theorems": (),
-        "note": "仅形式化一维高斯积分与一维标量蝌蚪积分代理；完整四维单圈/多圈"
-        "QCD 积分、维数正规化与重整化方案常数未形式化。",
+        "note": "仅形式化一维高斯积分、一维标量蝌蚪积分与实区间 Feynman 参数"
+        "恒等式代理；完整四维单圈/多圈 QCD 积分、维数正规化与重整化方案常数"
+        "未形式化。",
     },
     {
         "id": "su3_haar_path_integral",
@@ -214,6 +227,95 @@ def _check_scalar_sample_mean(
         errors.append(f"{field}.sample_mean_mismatch:{mean}!={value}")
 
 
+def _normalized_table_samples(
+    samples: Any, n_configs: int | None, dim: int | None
+) -> list[list[float]] | None:
+    if dim is None or n_configs is None or not isinstance(samples, list):
+        return None
+    if len(samples) != n_configs:
+        return None
+    if not all(
+        isinstance(row, list)
+        and len(row) == dim
+        and all(_is_number(item) for item in row)
+        for row in samples
+    ):
+        return None
+    return [[float(item) for item in row] for row in samples]
+
+
+def _normalized_scalar_samples(
+    samples: Any, n_configs: int | None
+) -> list[float] | None:
+    if n_configs is None or not isinstance(samples, list):
+        return None
+    if len(samples) != n_configs or not all(_is_number(item) for item in samples):
+        return None
+    return [float(item) for item in samples]
+
+
+def _jackknife_mean_error(values: list[float]) -> tuple[float, float | None]:
+    n_values = len(values)
+    if n_values == 0:
+        return 0.0, None
+    mean = sum(values) / n_values
+    if n_values < 2:
+        return mean, None
+    total = sum(values)
+    leave_one_out = [(total - value) / (n_values - 1) for value in values]
+    variance = (n_values - 1) / n_values * sum(
+        (item - mean) ** 2 for item in leave_one_out
+    )
+    return mean, math.sqrt(max(variance, 0.0))
+
+
+def _summarize_table(
+    samples: list[list[float]],
+    values: list[float],
+    field: str,
+    warnings: list[str],
+) -> dict[str, Any]:
+    n_configs = len(samples)
+    if n_configs < 2:
+        warnings.append(f"{field}.jackknife_requires_at_least_2_configs")
+        return {
+            "n_configs": n_configs,
+            "mean": list(values),
+            "jackknife_error": None,
+        }
+    errors = [
+        _jackknife_mean_error([row[index] for row in samples])[1]
+        for index in range(len(values))
+    ]
+    return {
+        "n_configs": n_configs,
+        "mean": list(values),
+        "jackknife_error": errors,
+    }
+
+
+def _summarize_scalar(
+    samples: list[float],
+    value: float,
+    field: str,
+    warnings: list[str],
+) -> dict[str, Any]:
+    n_configs = len(samples)
+    if n_configs < 2:
+        warnings.append(f"{field}.jackknife_requires_at_least_2_configs")
+        return {
+            "n_configs": n_configs,
+            "mean": value,
+            "jackknife_error": None,
+        }
+    _, error = _jackknife_mean_error(samples)
+    return {
+        "n_configs": n_configs,
+        "mean": value,
+        "jackknife_error": error,
+    }
+
+
 def _validate_two_point(
     errors: list[str],
     channel: dict[str, Any],
@@ -260,7 +362,13 @@ def _validate_two_point(
                 )
     _check_sample_means(errors, values, channel.get("samples"), name)
     if isinstance(time, list) and values is not None and len(values) == len(time):
-        return {"time": list(time), "values": list(values)}
+        return {
+            "time": list(time),
+            "values": list(values),
+            "samples": _normalized_table_samples(
+                channel.get("samples"), n_configs, len(time)
+            ),
+        }
     return None
 
 
@@ -321,6 +429,11 @@ def _validate_three_point(
         "t_sep": t_sep if _is_int(t_sep) else None,
         "tau": list(tau) if isinstance(tau, list) else [],
         "values": values if values is not None else [],
+        "samples": _normalized_table_samples(
+            channel.get("samples"),
+            n_configs,
+            len(tau) if isinstance(tau, list) else None,
+        ),
         "two_point_ref": ref,
     }
 
@@ -330,8 +443,9 @@ def _validate_matrix_element(
     channel: dict[str, Any],
     name: str,
     n_configs: int | None,
-) -> None:
-    if not _is_number(channel.get("value")):
+) -> dict[str, Any]:
+    value = channel.get("value")
+    if not _is_number(value):
         errors.append(f"{name}.value_must_be_finite_number")
     if "error" in channel:
         if not _is_number(channel["error"]) or float(channel["error"]) < 0.0:
@@ -350,7 +464,11 @@ def _validate_matrix_element(
             errors.append(f"{name}.samples_config_count_mismatch:{len(samples)}!={n_configs}")
         elif not all(_is_number(item) for item in samples):
             errors.append(f"{name}.samples_contains_nonfinite_or_nonnumber")
-    _check_scalar_sample_mean(errors, channel.get("value"), channel.get("samples"), name)
+    _check_scalar_sample_mean(errors, value, channel.get("samples"), name)
+    return {
+        "value": float(value) if _is_number(value) else None,
+        "samples": _normalized_scalar_samples(channel.get("samples"), n_configs),
+    }
 
 
 def validate_correlator_data(payload: Any) -> dict[str, Any]:
@@ -367,6 +485,7 @@ def validate_correlator_data(payload: Any) -> dict[str, Any]:
         "channel_count": 0,
         "channel_names": [],
         "derived_ratios": {},
+        "sample_summaries": {},
         "file_sha256": None,
         "sample_mean_tolerance": {
             "rel": SAMPLE_MEAN_RTOL,
@@ -437,6 +556,7 @@ def validate_correlator_data(payload: Any) -> dict[str, Any]:
     two_points: dict[str, dict[str, Any]] = {}
     three_points: list[tuple[str, dict[str, Any]]] = []
     channel_names: list[str] = []
+    sample_summaries: dict[str, Any] = {}
     if not isinstance(channels, list) or not channels:
         errors.append("channels_must_be_nonempty_list")
     else:
@@ -458,11 +578,31 @@ def validate_correlator_data(payload: Any) -> dict[str, Any]:
                 parsed = _validate_two_point(errors, channel, name, n_configs)
                 if parsed is not None:
                     two_points[name] = parsed
+                    if parsed["samples"] is not None:
+                        sample_summaries[name] = _summarize_table(
+                            parsed["samples"], parsed["values"], name, warnings
+                        )
             elif kind == "three_point":
                 parsed = _validate_three_point(errors, channel, name, n_configs)
                 three_points.append((name, parsed))
+                if parsed["samples"] is not None and len(parsed["values"]) == len(
+                    parsed["tau"]
+                ):
+                    sample_summaries[name] = _summarize_table(
+                        parsed["samples"], parsed["values"], name, warnings
+                    )
             elif kind == "matrix_element":
-                _validate_matrix_element(errors, channel, name, n_configs)
+                parsed = _validate_matrix_element(errors, channel, name, n_configs)
+                if (
+                    parsed["samples"] is not None
+                    and parsed["value"] is not None
+                ):
+                    sample_summaries[name] = _summarize_scalar(
+                        parsed["samples"],
+                        parsed["value"],
+                        name,
+                        warnings,
+                    )
             else:
                 errors.append(f"{name}.kind_invalid:{kind!r}")
 
@@ -497,6 +637,7 @@ def validate_correlator_data(payload: Any) -> dict[str, Any]:
     report["channel_count"] = len(channel_names)
     report["channel_names"] = channel_names
     report["derived_ratios"] = derived_ratios
+    report["sample_summaries"] = sample_summaries
     report["status"] = "verified" if not errors else "failed"
     return report
 
@@ -520,6 +661,7 @@ def validate_correlator_file(
             "channel_count": 0,
             "channel_names": [],
             "derived_ratios": {},
+            "sample_summaries": {},
             "file_sha256": None,
             "sample_mean_tolerance": {
                 "rel": SAMPLE_MEAN_RTOL,
@@ -537,6 +679,7 @@ def validate_correlator_file(
             "channel_count": 0,
             "channel_names": [],
             "derived_ratios": {},
+            "sample_summaries": {},
             "file_sha256": None,
             "sample_mean_tolerance": {
                 "rel": SAMPLE_MEAN_RTOL,

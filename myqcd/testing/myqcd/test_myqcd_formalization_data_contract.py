@@ -67,6 +67,11 @@ def test_valid_correlator_contract_and_ratio() -> None:
     assert ratio["two_point_ref"] == "pion_2pt"
     assert ratio["two_point_at_t_sep"] == 0.5
     assert ratio["ratio"] == [1.2, 1.8]
+    summaries = report["sample_summaries"]
+    assert summaries["pion_2pt"]["n_configs"] == 2
+    assert abs(summaries["pion_2pt"]["jackknife_error"][0] - 0.1) < 1e-12
+    assert abs(summaries["pion_3pt"]["jackknife_error"][0] - 0.02) < 1e-12
+    assert abs(summaries["bare_me"]["jackknife_error"] - 0.1) < 1e-12
 
 
 def test_invalid_correlator_contract_detects_errors() -> None:
@@ -164,6 +169,10 @@ def test_scope_contract_covers_formalized_and_open_boundaries() -> None:
         == "formalized_integral_proxy"
     )
     assert by_id["one_loop_tadpole_proxy"]["status"] == "formalized_integral_proxy"
+    assert (
+        by_id["feynman_parameter_identity"]["status"]
+        == "formalized_integral_proxy"
+    )
     assert by_id["renormalized_matrix_element"]["status"] == "formalized_algebraic_proxy"
     assert by_id["real_ensemble_data"]["status"] == "contract_only"
     assert by_id["nonperturbative_matrix_element"]["status"] == "not_formalized"

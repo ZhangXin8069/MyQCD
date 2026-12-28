@@ -20,16 +20,18 @@
    的顺序迹等价；定义蒸馏 perambulator 与广义 perambulator，形式化重子 3pt
    蒸馏迹 `Tr[Φ_B J Φ_A γ5 τ† γ5]` 的循环不变性、重子 2pt 两个 `u` 夸克交换项
    的反号，三色 Levi-Civita 张量的反对称、循环与平方归一化 `∑ ε² = 6`，其
-   行列式变换 `∑_{abc} ε_{abc} U_{ai}U_{bj}U_{ck} = det(U) ε_{ijk}`，以及
-   三夸克颜色单态收缩 `∑ ε v₁v₂v₃` 的交换反对称与全同消失。
-6. **有限系综、有限群 Haar 平均、连续外推、高斯/蝌蚪积分与重组化矩阵元**：
-   定义有限样本系综平均并证明常数、加法、减法与真空减除协方差恒等式；证明有限群
-   `ZMod 3` 上 Haar 平均平移不变性与归一化；证明 `c₀ + c₁ a²` 在 `a → 0` 时的
-   `Tendsto` 极限；形式化重组化矩阵元 `M^R = Z M^bare` 与 3pt/2pt 比值的代数
-   关系、一维 Euclidean 高斯积分 `∫ dx exp(-b x²) = √(π/b)`，以及一维标量
-   单圈蝌蚪积分 `∫ dp (p² + m²)⁻¹ = π/|m|`。
+   行列式变换 `∑_{abc} ε_{abc} U_{ai}U_{bj}U_{ck} = det(U) ε_{ijk}`，三夸克
+   颜色单态收缩 `∑ ε v₁v₂v₃` 的交换反对称与全同消失，以及正宇称/手征投影
+   算符的幂等、分解与正交性。
+6. **有限系综、有限群 Haar 平均、连续外推、高斯/蝌蚪/Feynman 参数积分与重组化
+   矩阵元**：定义有限样本系综平均并证明常数、加法、减法与真空减除协方差恒等式；
+   证明有限群 `ZMod 3` 上 Haar 平均平移不变性与归一化；证明 `c₀ + c₁ a²` 在
+   `a → 0` 时的 `Tendsto` 极限；形式化重组化矩阵元 `M^R = Z M^bare` 与 3pt/2pt
+   比值的代数关系、一维 Euclidean 高斯积分 `∫ dx exp(-b x²) = √(π/b)`、一维标量
+   单圈蝌蚪积分 `∫ dp (p² + m²)⁻¹ = π/|m|`，以及实区间 Feynman 参数恒等式
+   `∫₀¹ dt (tA + (1-t)B)⁻² = 1/(AB)`。
 
-证明共 6 阶段 48 条定理，全部通过 Lean `#latex_export` 同步导出到
+证明共 6 阶段 54 条定理，全部通过 Lean `#latex_export` 同步导出到
 `lattice_chain.tex`；`collectAxioms` 审计显示有限 `decide` 定理无额外公理，
 其余为标准公理 `propext`、`Classical.choice`、`Quot.sound`。
 
@@ -40,14 +42,14 @@
 
 - 关联函数 JSON 必须匹配 `myqcd-lattice-correlator-data-contract-v1`，包含
   `provenance`、`ensemble` 与 `channels`；校验有限值、四维格点形状、严格递增时间轴、
-  样本配置数、样本均值一致性、非负误差，并可计算 `three_point/two_point` 比值派生量；
-  文件入口支持 `--sha256 <hex>` 校验期望文件摘要；
+  样本配置数、样本均值一致性、非负误差，计算样本 mean/jackknife 误差摘要与
+  `three_point/two_point` 比值派生量；文件入口支持 `--sha256 <hex>` 校验期望文件摘要；
 - `provenance.data_origin` 必须标记为 `real_ensemble`、`synthetic_fixture` 或
   `derived`；合成样本会给出警告，契约不认证其物理来源；
 - `scope_contract()` 逐项列出有限形式化模型、仅契约项与未形式化边界；完整非微扰 QCD
   矩阵元、QCD 连续极限、完整圈积分和 SU(3) Haar 测度路径积分仍标记为
-  `not_formalized`；有限群 `ZMod 3` 平均、一维高斯积分与一维蝌蚪积分只作为显式声明
-  的有限代理，本契约不把代理提升为完整 QCD 结论。
+  `not_formalized`；有限群 `ZMod 3` 平均、一维高斯/蝌蚪积分与实区间 Feynman 参数
+  恒等式只作为显式声明的有限代理，本契约不把代理提升为完整 QCD 结论。
 
 ```bash
 python -m myqcd.formalization.data_contract --input data.json --json
@@ -89,8 +91,8 @@ python -m myqcd.formalization.data_contract --input /path/to/data.json --json
 
 ## 边界
 
-证明是有限维矩阵代数、谱模型、有限样本/有限群代理、`O(a²)` 连续外推模型以及
-一维高斯/蝌蚪积分代理；`data_contract` 只校验数值 JSON 结构、有限性、样本均值与
-可选文件摘要，不认证真实系综数据，也不声称验证完整非微扰 QCD 矩阵元、完整 QCD
-连续极限、完整四维圈积分或 SU(3) Haar 测度路径积分；Clover 项采用文献四路径定义，
-但 `a` 为零时的物理归一化需调用方保证。
+证明是有限维矩阵代数、谱模型、有限样本/有限群代理、`O(a²)` 连续外推模型、投影
+算符代数以及一维高斯/蝌蚪/Feynman 参数积分代理；`data_contract` 只校验数值 JSON
+结构、有限性、样本均值与可选文件摘要，不认证真实系综数据，也不声称验证完整非微扰
+QCD 矩阵元、完整 QCD 连续极限、完整四维圈积分或 SU(3) Haar 测度路径积分；Clover
+项采用文献四路径定义，但 `a` 为零时的物理归一化需调用方保证。

@@ -48,6 +48,9 @@
 \newcommand{\epsilonColor}{\varepsilon}
 \newcommand{\epsilonTransform}{\operatorname{T}_{\varepsilon}}
 \newcommand{\threeQuarkColorContract}{\operatorname{B}_{\varepsilon}}
+\newcommand{\positiveParityProjector}{P_{+}}
+\newcommand{\leftChiralityProjector}{P_L}
+\newcommand{\rightChiralityProjector}{P_R}
 \newcommand{\ensMean}{\operatorname{E}}
 \newcommand{\ensCov}{\operatorname{Cov}}
 \newcommand{\haarAvg}{\operatorname{Haar}}
@@ -333,7 +336,42 @@
 \end{theorem}
 \noindent \zh{公理审计（}Lean \texttt{collectAxioms}\zh{）：}\texttt{propext, Classical.choice, Quot.sound} \zh{。}
 
-\section*{Finite ensemble, finite-group Haar average, continuum extrapolation, Gaussian integral, tadpole loop, and renormalized matrix elements}
+\begin{theorem}[\texttt{positiveParityProjector\_idempotent}]
+\[
+  \forall\, {\mathrm{N} : \mathbb{N}},\; \forall\, (\mathrm{γ} : \operatorname{Mat}(\mathrm{Fin}(\mathrm{N}), \mathrm{Fin}(\mathrm{N}), \mathbb{C})),\; (\mathrm{γ} \cdot \mathrm{γ} = 1) \to \positiveParityProjector(\mathrm{γ}) \cdot \positiveParityProjector(\mathrm{γ}) = \positiveParityProjector(\mathrm{γ})
+\]
+\end{theorem}
+\noindent \zh{公理审计（}Lean \texttt{collectAxioms}\zh{）：}\texttt{propext, Classical.choice, Quot.sound} \zh{。}
+
+\begin{theorem}[\texttt{chiralityProjector\_add}]
+\[
+  \forall\, {\mathrm{N} : \mathbb{N}},\; \forall\, (\gamma_5 : \operatorname{Mat}(\mathrm{Fin}(\mathrm{N}), \mathrm{Fin}(\mathrm{N}), \mathbb{C})),\; \leftChiralityProjector(\gamma_5) + \rightChiralityProjector(\gamma_5) = 1
+\]
+\end{theorem}
+\noindent \zh{公理审计（}Lean \texttt{collectAxioms}\zh{）：}\texttt{propext, Classical.choice, Quot.sound} \zh{。}
+
+\begin{theorem}[\texttt{leftChiralityProjector\_idempotent}]
+\[
+  \forall\, {\mathrm{N} : \mathbb{N}},\; \forall\, (\gamma_5 : \operatorname{Mat}(\mathrm{Fin}(\mathrm{N}), \mathrm{Fin}(\mathrm{N}), \mathbb{C})),\; (\gamma_5 \cdot \gamma_5 = 1) \to \leftChiralityProjector(\gamma_5) \cdot \leftChiralityProjector(\gamma_5) = \leftChiralityProjector(\gamma_5)
+\]
+\end{theorem}
+\noindent \zh{公理审计（}Lean \texttt{collectAxioms}\zh{）：}\texttt{propext, Classical.choice, Quot.sound} \zh{。}
+
+\begin{theorem}[\texttt{rightChiralityProjector\_idempotent}]
+\[
+  \forall\, {\mathrm{N} : \mathbb{N}},\; \forall\, (\gamma_5 : \operatorname{Mat}(\mathrm{Fin}(\mathrm{N}), \mathrm{Fin}(\mathrm{N}), \mathbb{C})),\; (\gamma_5 \cdot \gamma_5 = 1) \to \rightChiralityProjector(\gamma_5) \cdot \rightChiralityProjector(\gamma_5) = \rightChiralityProjector(\gamma_5)
+\]
+\end{theorem}
+\noindent \zh{公理审计（}Lean \texttt{collectAxioms}\zh{）：}\texttt{propext, Classical.choice, Quot.sound} \zh{。}
+
+\begin{theorem}[\texttt{chiralityProjector\_orthogonal}]
+\[
+  \forall\, {\mathrm{N} : \mathbb{N}},\; \forall\, (\gamma_5 : \operatorname{Mat}(\mathrm{Fin}(\mathrm{N}), \mathrm{Fin}(\mathrm{N}), \mathbb{C})),\; (\gamma_5 \cdot \gamma_5 = 1) \to \leftChiralityProjector(\gamma_5) \cdot \rightChiralityProjector(\gamma_5) = 0
+\]
+\end{theorem}
+\noindent \zh{公理审计（}Lean \texttt{collectAxioms}\zh{）：}\texttt{propext, Classical.choice, Quot.sound} \zh{。}
+
+\section*{Finite ensemble, finite-group Haar average, continuum extrapolation, Gaussian integral, tadpole loop, Feynman parameter identity, and renormalized matrix elements}
 \begin{theorem}[\texttt{finiteEnsembleMean\_const}]
 \[
   \forall\, {\mathrm{n} : \mathbb{N}},\; \forall\, (\mathrm{c} : \mathbb{C}),\; (\mathrm{n} \ne 0) \to \ensMean(\lambda \_ : \mathrm{Fin}(\mathrm{n}),\; \mathrm{c}) = \mathrm{c}
@@ -400,6 +438,13 @@
 \begin{theorem}[\texttt{oneLoopTadpole1D}]
 \[
   \forall\, (\mathrm{m} : \mathbb{R}),\; (\mathrm{m} \ne 0) \to \int_{\mathrm{p} : \mathbb{R}} ((\mathrm{m})^{2} + (\mathrm{p})^{2})^{-1} = \frac{\pi}{\left|\mathrm{m}\right|}
+\]
+\end{theorem}
+\noindent \zh{公理审计（}Lean \texttt{collectAxioms}\zh{）：}\texttt{propext, Classical.choice, Quot.sound} \zh{。}
+
+\begin{theorem}[\texttt{feynmanParameterIdentity}]
+\[
+  \forall\, (\mathrm{A} : \mathbb{R}),\; \forall\, (\mathrm{B} : \mathbb{R}),\; (0 < \mathrm{A}) \to (0 < \mathrm{B}) \to \int_{0}^{1} ((\mathrm{t} \cdot \mathrm{A} + (1 - \mathrm{t}) \cdot \mathrm{B})^{-1})^{2} = (\mathrm{A} \cdot \mathrm{B})^{-1}
 \]
 \end{theorem}
 \noindent \zh{公理审计（}Lean \texttt{collectAxioms}\zh{）：}\texttt{propext, Classical.choice, Quot.sound} \zh{。}

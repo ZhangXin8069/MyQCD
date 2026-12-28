@@ -14,7 +14,7 @@ def test_formalization_assets_and_audit_pass() -> None:
     report = formalization.audit_formalization(ROOT)
     assert report["status"] == "verified"
     assert report["stage_count"] == 6
-    assert report["theorem_count"] == 48
+    assert report["theorem_count"] == 54
     assert report["failed_checks"] == []
     assert report["missing_sources"] == []
     assert all(report["checks"].values())
@@ -53,6 +53,11 @@ def test_formalization_chain_metadata_and_sources() -> None:
     assert "epsilonTransform_eq_det" in formalization.theorem_names()
     assert "threeQuarkColorContract_swap12" in formalization.theorem_names()
     assert "threeQuarkColorContract_zero_of_equal" in formalization.theorem_names()
+    assert "positiveParityProjector_idempotent" in formalization.theorem_names()
+    assert "chiralityProjector_add" in formalization.theorem_names()
+    assert "leftChiralityProjector_idempotent" in formalization.theorem_names()
+    assert "rightChiralityProjector_idempotent" in formalization.theorem_names()
+    assert "chiralityProjector_orthogonal" in formalization.theorem_names()
     assert "finiteEnsembleCovariance_eq" in formalization.theorem_names()
     assert "finiteHaarAverage_shift" in formalization.theorem_names()
     assert "finiteHaarAverage_const" in formalization.theorem_names()
@@ -60,6 +65,7 @@ def test_formalization_chain_metadata_and_sources() -> None:
     assert "renormalizedMatrixElement_from_ratio" in formalization.theorem_names()
     assert "gaussianIntegral_one_dimensional" in formalization.theorem_names()
     assert "oneLoopTadpole1D" in formalization.theorem_names()
+    assert "feynmanParameterIdentity" in formalization.theorem_names()
     refs = formalization.source_references()
     assert any("格点QCD中的场强张量.tex" in ref for ref in refs)
     assert any("格点QCD中的Wilson线.tex" in ref for ref in refs)
@@ -95,4 +101,4 @@ def test_formalization_cli_outputs_json(capsys) -> None:
     assert rc == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["status"] == "verified"
-    assert payload["theorem_count"] == 48
+    assert payload["theorem_count"] == 54

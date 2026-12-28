@@ -26,18 +26,20 @@ derivation chain:
    distillation trace cyclicity, antisymmetry under exchanging the two `u`
    quarks in the baryon two-point Wick term, antisymmetry, cyclicity and
    square normalization of the three-color Levi-Civita tensor, its determinant
-   transformation `∑ ε U U U = det(U) ε`, and exchange antisymmetry/Pauli
-   vanishing of the three-quark color-singlet contraction.
+   transformation `∑ ε U U U = det(U) ε`, exchange antisymmetry/Pauli vanishing
+   of the three-quark color-singlet contraction, and idempotence, decomposition
+   and orthogonality of positive-parity/chirality projectors.
 6. **Finite ensemble, finite-group Haar average, continuum extrapolation,
-   Gaussian/tadpole integrals and renormalized matrix elements**: linearity of
-   the finite-sample ensemble average and the vacuum-subtracted covariance
-   identity, translation invariance and normalization of the `ZMod 3`
-   finite-group Haar average, the `Tendsto` limit `a → 0` of the `O(a²)`
-   continuum-extrapolation model, the algebraic relation between
-   `M^R = Z M^bare` and the three-point/two-point ratio, the one-dimensional
-   Euclidean Gaussian integral $\int dx\,e^{-b x^2}=\sqrt{\pi/b}$, and the
-   one-dimensional scalar one-loop tadpole
-   $\int dp\,(p^2+m^2)^{-1}=\pi/|m|$.
+   Gaussian/tadpole/Feynman-parameter integrals and renormalized matrix
+   elements**: linearity of the finite-sample ensemble average and the
+   vacuum-subtracted covariance identity, translation invariance and
+   normalization of the `ZMod 3` finite-group Haar average, the `Tendsto` limit
+   `a → 0` of the `O(a²)` continuum-extrapolation model, the algebraic relation
+   between `M^R = Z M^bare` and the three-point/two-point ratio, the
+   one-dimensional Euclidean Gaussian integral $\int dx\,e^{-b x^2}=\sqrt{\pi/b}$,
+   the one-dimensional scalar one-loop tadpole
+   $\int dp\,(p^2+m^2)^{-1}=\pi/|m|$, and the real-interval Feynman parameter
+   identity $\int_0^1 dt\,(tA+(1-t)B)^{-2}=1/(AB)$.
 
 ## Reproduce
 
@@ -47,7 +49,7 @@ from myqcd import formalization
 report = formalization.audit_formalization()
 assert report["status"] == "verified"
 assert report["stage_count"] == 6
-assert report["theorem_count"] == 48
+assert report["theorem_count"] == 54
 assert {stage.stage_id for stage in formalization.chain()} == {
     "configuration_to_field_strength",
     "configuration_to_propagator",
@@ -62,11 +64,12 @@ print(report["theorem_count"])
 ## Real numerical data contract
 
 `data_contract` validates the schema, provenance label, finite values, array
-shapes, sample dimensions, sample-mean consistency and derived
-three-point/two-point ratios of numerical correlator JSON data; the file entry
-point also supports optional expected-SHA-256 verification. It does not certify
-that data come from a real lattice ensemble. `scope_contract()` records which
-finite formalization proxies exist and which full-QCD boundaries remain open.
+shapes, sample dimensions and sample-mean consistency, and computes sample
+mean/jackknife-error summaries together with derived three-point/two-point
+ratios of numerical correlator JSON data; the file entry point also supports
+optional expected-SHA-256 verification. It does not certify that data come from
+a real lattice ensemble. `scope_contract()` records which finite formalization
+proxies exist and which full-QCD boundaries remain open.
 
 ```python
 from myqcd.formalization import data_contract
