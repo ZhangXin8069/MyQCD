@@ -4,8 +4,8 @@
 
 - [ ] `pyproject.toml` and `myqcd/__init__.py` versions match.
 - [ ] `git ls-files pyproject.toml MANIFEST.in myqcd/py.typed` nonempty.
-- [ ] `python -m pytest` (11 known `refer/papers` failures allowed).
-- [ ] `python -m myqcd.operator_audit` returns 48/48.
+- [ ] `python -m pytest` passes (current baseline: 407 passed).
+- [ ] `python -m myqcd.operator_audit` returns 54/54.
 - [ ] `python -m sphinx -b html -W docs/en ...` and `docs/zh` succeed.
 
 ## Build
@@ -22,7 +22,7 @@ python -m twine check dist/*
       fresh venv.
 - [ ] `python -m myqcd` returns `verified_core_without_inventory` without a
       source checkout.
-- [ ] `python -m myqcd.operator_audit` returns 48 checks.
+- [ ] `python -m myqcd.operator_audit` returns 54 checks.
 - [ ] PyPI JSON has only sdist and six project links.
 - [ ] RTD `myqcd` and `myqcd-zh` build the current commit.
 

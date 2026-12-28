@@ -14,3 +14,10 @@
   核对跟踪范围，不得用强制暂存绕过边界。
 
 交付前至少运行 `git diff --check` 和根 `AGENTS.md` 指定的严格格式审计。
+
+- ReadTheDocs 模式参考 `~/PyQCU/docs`：仓库根不设 `.readthedocs.yaml`，配置分别位于
+  `docs/en/.readthedocs.yaml` 与 `docs/zh/.readthedocs.yaml`；两侧 `conf.py` 保持
+  `version`/`release` 与包版本一致，`requirements.txt` 锁定 Sphinx/RTD 主题/MyST
+  下限；`docs/zh/conf.py` 使用 `language = "zh_CN"` 与 `html_search_language = "zh"`。
+  RTD 项目为 `myqcd`（英文）与 `myqcd-zh`（中文），URL 分别为
+  `https://myqcd.readthedocs.io/en/latest/` 与 `https://myqcd.readthedocs.io/zh-cn/latest/`。

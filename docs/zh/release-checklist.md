@@ -4,8 +4,8 @@
 
 - [ ] `pyproject.toml` 与 `myqcd/__init__.py` 版本一致。
 - [ ] `git ls-files pyproject.toml MANIFEST.in myqcd/py.typed` 非空。
-- [ ] `python -m pytest`（允许 11 个已知 `refer/papers` 失败）。
-- [ ] `python -m myqcd.operator_audit` 返回 48/48。
+- [ ] `python -m pytest` 通过（当前基线：407 passed）。
+- [ ] `python -m myqcd.operator_audit` 返回 54/54。
 - [ ] `python -m sphinx -b html -W docs/en ...` 与 `docs/zh` 成功。
 
 ## 构建
@@ -20,7 +20,7 @@ python -m twine check dist/*
 
 - [ ] 在全新 venv 中 `pip install --index-url https://pypi.org/simple myqcd==<ver>`。
 - [ ] 源码树外 `python -m myqcd` 返回 `verified_core_without_inventory`。
-- [ ] `python -m myqcd.operator_audit` 返回 48 项检查。
+- [ ] `python -m myqcd.operator_audit` 返回 54 项检查。
 - [ ] PyPI JSON 只有 sdist 和六个 project links。
 - [ ] RTD `myqcd` 与 `myqcd-zh` 构建当前提交。
 
