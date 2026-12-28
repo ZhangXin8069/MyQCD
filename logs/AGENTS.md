@@ -345,3 +345,11 @@
 - 关键内容: 新增 4 条 Lean 定理（SU(3) epsilon 行列式、三夸克颜色交换/Pauli 消失、一维蝌蚪积分）与数据样本均值/SHA-256 认证；48 定理，全量 407 passed
 - 验证: path, size, required sections, conflict markers
 - 批次状态: complete
+## formalization-projectors-feynman-jackknife - final - 2026-12-28 17:03:44 +0800
+- 主任务: 自旋/手征投影、Feynman 参数恒等式与 jackknife 摘要
+- 日志文件: logs/v2026122817.txt
+- 文件大小: 7289 bytes
+- 触发原因: 任务完成
+- 关键内容: 新增 6 条 Lean 定理（投影算符代数、实区间 Feynman 参数恒等式）与数据契约 jackknife 摘要；54 定理，全量 407 passed
+- 验证: path, size, required sections, conflict markers
+- 批次状态: complete
