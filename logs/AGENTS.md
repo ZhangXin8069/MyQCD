@@ -305,3 +305,11 @@
 - 关键内容: mamba lean4 4.33.0 安装并接入 PATH；08 Wilson 示例新增 #latex_export 自动生成 .tex 并通过 XeLaTeX 编译
 - 验证: path, size, required sections, conflict markers
 - 批次状态: complete
+## refer-mapping-sync - final - 2026-12-28 11:17:20 +0800
+- 主任务: 同步 PyQCD 参考映射文档
+- 日志文件: logs/v2026122811.txt
+- 文件大小: 4668 bytes
+- 触发原因: 任务完成
+- 关键内容: 修复 huangcl 链接跟踪；同步 8 个映射与只读边界文档；61 路径验证通过；提交 07d52bf 已推送
+- 验证: path, size, required sections, conflict markers
+- 批次状态: complete

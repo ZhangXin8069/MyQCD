@@ -1,0 +1,84 @@
+[日志元数据]
+日志类型: final
+生成时间: 2026-12-28 11:17:20 +0800
+批次: refer-mapping-sync
+主任务: 同步 PyQCD 参考映射文档
+触发原因: 任务完成
+摘要: 修复 huangcl 链接跟踪；同步 8 个映射与只读边界文档；61 路径验证通过；提交 07d52bf 已推送
+Git 根目录: /home/zhangxin/MyQCD
+
+## 关键日志
+### S1 — 核对映射与修复跟踪
+- 目标: 同步 refer 中新增 PyQCD 映射及文档内容
+- 命令/操作: 检查 `git ls-files -s refer`、`git check-ignore -v refer/huangcl`、全部符号链接目标与文档路径；在 `refer/.gitignore` 加入 `!huangcl`
+- 关键输出: 原有 7 个映射已跟踪，`refer/huangcl` 被根 `.gitignore` 忽略；修复后可跟踪；8 个映射目标存在且在仓库内
+- 退出码: 0
+- 证据与判断: 需同步更新参考索引/AGENTS/README 并明确本地 books/papers 与上游目录差异
+
+### S2 — 文档同步与验证
+- 命令/操作: 更新 `refer/git-rep/docs/pyqcd-physics-reference.md`、`refer/AGENTS.md`、`refer/git-rep/README.md`、`AGENTS.md`、`skills/form/SKILL.md`；运行路径验证、理论审计、diff check；提交并推送
+- 关键输出: 61 个参考索引路径全部存在；`pyqcd_theory_audit` overall_passed=true、10 项结构审计、missing_sources=0；提交 07d52bf 已推送
+- 退出码: 0
+- 证据与判断: 映射文档与只读边界同步完成，工作区干净
+
+## 验证与证据
+- 测试/检查: 映射链接存在/目标/仓库内检查；参考索引路径存在性检查；`python -m myqcd.pyqcd_theory_audit --root .`；`git diff --check`
+- 结果: 8/8 映射有效；61/61 路径存在；theory audit overall_passed=true、missing_sources=0；diff check=0
+- 未验证项: 未重新跑全量 pytest（本次仅文档/符号链接，无 Python 代码改动）
+
+## 变更与产物
+- 文件: AGENTS.md、refer/.gitignore、refer/AGENTS.md、refer/git-rep/README.md、refer/git-rep/docs/pyqcd-physics-reference.md、skills/form/SKILL.md、refer/huangcl（gitlink/symlink）
+- 产物: 提交 07d52bf；日志文件
+- 未改动范围: 子模块内部文件、myqcd 代码、参考树内容
+
+## 风险、限制与下一步
+- 风险: 新增映射若未同步 `.gitignore` 白名单可能在后续提交中丢失
+- 阻塞: 无
+- 下一步: 无；如新增映射按同一模式登记并验证路径
+
+## 用户输入指令
+更新了refer的一些pyqcd的映射,同步更新部分内容
+
+## Agent 全文报告
+--- report begin ---
+# PyQCD 参考映射同步更新报告
+
+身份：{代码}。已完成 `refer/` 中新增 PyQCD 映射的同步文档更新与跟踪修复。
+
+## 改动内容
+
+- 跟踪修复：`refer/.gitignore` 新增 `!huangcl`，并跟踪符号链接 `refer/huangcl`；
+  原先该链接被根 `.gitignore` 忽略而未进入 Git。
+- 文档同步：
+  - `refer/git-rep/docs/pyqcd-physics-reference.md`：新增 8 个便捷映射表
+    （`refer/donghx`、`huangcl`、`sush`、`zhangxin`；
+    `refer/git-rep/{EasyDistillation,LQCD_Master,LQCD_Skills,lamet-agent}`），
+    一级入口与主题映射改用仓库根相对路径，修正上游 `books/`/`papers/` 与本地
+    转排目录的区分；
+  - `refer/AGENTS.md`：新增“PyQCD 参考映射”段与只读/禁止经链接写入规则；
+  - `refer/git-rep/README.md`：补充映射说明与维护边界；
+  - `AGENTS.md`、`skills/form/SKILL.md`：明确 `refer/` 下只读映射符号链接边界。
+- 提交：`07d52bf docs(refer): sync PyQCD reference mapping docs`，已推送 `origin/main`
+  （`e6e4e91..07d52bf`）。
+
+## 推理依据
+
+- 用户在 `refer/` 与 `refer/git-rep/` 新增指向 `refer/git-rep/PyQCD/refer/` 的只读
+  符号链接；现行索引和规则文档仍只描述长路径，且 `huangcl` 因缺 `!huangcl` 规则
+  被 Git 忽略。
+- 按既有规则：`refer/git-rep/PyQCD/**` 只读，映射链接仅作检索，不得写入；本库本地
+  `refer/books/`、`refer/papers/` 与上游同名目录不是同一目录，需在索引中明确区分。
+
+## 验证结果
+
+- 8 个映射符号链接全部存在、目标存在且解析路径位于仓库内；
+- `refer/git-rep/docs/pyqcd-physics-reference.md` 中 61 个 `refer/...` 目标路径全部存在；
+- `python -m myqcd.pyqcd_theory_audit --root .`：`overall_passed=true`、10 项结构审计、
+  `missing_sources=0`、`failed_local_checks=0`；
+- `git diff --check` exit=0；工作区在提交后干净；`origin/main` 与本地一致。
+
+## 后续步骤
+
+无阻塞项；后续新增映射时应同步维护 `refer/git-rep/docs/pyqcd-physics-reference.md`
+与 `refer/.gitignore` 白名单，并保持映射链接只读。
+--- report end ---
