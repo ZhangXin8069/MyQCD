@@ -1,0 +1,128 @@
+[日志元数据]
+日志类型: final
+生成时间: 2026-12-28 13:58:54 +0800
+批次: formalization-chain
+主任务: Lean 4 格点 QCD 推导链正式功能
+触发原因: 任务完成
+摘要: 新增 myqcd.formalization：17 条 Lean 定理、Lean 生成 LaTeX、审计 CLI、双语文档与测试；400 passed
+Git 根目录: /home/zhangxin/MyQCD
+
+## 关键日志
+### S1 — 设计形式化链并实现 Lean 证明
+- 目标: 使用 lean[+latex] 对组态→场强张量/传播子→2pt 物理量/物理图景→有效质量做推导与证明，并合并到 myqcd
+- 命令/操作: 查阅 refer 场强/传播子/Wilson 线/关联函数文档与 PyQCD Clover 实现；在 data/tmp/lean-docs-check 编写 lattice_chain.lean（GaugeConfig/GaugeMap、pathProd、plaquette、cloverTerm、fieldStrength、Propagator、γ5-Hermiticity、spectralCorrelator、effectiveMass、两点函数与 17 条定理）
+- 关键输出: Lean 4.33.0（mamba）+ mathlib v4.33.0 下 `lake env lean lattice_chain.lean` exit=0；无 sorry/admit；公理均为标准集合
+- 退出码: 0
+- 证据与判断: 证明覆盖规范协变/反对称/迹不变、传播子唯一性/源方程/γ5-Hermiticity、有效质量单态精确与两态回归
+
+### S2 — Lean 生成 LaTeX 与正式集成
+- 命令/操作: 添加 `#latex_export`（Expr→LaTeX、collectAxioms、同目录 .tex）；生成 myqcd/formalization/lattice_chain.tex 并以 XeLaTeX 编译；创建 myqcd/formalization Python 子包、CLI、README；更新 pyproject/MANIFEST/README/双语文档/API 参考/文档契约测试；新增形式化测试
+- 关键输出: 17 个 theorem 环境与标准公理审计；xelatex exit=0 无缺失字符；python -m myqcd.formalization --root . --json status=verified；wheel 包含全部 formalization 资产
+- 退出码: 0
+- 证据与判断: 正式功能在 Python 包、CLI、文档与测试中闭环，来源可追溯
+
+### S3 — 回归与交付
+- 命令/操作: 运行全量 pytest、compileall、三入口审计、form-audit、git diff --check、wheel 构建；提交 a2a8b1b
+- 关键输出: pytest 400 passed in 280.25s；operator_audit 54/54；theory audit 10 structural overall_passed=true missing_sources=0；diff check=0；form-audit exit=0（仅既有 docs 8 条 DOC_EXTENSION）
+- 退出码: 0
+- 证据与判断: 正式功能无回归，提交已落地
+
+## 验证与证据
+- 测试/检查: Lean 编译、LaTeX 生成与 XeLaTeX 编译、formalization audit、全量 pytest、compileall、三入口审计、wheel 构建、form-audit、diff check
+- 结果: Lean/LaTeX exit=0、17 定理无 sorry 标准公理；400 passed；审计全通过；wheel 含资产
+- 未验证项: 真实系综/非微扰矩阵元/连续极限/完整圈积分/路径积分未形式化（明确边界）
+
+## 变更与产物
+- 文件: myqcd/formalization/{lattice_chain.lean,lattice_chain.tex,__init__.py,__main__.py,README.md}；docs/{en,zh}/formalization.md；docs/*/index.rst、api-reference.md；README*；myqcd/{__init__.py,README.md,AGENTS.md}；pyproject.toml、MANIFEST.in；test_myqcd_formalization.py、test_myqcd_docs_contract.py
+- 产物: 提交 a2a8b1b；日志文件；wheel 校验产物在 data/tmp
+- 未改动范围: refer 子模块内容、已有 SymPy 推导/算符实现
+
+## 风险、限制与下一步
+- 风险: 形式化是有限维/谱模型代理，不能外推为完整格点 QCD 数值验证
+- 阻塞: 无
+- 下一步: 后续可扩展离散 Wilson-Dirac 算符、GEVP/拟合定理、对偶场强/算符插入规范不变性
+
+## 用户输入指令
+以此类推,使用lean[+latex]的skill进行"组态->场强张量,组态->传播子,等等其他细节;前述中间量->2pt的物理量,物理公式->2pt的物理图景[夸克,wilson-loop等等],2pt->effctive-mass,等等其他细节"的推导与证明,此工作将作为正式功能合并到本库myqcd,相关实现参考refer/*,如何任何问题则现在立即向我指出
+
+## Agent 全文报告
+--- report begin ---
+# Lean 4 格点 QCD 推导链正式功能交付报告
+
+身份：{物理+代码}。已将 Lean[+LaTeX] 推导链作为正式功能合并到 `myqcd`。
+
+## 改动内容
+
+- 新增 `myqcd/formalization/` 子包：
+  - `lattice_chain.lean`（约 794 行）：有限维格点 QCD 形式化链；
+  - `lattice_chain.tex`（由 Lean 内 `#latex_export` 自动生成，17 条定理陈述 + 公理审计）；
+  - `__init__.py` / `__main__.py`：`audit_formalization()`、`chain()` API 与
+    `python -m myqcd.formalization --root . --json` CLI；
+  - `README.md`：来源、复现方法、边界。
+- 形式化阶段与定理（共 3 阶段 17 定理）：
+  1. **组态→场强张量**：`GaugeConfig`/`GaugeMap`、有符号路径乘积 `pathProd`、
+     plaquette、四路径 Clover 项 `cloverTerm`、反对称场强 `fieldStrength`；
+     证明 `pathProd_gauge`、`plaquette_gauge`、`cloverTerm_gauge`、
+     `fieldStrength_gauge`、`fieldStrength_antisymm`、
+     `fieldStrength_trace_gauge_invariant`、`closedPath_trace_gauge_invariant`、
+     `wilsonLoop_trace_gauge_invariant`。
+  2. **组态→传播子**：`Propagator D` 双侧逆、`propagator_unique`、
+     `propagator_solves_dirac_equation`（`D (S η) = η`）、
+     `propagator_gamma5_hermiticity`（`γ5 S γ5 = Sᴴ`）、
+     `propagatorTwoPointTrace_unique`。
+  3. **中间量→2pt→有效质量**：谱关联函数、有效质量定义
+     `m_eff(t)=-(1/δt) ln(C(t+δt)/C(t))`、`effectiveMass_const_mul`、
+     `effectiveMass_spectral`（单态精确等于 E）、`effectiveMass_twoState_ground`、
+     `quarkTwoPoint_effectiveMass`、`wilsonLoop_effectiveMass`。
+- 集成：`myqcd/__init__.py` 导入 `formalization`；`pyproject.toml` 与 `MANIFEST.in`
+  打包 `.lean/.tex/.md`；`myqcd/README.md`、`myqcd/AGENTS.md` 增补入口；
+  `README.md`/`README.zh-CN.md` 更新大方向与模块表。
+- 文档：新增双语 `docs/en/formalization.md`、`docs/zh/formalization.md`（加入
+  `index.rst` 与文档契约测试）；更新 `docs/*/api-reference.md`。
+- 测试：新增 `test_myqcd_formalization.py`（4 项：资产/审计、元数据、错误检测、CLI），
+  docs contract 更新到包含 `formalization` 页。
+- 提交：`a2a8b1b feat(formalization): add Lean 4 lattice-QCD derivation chain`。
+
+## 推理依据与来源
+
+- 来源（已在 Lean 文件头、`formalization/README.md`、API 元数据与正式文档中登记）：
+  - `refer/git-rep/PyQCD/refer/docs/格点QCD中的场强张量.tex:99-165`
+  - `refer/git-rep/PyQCD/refer/docs/格点QCD中的Wilson线.tex:161-184`
+  - `refer/git-rep/PyQCD/refer/docs/格点QCD中的传播子求解.tex:57-111`
+  - `refer/git-rep/PyQCD/refer/docs/格点QCD中的关联函数.tex:45-90,107-135`
+  - `refer/git-rep/PyQCD/pyqcd/operator/_gluon_ope.py:929-1035`
+- 有限维模型约定：周期格点 `Fin 4 → ZMod 3`、色空间 `Matrix (Fin 3) (Fin 3) ℂ`、
+  显式双侧逆规范链接；Clover 项按文献四路径定义取四片有符号 plaquette 组合，
+  场强取反对称 Clover 差；传播子按 Dirac 算符矩阵双侧逆定义；2pt 用单态/两态谱表示
+  作为物理图景的精确代理；有效质量按文档公式定义。
+- LaTeX 由 Lean 环境导出：`#latex_export` 读取定理类型（`Expr → LaTeX`）与
+  `Lean.collectAxioms`，自动写出同目录 `.tex`，不人工转写。
+
+## 验证结果
+
+- Lean 4.33.0（系统 mamba 环境 `/home/zhangxin/miniforge3/envs/lean4`）+
+  mathlib v4.33.0 项目下：
+  `lake env lean /home/zhangxin/MyQCD/myqcd/formalization/lattice_chain.lean`
+  exit=0，生成 `.tex`；`#print axioms`/导出公理审计均为
+  `[propext, Classical.choice, Quot.sound]`，无 `sorry`/`admit`。
+- 生成 LaTeX：17 个 theorem 环境、17 条公理审计；`xelatex` exit=0，无缺失字符
+  （编译产物在忽略的 `data/tmp/formalization-latex-build/`）。
+- `python -m myqcd.formalization --root . --json`：`status=verified`，
+  8 项 checks 全 true，`failed_checks=[]`、`missing_sources=[]`。
+- 全量 `python -m pytest -q`：**400 passed in 280.25 s（0:04:40）**，exit=0。
+- `python -m myqcd`、`operator_audit`（54/54）、`pyqcd_theory_audit`
+  （10 项结构审计、`overall_passed=true`、`missing_sources=0`）均通过。
+- `python -m build --wheel` 成功，wheel 内确认包含 `lattice_chain.{lean,tex}`、
+  `README.md`、`__init__.py`、`__main__.py`；`git diff --check` exit=0；
+  form-audit exit=0（仅既有 docs 8 条 `DOC_EXTENSION` 警告）。
+
+## 边界与后续
+
+- 证明是有限维矩阵代数、规范变换代数与单态/两态谱模型层面的精确结论；不验证
+  真实系综、非微扰矩阵元、完整圈积分、测度/路径积分或连续极限。
+- 与用户确认的事项/假设（未发现阻塞问题，按以下默认实现）：格点尺寸取固定有限
+  周期 `ZMod 3` 模型；Clover 场强采用文档四路径 `cloverTerm` 与反对称差的定义；
+  2pt 物理图景以谱表示模型作为 Lean 精确代理，不冒充格点数据。
+- 后续可在同一子包扩展：更大的离散 Wilson-Dirac 算符、更多 2pt 拟合/GEVP 定理、
+  对偶场强与算符插入的规范不变性证明；需新增来源与测试后再更新 `.tex`/audit。
+--- report end ---

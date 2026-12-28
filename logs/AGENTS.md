@@ -313,3 +313,11 @@
 - 关键内容: 修复 huangcl 链接跟踪；同步 8 个映射与只读边界文档；61 路径验证通过；提交 07d52bf 已推送
 - 验证: path, size, required sections, conflict markers
 - 批次状态: complete
+## formalization-chain - final - 2026-12-28 13:58:54 +0800
+- 主任务: Lean 4 格点 QCD 推导链正式功能
+- 日志文件: logs/v2026122813.txt
+- 文件大小: 9223 bytes
+- 触发原因: 任务完成
+- 关键内容: 新增 myqcd.formalization：17 条 Lean 定理、Lean 生成 LaTeX、审计 CLI、双语文档与测试；400 passed
+- 验证: path, size, required sections, conflict markers
+- 批次状态: complete
