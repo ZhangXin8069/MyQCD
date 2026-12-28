@@ -153,15 +153,18 @@ STAGES: tuple[StageSpec, ...] = (
     ),
     StageSpec(
         stage_id="sequential_source_and_baryon_three_point",
-        title="顺序源构造与重子/核子 3pt",
+        title="顺序源构造、重子/核子 3pt 与三夸克自旋-颜色投影",
         summary=(
             "定义顺序传播子 Σ=SΓS，证明辅助 Dirac 方程左右形式、解唯一性及"
             "连通三点函数的顺序传播子迹等价；定义蒸馏 perambulator 与广义"
             "perambulator，形式化重子三点函数蒸馏迹、两点函数两个 u 夸克交换"
             "反对称性、三色 Levi-Civita 张量的反对称/循环/平方归一化，及其"
-            "行列式变换与三夸克颜色单态收缩的交换/Pauli 消失；并构造显式 4×4 "
+            "行列式变换与三夸克颜色单态收缩的交换/Pauli 消失；构造显式 4×4 "
             "DeGrand–Rossi gamma 矩阵，证明 Clifford 平方/反对易、Hermitian 性、"
-            "γ5 对角化以及正宇称/手征投影算符的幂等、正交、分解与迹为 2。"
+            "γ5 对角化以及正宇称/手征投影算符的幂等、正交、分解与迹为 2；"
+            "进一步定义电荷共轭矩阵 C=γ₂γ₄、双夸克自旋矩阵 Cγ₅ 与其反对称/平方/"
+            "gamma 转置关系，并证明三夸克颜色×旋量收缩在反对称自旋下交换对称、"
+            "在对称自旋下交换反号及全同夸克 Pauli 型消失。"
         ),
         theorems=(
             "sequentialPropagator_left_dirac",
@@ -195,6 +198,15 @@ STAGES: tuple[StageSpec, ...] = (
             "drRightChiralityProjector_idempotent",
             "drChiralityProjector_orthogonal",
             "drChiralityProjector_traces",
+            "drChargeConj_transpose",
+            "drChargeConj_sq",
+            "drChargeConj_gamma_transpose",
+            "drDiquarkSpin_transpose",
+            "drDiquarkSpin_sq",
+            "threeQuarkSpinColorContract_swap_of_skew",
+            "threeQuarkSpinColorContract_swap_of_symm",
+            "threeQuarkSpinColorContract_zero_of_equal_of_symm",
+            "threeQuarkSpinColorContract_diquark_swap12",
         ),
         source_refs=(
             "refer/git-rep/PyQCD/refer/docs/格点QCD中的3pt构造.tex:266-315",

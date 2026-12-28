@@ -43,7 +43,14 @@ derivation chain:
    orthogonality of positive-parity/chirality projectors, and an explicit 4×4
    DeGrand--Rossi gamma representation proving Clifford squaring/anticommutation,
    Hermiticity, diagonal γ5, and idempotence, orthogonality, decomposition and
-   trace 2 for the explicit 4×4 spin/chirality projectors.
+   trace 2 for the explicit 4×4 spin/chirality projectors; it also defines the
+   charge-conjugation matrix $C=\gamma_2\gamma_4$ and diquark spin vertex
+   $C\gamma_5$, proving antisymmetry, square $-1$ and the relation
+   $C\gamma_i^T=-\gamma_i C$, and formalizes the three-quark spin-color
+   contraction $\sum_{abc\alpha\beta}\epsilon_{abc}S_{\alpha\beta}q_1^a{}_\alpha q_2^b{}_\beta q_3^c{}_\mu$
+   with exchange symmetry for skew spin tensors, exchange sign $-1$ for
+   symmetric spin tensors, and Pauli-type vanishing for identical quarks in the
+   symmetric-spin case.
 6. **Finite ensemble, finite-group Haar average, continuum extrapolation,
    Gaussian/tadpole/Feynman-parameter integrals and renormalized matrix
    elements**: linearity of the finite-sample ensemble average and the
@@ -67,7 +74,9 @@ derivation chain:
   spectral expansions of finite diagonal-evolution 2pt/3pt matrix elements,
   effective-mass limits, color Levi-Civita and three-quark color contractions,
   explicit 4×4 DeGrand--Rossi gamma Clifford algebra and spin projectors,
-  finite-sample covariance, finite-group Haar averaging,
+  charge-conjugation/diquark matrix relations and three-quark spin-color
+  exchange symmetry/Pauli-type vanishing, finite-sample covariance,
+  finite-group Haar averaging,
   one-dimensional Gaussian/tadpole/finite-cutoff integrals and the
   real-interval Feynman parameter identity.
 - The connected/disconnected 3pt trace formulas, baryon distillation traces
@@ -88,7 +97,7 @@ from myqcd import formalization
 report = formalization.audit_formalization()
 assert report["status"] == "verified"
 assert report["stage_count"] == 6
-assert report["theorem_count"] == 87
+assert report["theorem_count"] == 96
 assert {stage.stage_id for stage in formalization.chain()} == {
     "configuration_to_field_strength",
     "configuration_to_propagator",

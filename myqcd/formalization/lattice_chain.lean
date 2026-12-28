@@ -40,7 +40,9 @@ open MeasureTheory intervalIntegral
 5. **顺序源与重子/核子 3pt（有限矩阵模型）**：顺序传播子 `Σ = S Γ S` 的辅助
    Dirac 方程与唯一性、重子蒸馏迹循环性、两 `u` 夸克交换反号、三色 Levi-Civita
    反对称/循环/归一化与行列式变换、三夸克颜色单态收缩的交换与 Pauli 消失，以及
-   正宇称/手征投影算符的幂等、分解与正交性。
+   正宇称/手征投影算符的幂等、分解与正交性；并构造电荷共轭矩阵 `C=γ₂γ₄`、
+   双夸克顶点 `Cγ₅` 及其反对称/平方/gamma 转置关系，证明三夸克颜色×旋量
+   收缩在反对称自旋下交换对称、在对称自旋下交换反号及全同夸克 Pauli 型消失。
 6. **有限系综、有限群、连续外推与积分代理**：有限样本平均与协方差恒等式、
    `ZMod 3` 与任意有限群 Haar 平均、`O(a²)` 外推 `Tendsto` 极限、一维高斯积分、
    一维标量蝌蚪积分及有限截断极限、实区间 Feynman 参数恒等式。这些是显式有限
@@ -1455,6 +1457,166 @@ theorem drChiralityProjector_traces :
 
 end DiracSpinModel
 
+section ThreeQuarkSpinColor
+
+/-- DeGrand--Rossi 基下的电荷共轭矩阵 `C = γ₂ γ₄`。 -/
+noncomputable def drChargeConj : SpinMatrix :=
+  drGamma2 * drGamma4
+
+/-- 自旋-0 双夸克顶点矩阵 `C γ₅`。 -/
+noncomputable def drDiquarkSpin : SpinMatrix :=
+  drChargeConj * drGamma5
+
+/-- 电荷共轭矩阵反对称 `Cᵀ = -C`。 -/
+theorem drChargeConj_transpose : drChargeConjᵀ = -drChargeConj := by
+  ext r c <;> fin_cases r <;> fin_cases c <;>
+    simp [drChargeConj, drGamma2, drGamma4, Matrix.mul_apply, Fin.sum_univ_four]
+
+/-- 电荷共轭矩阵平方为 `-1`。 -/
+theorem drChargeConj_sq : drChargeConj * drChargeConj = -1 := by
+  ext r c <;> fin_cases r <;> fin_cases c <;>
+    simp [drChargeConj, drGamma2, drGamma4, Matrix.mul_apply, Fin.sum_univ_four]
+
+/-- 电荷共轭矩阵满足 `C γ_iᵀ = - γ_i C`（四个 DeGrand--Rossi gamma 方向）。 -/
+theorem drChargeConj_gamma_transpose (i : Fin 4) :
+    drChargeConj * (drGamma i)ᵀ = - drGamma i * drChargeConj := by
+  fin_cases i <;>
+    (ext r c <;> fin_cases r <;> fin_cases c <;>
+      simp [drChargeConj, drGamma, drGamma1, drGamma2, drGamma3, drGamma4,
+        Matrix.mul_apply, Fin.sum_univ_four, Complex.I_mul_I])
+
+/-- 双夸克顶点 `Cγ₅` 反对称：`(Cγ₅)ᵀ = -Cγ₅`。 -/
+theorem drDiquarkSpin_transpose : drDiquarkSpinᵀ = -drDiquarkSpin := by
+  ext r c <;> fin_cases r <;> fin_cases c <;>
+    simp [drDiquarkSpin, drChargeConj, drGamma5_eq_diag, drGamma5Diag,
+      drGamma2, drGamma4, Matrix.mul_apply, Matrix.mul_diagonal,
+      Matrix.vecMul_diagonal, Matrix.transpose_apply, Fin.sum_univ_four]
+
+/-- 双夸克顶点矩阵平方为 `-1`。 -/
+theorem drDiquarkSpin_sq : drDiquarkSpin * drDiquarkSpin = -1 := by
+  ext r c <;> fin_cases r <;> fin_cases c <;>
+    simp [drDiquarkSpin, drChargeConj, drGamma5_eq_diag, drGamma5Diag,
+      drGamma2, drGamma4, Matrix.mul_apply, Matrix.mul_diagonal,
+      Matrix.vecMul_diagonal, Fin.sum_univ_four]
+
+/-- 夸克场的有限维颜色×旋量指标函数（12 个复分量）。 -/
+abbrev QuarkSpinColor := Fin 3 → Fin 4 → ℂ
+
+/-- 三夸克重子插值算符的有限自旋-颜色收缩：
+`∑_{abcαβ} ε_{abc} S_{αβ} q₁^a_α q₂^b_β q₃^c_μ`（输出旋量指标 `μ`）。 -/
+noncomputable def threeQuarkSpinColorContract (S : SpinMatrix)
+    (q1 q2 q3 : QuarkSpinColor) : Fin 4 → ℂ :=
+  fun μ => ∑ x : Fin 3 × Fin 4, ∑ y : Fin 3 × Fin 4, ∑ c : Fin 3,
+    (epsilonColor x.1 y.1 c : ℂ) * S x.2 y.2 *
+      q1 x.1 x.2 * q2 y.1 y.2 * q3 c μ
+
+lemma sum_swap_composite (F : Fin 3 × Fin 4 → Fin 3 × Fin 4 → Fin 3 → ℂ) :
+    (∑ x : Fin 3 × Fin 4, ∑ y : Fin 3 × Fin 4, ∑ c : Fin 3, F x y c) =
+      ∑ x : Fin 3 × Fin 4, ∑ y : Fin 3 × Fin 4, ∑ c : Fin 3, F y x c := by
+  rw [Finset.sum_comm]
+
+lemma transpose_apply_eq (S : SpinMatrix) (i j : Fin 4) : Sᵀ i j = S j i := rfl
+
+/-- 反对称自旋张量与反对称颜色 ε 的乘积在交换前两个夸克时不变。 -/
+theorem threeQuarkSpinColorContract_swap_of_skew (S : SpinMatrix)
+    (hS : Sᵀ = -S) (q1 q2 q3 : QuarkSpinColor) :
+    threeQuarkSpinColorContract S q2 q1 q3 =
+      threeQuarkSpinColorContract S q1 q2 q3 := by
+  funext μ
+  unfold threeQuarkSpinColorContract
+  calc
+    (∑ x : Fin 3 × Fin 4, ∑ y : Fin 3 × Fin 4, ∑ c : Fin 3,
+      (epsilonColor x.1 y.1 c : ℂ) * S x.2 y.2 *
+        q2 x.1 x.2 * q1 y.1 y.2 * q3 c μ)
+        = ∑ x : Fin 3 × Fin 4, ∑ y : Fin 3 × Fin 4, ∑ c : Fin 3,
+          (epsilonColor y.1 x.1 c : ℂ) * S y.2 x.2 *
+            q2 y.1 y.2 * q1 x.1 x.2 * q3 c μ := by
+            exact sum_swap_composite (fun x y c =>
+              (epsilonColor x.1 y.1 c : ℂ) * S x.2 y.2 *
+                q2 x.1 x.2 * q1 y.1 y.2 * q3 c μ)
+    _ = ∑ x : Fin 3 × Fin 4, ∑ y : Fin 3 × Fin 4, ∑ c : Fin 3,
+          (epsilonColor x.1 y.1 c : ℂ) * S x.2 y.2 *
+            q1 x.1 x.2 * q2 y.1 y.2 * q3 c μ := by
+          apply Finset.sum_congr rfl
+          intro x _
+          apply Finset.sum_congr rfl
+          intro y _
+          apply Finset.sum_congr rfl
+          intro c _
+          have hcol := epsilonColor_antisymm y.1 x.1 c
+          have hsp : S y.2 x.2 = - S x.2 y.2 := by
+            have h := congr_fun (congr_fun hS y.2) x.2
+            simp only [Matrix.neg_apply, transpose_apply_eq] at h
+            rw [h]
+            ring
+          simp only [hcol, hsp]
+          push_cast
+          ring
+
+/-- 对称自旋张量与反对称颜色 ε 的乘积在交换前两个夸克时反号。 -/
+theorem threeQuarkSpinColorContract_swap_of_symm (S : SpinMatrix)
+    (hS : Sᵀ = S) (q1 q2 q3 : QuarkSpinColor) :
+    threeQuarkSpinColorContract S q2 q1 q3 =
+      - threeQuarkSpinColorContract S q1 q2 q3 := by
+  funext μ
+  unfold threeQuarkSpinColorContract
+  calc
+    (∑ x : Fin 3 × Fin 4, ∑ y : Fin 3 × Fin 4, ∑ c : Fin 3,
+      (epsilonColor x.1 y.1 c : ℂ) * S x.2 y.2 *
+        q2 x.1 x.2 * q1 y.1 y.2 * q3 c μ)
+        = ∑ x : Fin 3 × Fin 4, ∑ y : Fin 3 × Fin 4, ∑ c : Fin 3,
+          (epsilonColor y.1 x.1 c : ℂ) * S y.2 x.2 *
+            q2 y.1 y.2 * q1 x.1 x.2 * q3 c μ := by
+            exact sum_swap_composite (fun x y c =>
+              (epsilonColor x.1 y.1 c : ℂ) * S x.2 y.2 *
+                q2 x.1 x.2 * q1 y.1 y.2 * q3 c μ)
+    _ = - (∑ x : Fin 3 × Fin 4, ∑ y : Fin 3 × Fin 4, ∑ c : Fin 3,
+          (epsilonColor x.1 y.1 c : ℂ) * S x.2 y.2 *
+            q1 x.1 x.2 * q2 y.1 y.2 * q3 c μ) := by
+          rw [← Finset.sum_neg_distrib]
+          apply Finset.sum_congr rfl
+          intro x _
+          rw [← Finset.sum_neg_distrib]
+          apply Finset.sum_congr rfl
+          intro y _
+          rw [← Finset.sum_neg_distrib]
+          apply Finset.sum_congr rfl
+          intro c _
+          have hcol := epsilonColor_antisymm y.1 x.1 c
+          have hsp : S y.2 x.2 = S x.2 y.2 := by
+            have h := congr_fun (congr_fun hS y.2) x.2
+            simp only [transpose_apply_eq] at h
+            exact h.symm
+          simp only [hcol, hsp]
+          push_cast
+          ring
+
+/-- 对称自旋张量下，两个全同色-旋量夸克的三夸克收缩为零（Pauli 型消失）。 -/
+theorem threeQuarkSpinColorContract_zero_of_equal_of_symm (S : SpinMatrix)
+    (hS : Sᵀ = S) (q q3 : QuarkSpinColor) :
+    threeQuarkSpinColorContract S q q q3 = 0 := by
+  funext μ
+  have hswap := congr_fun (threeQuarkSpinColorContract_swap_of_symm S hS q q q3) μ
+  simp only [Pi.neg_apply] at hswap
+  have hsum : threeQuarkSpinColorContract S q q q3 μ +
+      threeQuarkSpinColorContract S q q q3 μ = 0 := by
+    nth_rewrite 1 [hswap]
+    simp
+  have h2 : (2 : ℂ) * threeQuarkSpinColorContract S q q q3 μ = 0 := by
+    rw [two_mul]
+    exact hsum
+  exact (mul_eq_zero.mp h2).resolve_left (by norm_num)
+
+/-- 对反对称双夸克自旋顶点 `Cγ₅`，三夸克自旋-颜色收缩交换前两个夸克不变。 -/
+theorem threeQuarkSpinColorContract_diquark_swap12
+    (q1 q2 q3 : QuarkSpinColor) :
+    threeQuarkSpinColorContract drDiquarkSpin q2 q1 q3 =
+      threeQuarkSpinColorContract drDiquarkSpin q1 q2 q3 :=
+  threeQuarkSpinColorContract_swap_of_skew drDiquarkSpin
+    drDiquarkSpin_transpose q1 q2 q3
+
+end ThreeQuarkSpinColor
+
 section EnsembleAndLimits
 
 /-- 有限系综平均 `E[f] = (1/n) ∑ f_i`（真实数值系综的有限样本契约代理）。 -/
@@ -1840,6 +2002,10 @@ partial def latexConstName (n : Name) : String :=
   | "LatticeChain.drParityProjector" => "\\drParityProjector"
   | "LatticeChain.drLeftChiralityProjector" => "\\drLeftChiralityProjector"
   | "LatticeChain.drRightChiralityProjector" => "\\drRightChiralityProjector"
+  | "LatticeChain.drChargeConj" => "\\drChargeConj"
+  | "LatticeChain.drDiquarkSpin" => "\\drDiquarkSpin"
+  | "LatticeChain.QuarkSpinColor" => "\\QuarkSpinColor"
+  | "LatticeChain.threeQuarkSpinColorContract" => "\\threeQuarkSpinColorContract"
   | "LatticeChain.connectedThreePoint" => "\\connectedThreePoint"
   | "LatticeChain.quarkLoopTrace" => "\\quarkLoopTrace"
   | "LatticeChain.threePointTwoPointTrace" => "\\threePointTwoPointTrace"
@@ -1966,6 +2132,16 @@ partial def appToLatex (locals : List String) (e : Expr) : String :=
               ++ exprToLatex locals (arg 3) ++ "," ++ exprToLatex locals (arg 2)
               ++ "," ++ exprToLatex locals (arg 1) ++ ")"
           else "\\fromBlocks"
+      | "LatticeChain.threeQuarkSpinColorContract" =>
+          if args.size >= 4 then
+            "\\threeQuarkSpinColorContract(" ++ exprToLatex locals (arg 4) ++ ","
+              ++ exprToLatex locals (arg 3) ++ "," ++ exprToLatex locals (arg 2)
+              ++ "," ++ exprToLatex locals (arg 1) ++ ")"
+          else "\\threeQuarkSpinColorContract"
+      | "Matrix.transpose" =>
+          if args.size >= 1 then
+            "(" ++ exprToLatex locals (arg 1) ++ ")^{\\mathsf{T}}"
+          else "\\mathsf{T}"
       | "Invertible" =>
           if args.size >= 1 then
             "\\operatorname{Invertible}(" ++ exprToLatex locals (arg 1) ++ ")"
@@ -2589,7 +2765,13 @@ elab "#latex_export" : command => do
         `drGamma5_anticommute, `drParityProjector_idempotent,
         `drParityProjector_trace, `drChiralityProjector_add,
         `drLeftChiralityProjector_idempotent, `drRightChiralityProjector_idempotent,
-        `drChiralityProjector_orthogonal, `drChiralityProjector_traces]),
+        `drChiralityProjector_orthogonal, `drChiralityProjector_traces,
+        `drChargeConj_transpose, `drChargeConj_sq,
+        `drChargeConj_gamma_transpose, `drDiquarkSpin_transpose,
+        `drDiquarkSpin_sq, `threeQuarkSpinColorContract_swap_of_skew,
+        `threeQuarkSpinColorContract_swap_of_symm,
+        `threeQuarkSpinColorContract_zero_of_equal_of_symm,
+        `threeQuarkSpinColorContract_diquark_swap12]),
       ("Finite ensemble, finite-group Haar average, continuum extrapolation, Gaussian integral, tadpole loop, Feynman parameter identity, and renormalized matrix elements",
        [`finiteEnsembleMean_const, `finiteEnsembleMean_add, `finiteEnsembleMean_sub,
         `finiteEnsembleCovariance_eq, `finiteHaarAverage_shift,
@@ -2709,6 +2891,10 @@ elab "#latex_export" : command => do
     ++ "\\newcommand{\\drParityProjector}{P_{+}^{(4)}}\n"
     ++ "\\newcommand{\\drLeftChiralityProjector}{P_L^{(4)}}\n"
     ++ "\\newcommand{\\drRightChiralityProjector}{P_R^{(4)}}\n"
+    ++ "\\newcommand{\\drChargeConj}{C}\n"
+    ++ "\\newcommand{\\drDiquarkSpin}{C\\gamma_5}\n"
+    ++ "\\newcommand{\\QuarkSpinColor}{\\mathrm{QuarkSpinColor}}\n"
+    ++ "\\newcommand{\\threeQuarkSpinColorContract}{\\operatorname{B}_{sc}}\n"
     ++ "\\newcommand{\\tr}{\\operatorname{tr}}\n"
     ++ "\\title{Lattice QCD Derivation Chain: Lean 4 Formalization}\n"
     ++ "\\date{Generated by Lean from \\texttt{" ++ displayName.replace "_" "\\_" ++ "}}\n"

@@ -27,7 +27,12 @@
    `∑ ε U U U = det(U) ε`，三夸克颜色单态收缩的交换反对称与全同消失，以及
    正宇称/手征投影算符的幂等、分解和正交性；进一步构造显式 4×4 DeGrand–Rossi
    gamma 矩阵并证明 Clifford 平方/反对易、Hermitian 性、γ₅ 对角化及显式 4×4
-   正宇称/手征投影算符的幂等、正交、分解与迹为 2；
+   正宇称/手征投影算符的幂等、正交、分解与迹为 2；进一步定义电荷共轭矩阵
+   $C=\gamma_2\gamma_4$ 与双夸克顶点 $C\gamma_5$，证明二者反对称、平方为 $-1$
+   及 $C\gamma_i^T=-\gamma_i C$ 关系，并形式化三夸克颜色×旋量收缩
+   $\sum_{abc\alpha\beta}\epsilon_{abc}S_{\alpha\beta}q_1^a{}_\alpha q_2^b{}_\beta q_3^c{}_\mu$：
+   反对称自旋下交换前两夸克不变、对称自旋下交换反号、对称自旋且两夸克全同时
+   Pauli 型消失；
 6. **有限系综、有限群 Haar 平均、连续外推、高斯/蝌蚪/Feynman 参数积分与重组化
    矩阵元**：有限样本系综平均的线性性与真空减除协方差恒等式，`ZMod 3` 及任意
    有限群 Haar 平均的平移/左右乘不变性与归一化，`O(a²)` 连续外推模型在
@@ -43,11 +48,13 @@
   传播子时间块卷积与时间局域解耦、`Site` 时间切片等价与 Schur 补分块逆、
   有限维对角能谱矩阵的 2pt/3pt 谱分解、有效质量极限、颜色 Levi-Civita 与
   三夸克颜色收缩、显式 4×4 DeGrand–Rossi gamma Clifford 代数与自旋投影算符、
-  有限样本协方差、有限群 Haar 平均、一维高斯/
+   电荷共轭/双夸克矩阵关系与三夸克自旋-颜色交换对称性及 Pauli 型消失、
+   有限样本协方差、有限群 Haar 平均、一维高斯/
   蝌蚪/有限截断积分与实区间 Feynman 参数恒等式。
 - 3pt 连通/非连通迹公式、重子蒸馏迹与顺序源迹均为**显式有限矩阵模型定义**，
-  不是从 Grassmann 路径积分推导 Wick 定理，也不包含完整自旋-颜色-时空收缩；
-  时间分块模型不包含完整四维 Wilson hopping 解析解。
+  不是从 Grassmann 路径积分推导 Wick 定理；三夸克自旋-颜色部分仅覆盖局域旋量
+  与颜色 ε 指标收缩，不含完整时空/动量结构；时间分块模型不包含完整四维
+  Wilson hopping 解析解。
 - 已移除仅靠定义展开的 `rfl` 定理（如非连通因子化和总分解）与重复的标量代数
   恒等式，不再把它们作为独立定理计数。
 
@@ -59,7 +66,7 @@ from myqcd import formalization
 report = formalization.audit_formalization()
 assert report["status"] == "verified"
 assert report["stage_count"] == 6
-assert report["theorem_count"] == 87
+assert report["theorem_count"] == 96
 assert {stage.stage_id for stage in formalization.chain()} == {
     "configuration_to_field_strength",
     "configuration_to_propagator",

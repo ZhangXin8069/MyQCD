@@ -14,7 +14,7 @@ def test_formalization_assets_and_audit_pass() -> None:
     report = formalization.audit_formalization(ROOT)
     assert report["status"] == "verified"
     assert report["stage_count"] == 6
-    assert report["theorem_count"] == 87
+    assert report["theorem_count"] == 96
     assert report["failed_checks"] == []
     assert report["missing_sources"] == []
     assert all(report["checks"].values())
@@ -86,6 +86,15 @@ def test_formalization_chain_metadata_and_sources() -> None:
     assert "drParityProjector_idempotent" in names
     assert "drParityProjector_trace" in names
     assert "drChiralityProjector_traces" in names
+    assert "drChargeConj_transpose" in names
+    assert "drChargeConj_sq" in names
+    assert "drChargeConj_gamma_transpose" in names
+    assert "drDiquarkSpin_transpose" in names
+    assert "drDiquarkSpin_sq" in names
+    assert "threeQuarkSpinColorContract_swap_of_skew" in names
+    assert "threeQuarkSpinColorContract_swap_of_symm" in names
+    assert "threeQuarkSpinColorContract_zero_of_equal_of_symm" in names
+    assert "threeQuarkSpinColorContract_diquark_swap12" in names
     assert "finiteEnsembleCovariance_eq" in formalization.theorem_names()
     assert "finiteHaarAverage_shift" in formalization.theorem_names()
     assert "finiteHaarAverage_const" in formalization.theorem_names()
@@ -135,4 +144,4 @@ def test_formalization_cli_outputs_json(capsys) -> None:
     assert rc == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["status"] == "verified"
-    assert payload["theorem_count"] == 87
+    assert payload["theorem_count"] == 96
