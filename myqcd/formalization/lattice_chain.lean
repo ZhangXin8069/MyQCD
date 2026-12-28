@@ -9,6 +9,7 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -25,9 +26,11 @@ open MeasureTheory intervalIntegral
 1. **组态 → 场强张量**：`GaugeConfig`/`GaugeMap`（显式双侧逆的复矩阵链接），
    有符号路径乘积 `pathProd`，plaquette、四路径 Clover 项 `cloverTerm` 与反对称
    场强张量 `fieldStrength`；证明路径端点变换、规范协变、反对称性与迹不变。
-2. **组态 → 传播子**：将传播子定义为 Dirac 算符矩阵的双侧逆，证明唯一性、
-   `D (S η) = η`、`γ5 D γ5 = Dᴴ → γ5 S γ5 = Sᴴ`、两点迹定义无关性，并用 Mathlib
-   非奇异逆证明 `Nonempty (Propagator D) ↔ D.det ≠ 0` 且 `S = D⁻¹`。
+2. **组态 → 传播子（含时空分块切片）**：将传播子定义为 Dirac 算符矩阵的双侧逆，
+   证明唯一性、`D (S η) = η`、`γ5 D γ5 = Dᴴ → γ5 S γ5 = Sᴴ`、两点迹定义无关性，
+   并用 Mathlib 非奇异逆证明 `Nonempty (Propagator D) ↔ D.det ≠ 0` 且 `S = D⁻¹`；
+   进一步形式化时间切片块乘法、传播子块卷积方程、时间局域 Dirac 传播子的逐片
+   解耦、`Site` 到时间×空间坐标的显式等价以及两块 Schur 补分块逆。
 3. **有限维谱模型 → 2pt/3pt → 有效质量**：定义有限维对角虚时演化矩阵，严格展开
    2pt 与 3pt 矩阵元的谱分解，并证明两态实谱形式是 2×2 对角能谱矩阵模型的具体
    实例；再证明单态/两态有效质量性质。
@@ -58,7 +61,8 @@ open MeasureTheory intervalIntegral
 - `refer/git-rep/PyQCD/pyqcd/analysis/_analyse.py:91-162,797-858`
 
 边界：这是有限维复矩阵代数、有限和、实分析与显式有限样本/有限群模型的精确
-证明；Wick 收缩迹公式、蒸馏迹、有限群平均与一维/截断积分均作为显式模型或代理，
+证明；时间分块模型不给出完整四维 Wilson hopping 解析解；Wick 收缩迹公式、蒸馏迹、
+有限群平均与一维/截断积分均作为显式模型或代理，
 不声称完成 Grassmann 路径积分、真实系综、非微扰 QCD 矩阵元、连续极限或四维完整
 圈积分的形式化。文件末尾的 `#latex_export` 读取 Lean 环境生成同目录
 `lattice_chain.tex`（定理陈述与公理审计自动导出）。
@@ -417,6 +421,253 @@ theorem propagator_eq_nonsing_inv {D : Matrix (Fin N) (Fin N) ℂ}
     _ = D⁻¹ := by rw [Matrix.mul_one]
 
 end Propagator
+
+section SpacetimeBlockPropagator
+
+/-- 任意有限指标矩阵的双侧逆结构，用于时空分块传播子模型。 -/
+structure MatrixPropagator {I : Type*} [Fintype I] [DecidableEq I]
+    (D : Matrix I I ℂ) where
+  S : Matrix I I ℂ
+  left_inv : S * D = 1
+  right_inv : D * S = 1
+
+/-- 按时间指标 `T` 对时空-内部指标 `T × B` 的矩阵做块切片。 -/
+def timeBlock {T B : Type*} (A : Matrix (T × B) (T × B) ℂ) (t₁ t₂ : T) :
+    Matrix B B ℂ :=
+  fun b₁ b₂ => A (t₁, b₁) (t₂, b₂)
+
+/-- 时间分块矩阵乘法规则：乘积的第 `(t₁,t₃)` 块等于全部中间时间块乘积之和。 -/
+theorem timeBlock_mul {T B : Type*} [Fintype T] [Fintype B]
+    (A Bm : Matrix (T × B) (T × B) ℂ) (t₁ t₃ : T) :
+    timeBlock (A * Bm) t₁ t₃ =
+      ∑ t₂ : T, timeBlock A t₁ t₂ * timeBlock Bm t₂ t₃ := by
+  ext b₁ b₃
+  simp [timeBlock, Matrix.mul_apply, Matrix.sum_apply, Fintype.sum_prod_type]
+
+/-- 单位矩阵的时间块：同时间块为单位矩阵，不同时间块为零矩阵。 -/
+theorem timeBlock_one {T B : Type*} [DecidableEq T] [DecidableEq B] (t₁ t₂ : T) :
+    timeBlock (1 : Matrix (T × B) (T × B) ℂ) t₁ t₂ =
+      if t₁ = t₂ then 1 else 0 := by
+  ext b₁ b₂
+  by_cases h : t₁ = t₂
+  · subst h
+    by_cases hb : b₁ = b₂
+    · subst hb
+      simp [timeBlock]
+    · simp [timeBlock, Matrix.one_apply, hb]
+  · simp [timeBlock, Matrix.one_apply, h]
+
+/-- 传播子双侧逆矩阵恒等式切开到时间片块：`S * D = 1` 的块卷积形式。 -/
+theorem timeBlockPropagator_left {T B : Type*} [Fintype T] [Fintype B]
+    [DecidableEq T] [DecidableEq B]
+    (D : Matrix (T × B) (T × B) ℂ) (P : MatrixPropagator D)
+    (t₁ t₃ : T) :
+    ∑ t₂ : T, timeBlock P.S t₁ t₂ * timeBlock D t₂ t₃ =
+      if t₁ = t₃ then 1 else 0 := by
+  have h := timeBlock_mul P.S D t₁ t₃
+  rw [P.left_inv, timeBlock_one] at h
+  exact h.symm
+
+/-- 传播子双侧逆矩阵恒等式切开到时间片块：`D * S = 1` 的块卷积形式。 -/
+theorem timeBlockPropagator_right {T B : Type*} [Fintype T] [Fintype B]
+    [DecidableEq T] [DecidableEq B]
+    (D : Matrix (T × B) (T × B) ℂ) (P : MatrixPropagator D)
+    (t₁ t₃ : T) :
+    ∑ t₂ : T, timeBlock D t₁ t₂ * timeBlock P.S t₂ t₃ =
+      if t₁ = t₃ then 1 else 0 := by
+  have h := timeBlock_mul D P.S t₁ t₃
+  rw [P.right_inv, timeBlock_one] at h
+  exact h.symm
+
+/-- 时间局域 Dirac 矩阵：同一时间片由 `A t` 作用，跨时间片块为零。 -/
+def timeLocalDirac {T B : Type*} [DecidableEq T] (A : T → Matrix B B ℂ) :
+    Matrix (T × B) (T × B) ℂ :=
+  fun x y => if x.1 = y.1 then A x.1 x.2 y.2 else 0
+
+/-- 时间局域 Dirac 矩阵的切片：对角切片为 `A t`，非对角切片为零。 -/
+theorem timeBlock_timeLocalDirac {T B : Type*} [DecidableEq T]
+    (A : T → Matrix B B ℂ) (t₁ t₂ : T) :
+    timeBlock (timeLocalDirac A) t₁ t₂ = if t₁ = t₂ then A t₁ else 0 := by
+  classical
+  ext b₁ b₂
+  by_cases h : t₁ = t₂
+  · subst h
+    simp [timeBlock, timeLocalDirac]
+  · simp [timeBlock, timeLocalDirac, h]
+
+/-- 时间局域 Dirac 算符的传播子仍然时间局域，且对角片等于 `A t₁` 的逆 `Ainv t₁`。 -/
+theorem timeLocalPropagator_blocks_eq {T B : Type*} [Fintype T] [Fintype B]
+    [DecidableEq T] [DecidableEq B]
+    (A Ainv : T → Matrix B B ℂ) (hleft : ∀ t, Ainv t * A t = 1)
+    (P : MatrixPropagator (timeLocalDirac A)) (t₁ t₂ : T) :
+    timeBlock P.S t₁ t₂ = if t₁ = t₂ then Ainv t₁ else 0 := by
+  classical
+  by_cases h : t₁ = t₂
+  · subst h
+    have hl := timeBlockPropagator_right (timeLocalDirac A) P t₁ t₁
+    have hsum : (∑ t : T, timeBlock (timeLocalDirac A) t₁ t * timeBlock P.S t t₁) =
+        A t₁ * timeBlock P.S t₁ t₁ := by
+      rw [Finset.sum_eq_single t₁]
+      · rw [timeBlock_timeLocalDirac]; simp
+      · intro t _ ht
+        rw [timeBlock_timeLocalDirac]
+        have ht' : t₁ ≠ t := Ne.symm ht
+        simp [ht']
+      · intro hnot
+        exact (hnot (Finset.mem_univ t₁)).elim
+    rw [hsum] at hl
+    have hdiag : A t₁ * timeBlock P.S t₁ t₁ = 1 := by
+      simpa using hl
+    simp only [if_true]
+    calc timeBlock P.S t₁ t₁
+        = (Ainv t₁ * A t₁) * timeBlock P.S t₁ t₁ := by rw [hleft, Matrix.one_mul]
+      _ = Ainv t₁ * (A t₁ * timeBlock P.S t₁ t₁) := by rw [Matrix.mul_assoc]
+      _ = Ainv t₁ * 1 := by rw [hdiag]
+      _ = Ainv t₁ := by rw [Matrix.mul_one]
+  · have hl := timeBlockPropagator_right (timeLocalDirac A) P t₁ t₂
+    have hsum : (∑ t : T, timeBlock (timeLocalDirac A) t₁ t * timeBlock P.S t t₂) =
+        A t₁ * timeBlock P.S t₁ t₂ := by
+      rw [Finset.sum_eq_single t₁]
+      · rw [timeBlock_timeLocalDirac]; simp
+      · intro t _ ht
+        rw [timeBlock_timeLocalDirac]
+        have ht' : t₁ ≠ t := Ne.symm ht
+        simp [ht']
+      · intro hnot
+        exact (hnot (Finset.mem_univ t₁)).elim
+    rw [hsum] at hl
+    have hzero : A t₁ * timeBlock P.S t₁ t₂ = 0 := by
+      simpa [h] using hl
+    simp only [if_neg h]
+    calc timeBlock P.S t₁ t₂
+        = 1 * timeBlock P.S t₁ t₂ := by rw [Matrix.one_mul]
+      _ = (Ainv t₁ * A t₁) * timeBlock P.S t₁ t₂ := by rw [hleft]
+      _ = Ainv t₁ * (A t₁ * timeBlock P.S t₁ t₂) := by rw [Matrix.mul_assoc]
+      _ = Ainv t₁ * 0 := by rw [hzero]
+      _ = 0 := by rw [Matrix.mul_zero]
+
+/-- 时间局域 Dirac 矩阵的乘积仍时间局域，且第 `t` 片是逐片矩阵乘积。 -/
+theorem timeLocalDirac_mul {T B : Type*} [Fintype T] [Fintype B] [DecidableEq T]
+    (A C : T → Matrix B B ℂ) :
+    timeLocalDirac A * timeLocalDirac C =
+      timeLocalDirac (fun t => A t * C t) := by
+  classical
+  ext x y
+  rcases x with ⟨t₁, b₁⟩
+  rcases y with ⟨t₂, b₂⟩
+  simp only [timeLocalDirac, Matrix.mul_apply, Fintype.sum_prod_type]
+  by_cases h : t₁ = t₂
+  · subst h
+    rw [Finset.sum_eq_single t₁]
+    · simp
+    · intro t _ ht
+      have ht' : t₁ ≠ t := Ne.symm ht
+      simp [ht', ht]
+    · intro hnot
+      exact (hnot (Finset.mem_univ t₁)).elim
+  · rw [if_neg h]
+    apply Finset.sum_eq_zero
+    intro t _
+    by_cases ht1 : t₁ = t
+    · subst ht1
+      simp [h]
+    · simp [ht1]
+
+/-- 全 1 分块的时间局域矩阵就是单位矩阵。 -/
+theorem timeLocalDirac_one {T B : Type*} [DecidableEq T] [DecidableEq B] :
+    timeLocalDirac (fun _ : T => (1 : Matrix B B ℂ)) = 1 := by
+  ext x y
+  by_cases h1 : x.1 = y.1 <;> by_cases h2 : x.2 = y.2 <;>
+    simp [timeLocalDirac, Matrix.one_apply, Prod.ext_iff, h1, h2]
+
+/-- 逐片双侧可逆的时间局域 Dirac 算符存在显式时间局域传播子。 -/
+theorem timeLocalDirac_propagator {T B : Type*} [Fintype T] [Fintype B]
+    [DecidableEq T] [DecidableEq B]
+    (A Ainv : T → Matrix B B ℂ)
+    (hleft : ∀ t, Ainv t * A t = 1) (hright : ∀ t, A t * Ainv t = 1) :
+    Nonempty (MatrixPropagator (timeLocalDirac A)) := by
+  refine ⟨{
+    S := timeLocalDirac Ainv
+    left_inv := ?_
+    right_inv := ?_ }⟩
+  · rw [timeLocalDirac_mul]
+    have : (fun t => Ainv t * A t) = fun _ => (1 : Matrix B B ℂ) := funext hleft
+    rw [this, timeLocalDirac_one]
+  · rw [timeLocalDirac_mul]
+    have : (fun t => A t * Ainv t) = fun _ => (1 : Matrix B B ℂ) := funext hright
+    rw [this, timeLocalDirac_one]
+
+/-- 把四维有限格点 `Site = Fin 4 → ZMod 3` 拆成时间坐标与三维空间坐标。 -/
+abbrev TimeCoordinate := ZMod 3
+abbrev SpaceCoordinate := Fin 3 → ZMod 3
+abbrev LatticeInternal := Fin 3 × Fin 4
+
+def siteTimeSplit : Site ≃ TimeCoordinate × SpaceCoordinate where
+  toFun x := (x 0, fun i : Fin 3 => x i.succ)
+  invFun p := ![p.1, p.2 0, p.2 1, p.2 2]
+  left_inv x := by
+    funext i
+    fin_cases i <;> simp
+  right_inv p := by
+    apply Prod.ext
+    · simp
+    · funext i
+      fin_cases i <;> simp
+
+/-- 格点时空 × 内部自由度与“时间 ×（空间 × 内部）”的显式等价。 -/
+def latticeSliceEquiv :
+    Site × LatticeInternal ≃ TimeCoordinate × (SpaceCoordinate × LatticeInternal) :=
+  (siteTimeSplit.prodCongr (Equiv.refl LatticeInternal)).trans (Equiv.prodAssoc _ _ _)
+
+/-- 格点传播子在时间 `t₁,t₂` 之间的时空-内部块。 -/
+noncomputable def latticeTimeBlock
+    (A : Matrix (Site × LatticeInternal) (Site × LatticeInternal) ℂ)
+    (t₁ t₂ : TimeCoordinate) :
+    Matrix (SpaceCoordinate × LatticeInternal) (SpaceCoordinate × LatticeInternal) ℂ :=
+  timeBlock (Matrix.reindex latticeSliceEquiv latticeSliceEquiv A) t₁ t₂
+
+/-- 格点时空分块传播子的块乘法规则（从 `Site` 切片通过显式等价得到）。 -/
+theorem latticeTimeBlock_mul
+    (A Bm : Matrix (Site × LatticeInternal) (Site × LatticeInternal) ℂ)
+    (t₁ t₃ : TimeCoordinate) :
+    latticeTimeBlock (A * Bm) t₁ t₃ =
+      ∑ t₂ : TimeCoordinate, latticeTimeBlock A t₁ t₂ * latticeTimeBlock Bm t₂ t₃ := by
+  unfold latticeTimeBlock
+  have hre : Matrix.reindex latticeSliceEquiv latticeSliceEquiv (A * Bm) =
+      Matrix.reindex latticeSliceEquiv latticeSliceEquiv A *
+        Matrix.reindex latticeSliceEquiv latticeSliceEquiv Bm := by
+    simp [Matrix.reindexAlgEquiv]
+  rw [hre]
+  exact timeBlock_mul _ _ _ _
+
+/-- 两块 Schur 补传播子的显式分块逆（`A` 与 `D - C A⁻¹ B` 可逆时）。 -/
+noncomputable def schurComplementBlockInverse {m n : Type*} [Fintype m] [Fintype n]
+    [DecidableEq m] [DecidableEq n]
+    (A : Matrix m m ℂ) (B : Matrix m n ℂ) (C : Matrix n m ℂ) (D : Matrix n n ℂ)
+    [Invertible A] [Invertible (D - C * ⅟A * B)] : Matrix (m ⊕ n) (m ⊕ n) ℂ :=
+  fromBlocks
+    (⅟A + ⅟A * B * ⅟(D - C * ⅟A * B) * C * ⅟A)
+    (-(⅟A * B * ⅟(D - C * ⅟A * B)))
+    (-(⅟(D - C * ⅟A * B) * C * ⅟A))
+    (⅟(D - C * ⅟A * B))
+
+/-- 上述 Schur 补分块矩阵确实是 `[[A,B],[C,D]]` 的双侧逆。 -/
+theorem schurComplementBlockInverse_inverse {m n : Type*} [Fintype m] [Fintype n]
+    [DecidableEq m] [DecidableEq n]
+    (A : Matrix m m ℂ) (B : Matrix m n ℂ) (C : Matrix n m ℂ) (D : Matrix n n ℂ)
+    [Invertible A] [Invertible (D - C * ⅟A * B)] :
+    schurComplementBlockInverse A B C D * fromBlocks A B C D = 1 ∧
+      fromBlocks A B C D * schurComplementBlockInverse A B C D = 1 := by
+  let _ : Invertible (fromBlocks A B C D) := Matrix.fromBlocks₁₁Invertible A B C D
+  have hS : schurComplementBlockInverse A B C D = ⅟(fromBlocks A B C D) := by
+    rw [schurComplementBlockInverse, ← Matrix.invOf_fromBlocks₁₁_eq]
+  constructor
+  · rw [hS]
+    exact invOf_mul_self (fromBlocks A B C D)
+  · rw [hS]
+    exact mul_invOf_self (fromBlocks A B C D)
+
+end SpacetimeBlockPropagator
 
 section SpectralMatrixModel
 
@@ -1551,6 +1802,17 @@ partial def latexConstName (n : Name) : String :=
   | "LatticeChain.fieldStrength" => "\\fieldStrength"
   | "LatticeChain.wilsonLoop" => "\\wilsonLoop"
   | "LatticeChain.Propagator" => "\\Propagator"
+  | "LatticeChain.MatrixPropagator" => "\\MatrixPropagator"
+  | "LatticeChain.timeBlock" => "\\timeBlock"
+  | "LatticeChain.timeLocalDirac" => "\\timeLocalDirac"
+  | "LatticeChain.TimeCoordinate" => "\\TimeCoordinate"
+  | "LatticeChain.SpaceCoordinate" => "\\SpaceCoordinate"
+  | "LatticeChain.LatticeInternal" => "\\LatticeInternal"
+  | "LatticeChain.siteTimeSplit" => "\\siteTimeSplit"
+  | "LatticeChain.latticeSliceEquiv" => "\\latticeSliceEquiv"
+  | "LatticeChain.latticeTimeBlock" => "\\latticeTimeBlock"
+  | "LatticeChain.schurComplementBlockInverse" => "\\schurBlockInv"
+  | "Matrix.fromBlocks" => "\\fromBlocks"
   | "LatticeChain.propagatorTwoPointTrace" => "\\twoPointTrace"
   | "LatticeChain.effectiveMass" => "\\effMass"
   | "LatticeChain.spectralCorrelator" => "\\specCorr"
@@ -1674,6 +1936,46 @@ partial def appToLatex (locals : List String) (e : Expr) : String :=
           if args.size >= 1 then
             "\\Propagator(" ++ exprToLatex locals (arg 1) ++ ")"
           else "\\Propagator"
+      | "LatticeChain.MatrixPropagator" =>
+          if args.size >= 1 then
+            "\\MatrixPropagator(" ++ exprToLatex locals (arg 1) ++ ")"
+          else "\\MatrixPropagator"
+      | "LatticeChain.timeBlock" =>
+          if args.size >= 3 then
+            "\\timeBlock(" ++ exprToLatex locals (arg 3) ++ ","
+              ++ exprToLatex locals (arg 2) ++ "," ++ exprToLatex locals (arg 1) ++ ")"
+          else "\\timeBlock"
+      | "LatticeChain.timeLocalDirac" =>
+          if args.size >= 1 then
+            "\\timeLocalDirac(" ++ exprToLatex locals (arg 1) ++ ")"
+          else "\\timeLocalDirac"
+      | "LatticeChain.latticeTimeBlock" =>
+          if args.size >= 3 then
+            "\\latticeTimeBlock(" ++ exprToLatex locals (arg 3) ++ ","
+              ++ exprToLatex locals (arg 2) ++ "," ++ exprToLatex locals (arg 1) ++ ")"
+          else "\\latticeTimeBlock"
+      | "LatticeChain.schurComplementBlockInverse" =>
+          if args.size >= 6 then
+            "\\schurBlockInv(" ++ exprToLatex locals (arg 6) ++ ","
+              ++ exprToLatex locals (arg 5) ++ "," ++ exprToLatex locals (arg 4)
+              ++ "," ++ exprToLatex locals (arg 3) ++ ")"
+          else "\\schurBlockInv"
+      | "Matrix.fromBlocks" =>
+          if args.size >= 4 then
+            "\\fromBlocks(" ++ exprToLatex locals (arg 4) ++ ","
+              ++ exprToLatex locals (arg 3) ++ "," ++ exprToLatex locals (arg 2)
+              ++ "," ++ exprToLatex locals (arg 1) ++ ")"
+          else "\\fromBlocks"
+      | "Invertible" =>
+          if args.size >= 1 then
+            "\\operatorname{Invertible}(" ++ exprToLatex locals (arg 1) ++ ")"
+          else "\\operatorname{Invertible}"
+      | "ite" =>
+          if args.size >= 4 then
+            "\\operatorname{if}\\;" ++ exprToLatex locals (arg 4)
+              ++ "\\;\\operatorname{then}\\;" ++ exprToLatex locals (arg 2)
+              ++ "\\;\\operatorname{else}\\;" ++ exprToLatex locals (arg 1)
+          else "\\operatorname{ite}"
       | "Ne" =>
           if args.size >= 2 then
             exprToLatex locals (arg 2) ++ " \\ne " ++ exprToLatex locals (arg 1)
@@ -1682,6 +1984,19 @@ partial def appToLatex (locals : List String) (e : Expr) : String :=
           if args.size >= 1 then
             "(" ++ exprToLatex locals (arg 1) ++ ").\\mathrm{S}"
           else latexConstName n
+      | "LatticeChain.MatrixPropagator.S" =>
+          if args.size >= 1 then
+            "(" ++ exprToLatex locals (arg 1) ++ ").\\mathrm{S}"
+          else "\\mathrm{S}"
+      | "Invertible.invOf" =>
+          if args.size >= 2 then
+            "(" ++ exprToLatex locals (arg 2) ++ ")^{-1}"
+          else "\\operatorname{invOf}"
+      | "And" =>
+          if args.size >= 2 then
+            "(" ++ exprToLatex locals (arg 2) ++ ") \\land ("
+              ++ exprToLatex locals (arg 1) ++ ")"
+          else "\\land"
       | "LatticeChain.pathProd" =>
           if args.size >= 3 then
             "\\pathProd(" ++ exprToLatex locals (arg 3) ++ ","
@@ -2204,7 +2519,7 @@ partial def exprToLatex (locals : List String) (e : Expr) : String :=
               | .default => "(" ++ nS ++ " : " ++ tyS ++ ")"
               | .implicit => "{" ++ nS ++ " : " ++ tyS ++ "}"
               | .strictImplicit => "\\{" ++ nS ++ " : " ++ tyS ++ "\\}"
-              | .instImplicit => "[" ++ nS ++ " : " ++ tyS ++ "]"
+              | .instImplicit => "[" ++ tyS ++ "]"
             "\\forall\\, " ++ bind ++ ",\\; " ++ bodyS
           else
             "(" ++ tyS ++ ") \\to " ++ bodyS
@@ -2220,6 +2535,7 @@ partial def exprToLatex (locals : List String) (e : Expr) : String :=
             | "LatticeChain.GaugeMap", 0 => "g"
             | "LatticeChain.GaugeMap", 1 => "ginv"
             | "LatticeChain.Propagator", 0 => "S"
+            | "LatticeChain.MatrixPropagator", 0 => "S"
             | _, i => "proj" ++ toString i
           "(" ++ exprToLatex locals base ++ ").\\mathrm{" ++ field ++ "}"
       | .sort _ => "\\mathrm{Type}"
@@ -2239,11 +2555,15 @@ elab "#latex_export" : command => do
        [`pathProd_gauge, `closedPath_trace_gauge_invariant, `plaquette_gauge,
         `cloverTerm_gauge, `fieldStrength_gauge, `fieldStrength_antisymm,
         `fieldStrength_trace_gauge_invariant, `wilsonLoop_trace_gauge_invariant]),
-      ("Configuration to propagator",
+      ("Configuration to propagator and spacetime block slicing",
        [`propagator_unique, `propagator_solves_dirac_equation,
         `propagator_gamma5_hermiticity, `propagatorTwoPointTrace_unique,
         `propagator_det_ne_zero, `propagator_nonempty_iff_det_ne_zero,
-        `propagator_eq_nonsing_inv]),
+        `propagator_eq_nonsing_inv,
+        `timeBlock_mul, `timeBlockPropagator_left, `timeBlockPropagator_right,
+        `timeBlock_timeLocalDirac, `timeLocalPropagator_blocks_eq,
+        `timeLocalDirac_propagator, `latticeTimeBlock_mul,
+        `schurComplementBlockInverse_inverse]),
       ("Finite-dimensional spectral model and two-point effective mass",
        [`realExpC_add, `twoPointMatrix_eq_spectral, `threePointMatrix_eq_spectral,
         `twoPointMatrix_twoState, `threePointMatrix_twoState,
@@ -2320,6 +2640,17 @@ elab "#latex_export" : command => do
     ++ "\\newcommand{\\fieldStrength}{F}\n"
     ++ "\\newcommand{\\wilsonLoop}{W}\n"
     ++ "\\newcommand{\\Propagator}{\\mathsf{Propagator}}\n"
+    ++ "\\newcommand{\\MatrixPropagator}{\\mathsf{MatProp}}\n"
+    ++ "\\newcommand{\\timeBlock}{\\operatorname{blk}}\n"
+    ++ "\\newcommand{\\timeLocalDirac}{\\operatorname{Dirac}_{\\mathrm{loc}}}\n"
+    ++ "\\newcommand{\\TimeCoordinate}{\\mathrm{Time}}\n"
+    ++ "\\newcommand{\\SpaceCoordinate}{\\mathrm{Space}}\n"
+    ++ "\\newcommand{\\LatticeInternal}{\\mathrm{Internal}}\n"
+    ++ "\\newcommand{\\siteTimeSplit}{\\operatorname{split}}\n"
+    ++ "\\newcommand{\\latticeSliceEquiv}{\\operatorname{slice}}\n"
+    ++ "\\newcommand{\\latticeTimeBlock}{\\operatorname{blk}_{\\mathrm{lat}}}\n"
+    ++ "\\newcommand{\\schurBlockInv}{\\operatorname{SchurInv}}\n"
+    ++ "\\newcommand{\\fromBlocks}{\\operatorname{fromBlocks}}\n"
     ++ "\\newcommand{\\twoPointTrace}{\\operatorname{T}}\n"
     ++ "\\newcommand{\\effMass}{m_{\\mathrm{eff}}}\n"
     ++ "\\newcommand{\\specCorr}{C_{\\mathrm{spec}}}\n"

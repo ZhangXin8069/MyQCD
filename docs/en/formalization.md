@@ -6,11 +6,19 @@ derivation chain:
 1. **Configuration → field strength tensor**: finite periodic link
    configuration, signed path product, plaquette, four-path Clover term,
    antisymmetric field strength, gauge covariance and trace invariance.
-2. **Configuration → propagator**: the quark propagator as the two-sided
-   inverse of the Dirac matrix, uniqueness, source equation, γ5-Hermiticity,
-   well-definedness of the propagator two-point trace, and a Mathlib
-   nonsingular-inverse proof that a propagator exists iff $\det D\ne 0$,
-   with $S=D^{-1}$.
+2. **Configuration → propagator (including spacetime block slicing)**: the
+   quark propagator as the two-sided inverse of the Dirac matrix, uniqueness,
+   source equation, γ5-Hermiticity, well-definedness of the propagator
+   two-point trace, and a Mathlib nonsingular-inverse proof that a propagator
+   exists iff $\det D\ne 0$, with $S=D^{-1}$. In addition, the matrix is
+   sliced into spacetime blocks over a time index, with proved block
+   convolution identities, block equations for the two-sided inverse,
+   slice-by-slice decoupling and explicit existence for time-local Dirac
+   operators, an explicit splitting of the finite periodic lattice
+   $\mathrm{Site}=\mathrm{Fin}\,4\to\mathbb{Z}/3\mathbb{Z}$ into
+   $\mathbb{Z}/3\mathbb{Z}\times(\mathrm{Fin}\,3\to\mathbb{Z}/3\mathbb{Z})$
+   yielding a lattice time-block product law, and an explicit two-block
+   Schur-complement inverse.
 3. **Finite-dimensional spectral model → two-point/three-point → effective
    mass**: strict spectral expansion of two- and three-point matrix elements
    from a finite diagonal Euclidean evolution matrix, the two-state real
@@ -53,7 +61,9 @@ derivation chain:
 ## Proof strength and boundaries
 
 - Proved finite-dimensional propositions include gauge-link covariance and
-  trace invariance, propagator existence/determinant characterization, strict
+  trace invariance, propagator existence/determinant characterization,
+  propagator time-block convolution, time-local decoupling, the `Site` time
+  slice equivalence and the Schur-complement block inverse, strict
   spectral expansions of finite diagonal-evolution 2pt/3pt matrix elements,
   effective-mass limits, color Levi-Civita and three-quark color contractions,
   explicit 4×4 DeGrand--Rossi gamma Clifford algebra and spin projectors,
@@ -63,7 +73,9 @@ derivation chain:
 - The connected/disconnected 3pt trace formulas, baryon distillation traces
   and sequential-source traces are explicit **finite-matrix model
   definitions**; they are not derived from a Grassmann path-integral Wick
-  theorem and do not cover the full spin-color-spacetime contraction.
+  theorem and do not cover the full spin-color-spacetime contraction; the
+  time-block model does not provide an analytic solution for the full
+  four-dimensional Wilson hopping operator.
 - Definition-only `rfl` statements (e.g. disconnected factorization and total
   decomposition) and duplicate scalar identities were removed from the
   theorem inventory.
@@ -76,7 +88,7 @@ from myqcd import formalization
 report = formalization.audit_formalization()
 assert report["status"] == "verified"
 assert report["stage_count"] == 6
-assert report["theorem_count"] == 79
+assert report["theorem_count"] == 87
 assert {stage.stage_id for stage in formalization.chain()} == {
     "configuration_to_field_strength",
     "configuration_to_propagator",

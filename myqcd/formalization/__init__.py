@@ -6,10 +6,11 @@
 - ``data_contract`` 提供真实数值关联函数数据的 JSON 契约与物理边界声明；
 - ``python -m myqcd.formalization`` 输出机器可读审计报告。
 
-严格证明覆盖有限维矩阵代数、传播子行列式刻画、有限维对角能谱矩阵展开、
-Wick 收缩迹模型代数、有限系综/有限群模型与一维实分析积分；Wick 迹模型定义
-不是 Grassmann 路径积分推导，有限群/积分代理不替代非微扰 QCD 矩阵元、
-完整四维圈积分或 SU(3) Haar 测度路径积分。
+严格证明覆盖有限维矩阵代数、传播子行列式刻画、时间分块切片与 Schur 补
+分块逆、有限维对角能谱矩阵展开、Wick 收缩迹模型代数、有限系综/有限群模型
+与一维实分析积分；Wick 迹模型定义不是 Grassmann 路径积分推导，有限分块与
+有限群/积分代理不替代非微扰 QCD 矩阵元、完整四维圈积分或 SU(3) Haar 测度
+路径积分。
 """
 
 from __future__ import annotations
@@ -68,11 +69,15 @@ STAGES: tuple[StageSpec, ...] = (
     ),
     StageSpec(
         stage_id="configuration_to_propagator",
-        title="组态→传播子（双侧逆的唯一性与行列式刻画）",
+        title="组态→传播子（双侧逆、行列式刻画与时空分块切片）",
         summary=(
             "将夸克传播子形式化为 Dirac 算符的双侧逆，证明双侧逆唯一性、"
             "源方程求解、γ5-Hermiticity 与传播子两点函数定义无关性；并由"
             "Mathlib 非奇异逆证明传播子存在当且仅当 det(D)≠0 且 S=D⁻¹。"
+            "进一步按时间指标把传播子矩阵切成时空块，证明块乘法卷积规则、"
+            "传播子双侧逆的块卷积方程、时间局域 Dirac 算符传播子的逐片解耦与"
+            "显式存在性、四维有限格点 Site 到时间×空间切片的显式等价，以及"
+            "两块 Schur 补显式分块逆。"
         ),
         theorems=(
             "propagator_unique",
@@ -82,6 +87,14 @@ STAGES: tuple[StageSpec, ...] = (
             "propagator_det_ne_zero",
             "propagator_nonempty_iff_det_ne_zero",
             "propagator_eq_nonsing_inv",
+            "timeBlock_mul",
+            "timeBlockPropagator_left",
+            "timeBlockPropagator_right",
+            "timeBlock_timeLocalDirac",
+            "timeLocalPropagator_blocks_eq",
+            "timeLocalDirac_propagator",
+            "latticeTimeBlock_mul",
+            "schurComplementBlockInverse_inverse",
         ),
         source_refs=(
             "refer/git-rep/PyQCD/refer/docs/格点QCD中的传播子求解.tex:57-111",

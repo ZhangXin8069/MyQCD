@@ -19,6 +19,17 @@
 \newcommand{\fieldStrength}{F}
 \newcommand{\wilsonLoop}{W}
 \newcommand{\Propagator}{\mathsf{Propagator}}
+\newcommand{\MatrixPropagator}{\mathsf{MatProp}}
+\newcommand{\timeBlock}{\operatorname{blk}}
+\newcommand{\timeLocalDirac}{\operatorname{Dirac}_{\mathrm{loc}}}
+\newcommand{\TimeCoordinate}{\mathrm{Time}}
+\newcommand{\SpaceCoordinate}{\mathrm{Space}}
+\newcommand{\LatticeInternal}{\mathrm{Internal}}
+\newcommand{\siteTimeSplit}{\operatorname{split}}
+\newcommand{\latticeSliceEquiv}{\operatorname{slice}}
+\newcommand{\latticeTimeBlock}{\operatorname{blk}_{\mathrm{lat}}}
+\newcommand{\schurBlockInv}{\operatorname{SchurInv}}
+\newcommand{\fromBlocks}{\operatorname{fromBlocks}}
 \newcommand{\twoPointTrace}{\operatorname{T}}
 \newcommand{\effMass}{m_{\mathrm{eff}}}
 \newcommand{\specCorr}{C_{\mathrm{spec}}}
@@ -143,7 +154,7 @@
 \end{theorem}
 \noindent \zh{公理审计（}Lean \texttt{collectAxioms}\zh{）：}\texttt{propext, Classical.choice, Quot.sound} \zh{。}
 
-\section*{Configuration to propagator}
+\section*{Configuration to propagator and spacetime block slicing}
 \begin{theorem}[\texttt{propagator\_unique}]
 \[
   \forall\, {\mathrm{N} : \mathbb{N}},\; \forall\, {\mathrm{D} : \operatorname{Mat}(\mathrm{Fin}(\mathrm{N}), \mathrm{Fin}(\mathrm{N}), \mathbb{C})},\; \forall\, (P_1 : \Propagator(\mathrm{D})),\; \forall\, (P_2 : \Propagator(\mathrm{D})),\; (P_1).\mathrm{S} = (P_2).\mathrm{S}
@@ -189,6 +200,62 @@
 \begin{theorem}[\texttt{propagator\_eq\_nonsing\_inv}]
 \[
   \forall\, {\mathrm{N} : \mathbb{N}},\; \forall\, {\mathrm{D} : \operatorname{Mat}(\mathrm{Fin}(\mathrm{N}), \mathrm{Fin}(\mathrm{N}), \mathbb{C})},\; \forall\, (\mathrm{P} : \Propagator(\mathrm{D})),\; (\mathrm{P}).\mathrm{S} = (\mathrm{D})^{-1}
+\]
+\end{theorem}
+\noindent \zh{公理审计（}Lean \texttt{collectAxioms}\zh{）：}\texttt{propext, Classical.choice, Quot.sound} \zh{。}
+
+\begin{theorem}[\texttt{timeBlock\_mul}]
+\[
+  \forall\, {\mathrm{T} : \mathrm{Type}},\; \forall\, {\mathrm{B} : \mathrm{Type}},\; \forall\, [\mathrm{Fintype}(\mathrm{T})],\; \forall\, [\mathrm{Fintype}(\mathrm{B})],\; \forall\, (\mathrm{A} : \operatorname{Mat}(\mathrm{T} \times \mathrm{B}, \mathrm{T} \times \mathrm{B}, \mathbb{C})),\; \forall\, (\mathrm{Bm} : \operatorname{Mat}(\mathrm{T} \times \mathrm{B}, \mathrm{T} \times \mathrm{B}, \mathbb{C})),\; \forall\, (\mathrm{t₁} : \mathrm{T}),\; \forall\, (\mathrm{t₃} : \mathrm{T}),\; \timeBlock(\mathrm{A} \cdot \mathrm{Bm},\mathrm{t₁},\mathrm{t₃}) = \sum_{\mathrm{t₂} : \mathrm{T}} \timeBlock(\mathrm{A},\mathrm{t₁},\mathrm{t₂}) \cdot \timeBlock(\mathrm{Bm},\mathrm{t₂},\mathrm{t₃})
+\]
+\end{theorem}
+\noindent \zh{公理审计（}Lean \texttt{collectAxioms}\zh{）：}\texttt{propext, Classical.choice, Quot.sound} \zh{。}
+
+\begin{theorem}[\texttt{timeBlockPropagator\_left}]
+\[
+  \forall\, {\mathrm{T} : \mathrm{Type}},\; \forall\, {\mathrm{B} : \mathrm{Type}},\; \forall\, [\mathrm{Fintype}(\mathrm{T})],\; \forall\, [\mathrm{Fintype}(\mathrm{B})],\; \forall\, [\mathrm{DecidableEq}(\mathrm{T})],\; \forall\, [\mathrm{DecidableEq}(\mathrm{B})],\; \forall\, (\mathrm{D} : \operatorname{Mat}(\mathrm{T} \times \mathrm{B}, \mathrm{T} \times \mathrm{B}, \mathbb{C})),\; \forall\, (\mathrm{P} : \MatrixPropagator(\mathrm{D})),\; \forall\, (\mathrm{t₁} : \mathrm{T}),\; \forall\, (\mathrm{t₃} : \mathrm{T}),\; \sum_{\mathrm{t₂} : \mathrm{T}} \timeBlock((\mathrm{P}).\mathrm{S},\mathrm{t₁},\mathrm{t₂}) \cdot \timeBlock(\mathrm{D},\mathrm{t₂},\mathrm{t₃}) = \operatorname{if}\;\mathrm{t₁} = \mathrm{t₃}\;\operatorname{then}\;1\;\operatorname{else}\;0
+\]
+\end{theorem}
+\noindent \zh{公理审计（}Lean \texttt{collectAxioms}\zh{）：}\texttt{propext, Classical.choice, Quot.sound} \zh{。}
+
+\begin{theorem}[\texttt{timeBlockPropagator\_right}]
+\[
+  \forall\, {\mathrm{T} : \mathrm{Type}},\; \forall\, {\mathrm{B} : \mathrm{Type}},\; \forall\, [\mathrm{Fintype}(\mathrm{T})],\; \forall\, [\mathrm{Fintype}(\mathrm{B})],\; \forall\, [\mathrm{DecidableEq}(\mathrm{T})],\; \forall\, [\mathrm{DecidableEq}(\mathrm{B})],\; \forall\, (\mathrm{D} : \operatorname{Mat}(\mathrm{T} \times \mathrm{B}, \mathrm{T} \times \mathrm{B}, \mathbb{C})),\; \forall\, (\mathrm{P} : \MatrixPropagator(\mathrm{D})),\; \forall\, (\mathrm{t₁} : \mathrm{T}),\; \forall\, (\mathrm{t₃} : \mathrm{T}),\; \sum_{\mathrm{t₂} : \mathrm{T}} \timeBlock(\mathrm{D},\mathrm{t₁},\mathrm{t₂}) \cdot \timeBlock((\mathrm{P}).\mathrm{S},\mathrm{t₂},\mathrm{t₃}) = \operatorname{if}\;\mathrm{t₁} = \mathrm{t₃}\;\operatorname{then}\;1\;\operatorname{else}\;0
+\]
+\end{theorem}
+\noindent \zh{公理审计（}Lean \texttt{collectAxioms}\zh{）：}\texttt{propext, Classical.choice, Quot.sound} \zh{。}
+
+\begin{theorem}[\texttt{timeBlock\_timeLocalDirac}]
+\[
+  \forall\, {\mathrm{T} : \mathrm{Type}},\; \forall\, {\mathrm{B} : \mathrm{Type}},\; \forall\, [\mathrm{DecidableEq}(\mathrm{T})],\; \forall\, (\mathrm{A} : (\mathrm{T}) \to \operatorname{Mat}(\mathrm{B}, \mathrm{B}, \mathbb{C})),\; \forall\, (\mathrm{t₁} : \mathrm{T}),\; \forall\, (\mathrm{t₂} : \mathrm{T}),\; \timeBlock(\timeLocalDirac(\mathrm{A}),\mathrm{t₁},\mathrm{t₂}) = \operatorname{if}\;\mathrm{t₁} = \mathrm{t₂}\;\operatorname{then}\;(\mathrm{A})(\mathrm{t₁})\;\operatorname{else}\;0
+\]
+\end{theorem}
+\noindent \zh{公理审计（}Lean \texttt{collectAxioms}\zh{）：}\texttt{propext, Classical.choice, Quot.sound} \zh{。}
+
+\begin{theorem}[\texttt{timeLocalPropagator\_blocks\_eq}]
+\[
+  \forall\, {\mathrm{T} : \mathrm{Type}},\; \forall\, {\mathrm{B} : \mathrm{Type}},\; \forall\, [\mathrm{Fintype}(\mathrm{T})],\; \forall\, [\mathrm{Fintype}(\mathrm{B})],\; \forall\, [\mathrm{DecidableEq}(\mathrm{T})],\; \forall\, [\mathrm{DecidableEq}(\mathrm{B})],\; \forall\, (\mathrm{A} : (\mathrm{T}) \to \operatorname{Mat}(\mathrm{B}, \mathrm{B}, \mathbb{C})),\; \forall\, (\mathrm{Ainv} : (\mathrm{T}) \to \operatorname{Mat}(\mathrm{B}, \mathrm{B}, \mathbb{C})),\; (\forall\, (\mathrm{t} : \mathrm{T}),\; (\mathrm{Ainv})(\mathrm{t}) \cdot (\mathrm{A})(\mathrm{t}) = 1) \to \forall\, (\mathrm{P} : \MatrixPropagator(\timeLocalDirac(\mathrm{A}))),\; \forall\, (\mathrm{t₁} : \mathrm{T}),\; \forall\, (\mathrm{t₂} : \mathrm{T}),\; \timeBlock((\mathrm{P}).\mathrm{S},\mathrm{t₁},\mathrm{t₂}) = \operatorname{if}\;\mathrm{t₁} = \mathrm{t₂}\;\operatorname{then}\;(\mathrm{Ainv})(\mathrm{t₁})\;\operatorname{else}\;0
+\]
+\end{theorem}
+\noindent \zh{公理审计（}Lean \texttt{collectAxioms}\zh{）：}\texttt{propext, Classical.choice, Quot.sound} \zh{。}
+
+\begin{theorem}[\texttt{timeLocalDirac\_propagator}]
+\[
+  \forall\, {\mathrm{T} : \mathrm{Type}},\; \forall\, {\mathrm{B} : \mathrm{Type}},\; \forall\, [\mathrm{Fintype}(\mathrm{T})],\; \forall\, [\mathrm{Fintype}(\mathrm{B})],\; \forall\, [\mathrm{DecidableEq}(\mathrm{T})],\; \forall\, [\mathrm{DecidableEq}(\mathrm{B})],\; \forall\, (\mathrm{A} : (\mathrm{T}) \to \operatorname{Mat}(\mathrm{B}, \mathrm{B}, \mathbb{C})),\; \forall\, (\mathrm{Ainv} : (\mathrm{T}) \to \operatorname{Mat}(\mathrm{B}, \mathrm{B}, \mathbb{C})),\; (\forall\, (\mathrm{t} : \mathrm{T}),\; (\mathrm{Ainv})(\mathrm{t}) \cdot (\mathrm{A})(\mathrm{t}) = 1) \to (\forall\, (\mathrm{t} : \mathrm{T}),\; (\mathrm{A})(\mathrm{t}) \cdot (\mathrm{Ainv})(\mathrm{t}) = 1) \to \operatorname{Nonempty}(\MatrixPropagator(\timeLocalDirac(\mathrm{A})))
+\]
+\end{theorem}
+\noindent \zh{公理审计（}Lean \texttt{collectAxioms}\zh{）：}\texttt{propext, Classical.choice, Quot.sound} \zh{。}
+
+\begin{theorem}[\texttt{latticeTimeBlock\_mul}]
+\[
+  \forall\, (\mathrm{A} : \operatorname{Mat}(\Site \times \LatticeInternal, \Site \times \LatticeInternal, \mathbb{C})),\; \forall\, (\mathrm{Bm} : \operatorname{Mat}(\Site \times \LatticeInternal, \Site \times \LatticeInternal, \mathbb{C})),\; \forall\, (\mathrm{t₁} : \TimeCoordinate),\; \forall\, (\mathrm{t₃} : \TimeCoordinate),\; \latticeTimeBlock(\mathrm{A} \cdot \mathrm{Bm},\mathrm{t₁},\mathrm{t₃}) = \sum_{\mathrm{t₂} : \TimeCoordinate} \latticeTimeBlock(\mathrm{A},\mathrm{t₁},\mathrm{t₂}) \cdot \latticeTimeBlock(\mathrm{Bm},\mathrm{t₂},\mathrm{t₃})
+\]
+\end{theorem}
+\noindent \zh{公理审计（}Lean \texttt{collectAxioms}\zh{）：}\texttt{propext, Classical.choice, Quot.sound} \zh{。}
+
+\begin{theorem}[\texttt{schurComplementBlockInverse\_inverse}]
+\[
+  \forall\, {\mathrm{m} : \mathrm{Type}},\; \forall\, {\mathrm{n} : \mathrm{Type}},\; \forall\, [\mathrm{Fintype}(\mathrm{m})],\; \forall\, [\mathrm{Fintype}(\mathrm{n})],\; \forall\, [\mathrm{DecidableEq}(\mathrm{m})],\; \forall\, [\mathrm{DecidableEq}(\mathrm{n})],\; \forall\, (\mathrm{A} : \operatorname{Mat}(\mathrm{m}, \mathrm{m}, \mathbb{C})),\; \forall\, (\mathrm{B} : \operatorname{Mat}(\mathrm{m}, \mathrm{n}, \mathbb{C})),\; \forall\, (\mathrm{C} : \operatorname{Mat}(\mathrm{n}, \mathrm{m}, \mathbb{C})),\; \forall\, (\mathrm{D} : \operatorname{Mat}(\mathrm{n}, \mathrm{n}, \mathbb{C})),\; \forall\, [\operatorname{Invertible}(\mathrm{A})],\; \forall\, [\operatorname{Invertible}(\mathrm{D} - \mathrm{C} \cdot (\mathrm{A})^{-1} \cdot \mathrm{B})],\; (\schurBlockInv(\mathrm{A},\mathrm{B},\mathrm{C},\mathrm{D}) \cdot \fromBlocks(\mathrm{A},\mathrm{B},\mathrm{C},\mathrm{D}) = 1) \land (\fromBlocks(\mathrm{A},\mathrm{B},\mathrm{C},\mathrm{D}) \cdot \schurBlockInv(\mathrm{A},\mathrm{B},\mathrm{C},\mathrm{D}) = 1)
 \]
 \end{theorem}
 \noindent \zh{公理审计（}Lean \texttt{collectAxioms}\zh{）：}\texttt{propext, Classical.choice, Quot.sound} \zh{。}
@@ -527,7 +594,7 @@
 
 \begin{theorem}[\texttt{drChiralityProjector\_traces}]
 \[
-  \mathrm{And}(\tr(\drLeftChiralityProjector) = 2, \tr(\drRightChiralityProjector) = 2)
+  (\tr(\drLeftChiralityProjector) = 2) \land (\tr(\drRightChiralityProjector) = 2)
 \]
 \end{theorem}
 \noindent \zh{公理审计（}Lean \texttt{collectAxioms}\zh{）：}\texttt{propext, Classical.choice, Quot.sound} \zh{。}
@@ -577,21 +644,21 @@
 
 \begin{theorem}[\texttt{finiteGroupHaarAverage\_left\_mul}]
 \[
-  \forall\, {\mathrm{G} : \mathrm{Type}},\; \forall\, [\mathrm{fintype} : \mathrm{Fintype}(\mathrm{G})],\; \forall\, [\mathrm{group} : \mathrm{Group}(\mathrm{G})],\; \forall\, (\mathrm{f} : (\mathrm{G}) \to \mathbb{C}),\; \forall\, (\mathrm{a} : \mathrm{G}),\; \haarAvg(\lambda \mathrm{x} : \mathrm{G},\; (\mathrm{f})(\mathrm{a} \cdot \mathrm{x})) = \haarAvg(\mathrm{f})
+  \forall\, {\mathrm{G} : \mathrm{Type}},\; \forall\, [\mathrm{Fintype}(\mathrm{G})],\; \forall\, [\mathrm{Group}(\mathrm{G})],\; \forall\, (\mathrm{f} : (\mathrm{G}) \to \mathbb{C}),\; \forall\, (\mathrm{a} : \mathrm{G}),\; \haarAvg(\lambda \mathrm{x} : \mathrm{G},\; (\mathrm{f})(\mathrm{a} \cdot \mathrm{x})) = \haarAvg(\mathrm{f})
 \]
 \end{theorem}
 \noindent \zh{公理审计（}Lean \texttt{collectAxioms}\zh{）：}\texttt{propext, Classical.choice, Quot.sound} \zh{。}
 
 \begin{theorem}[\texttt{finiteGroupHaarAverage\_right\_mul}]
 \[
-  \forall\, {\mathrm{G} : \mathrm{Type}},\; \forall\, [\mathrm{fintype} : \mathrm{Fintype}(\mathrm{G})],\; \forall\, [\mathrm{group} : \mathrm{Group}(\mathrm{G})],\; \forall\, (\mathrm{f} : (\mathrm{G}) \to \mathbb{C}),\; \forall\, (\mathrm{a} : \mathrm{G}),\; \haarAvg(\lambda \mathrm{x} : \mathrm{G},\; (\mathrm{f})(\mathrm{x} \cdot \mathrm{a})) = \haarAvg(\mathrm{f})
+  \forall\, {\mathrm{G} : \mathrm{Type}},\; \forall\, [\mathrm{Fintype}(\mathrm{G})],\; \forall\, [\mathrm{Group}(\mathrm{G})],\; \forall\, (\mathrm{f} : (\mathrm{G}) \to \mathbb{C}),\; \forall\, (\mathrm{a} : \mathrm{G}),\; \haarAvg(\lambda \mathrm{x} : \mathrm{G},\; (\mathrm{f})(\mathrm{x} \cdot \mathrm{a})) = \haarAvg(\mathrm{f})
 \]
 \end{theorem}
 \noindent \zh{公理审计（}Lean \texttt{collectAxioms}\zh{）：}\texttt{propext, Classical.choice, Quot.sound} \zh{。}
 
 \begin{theorem}[\texttt{finiteGroupHaarAverage\_const}]
 \[
-  \forall\, {\mathrm{G} : \mathrm{Type}},\; (\operatorname{Nonempty}(\mathrm{G})) \to \forall\, [\mathrm{fintype} : \mathrm{Fintype}(\mathrm{G})],\; \forall\, (\mathrm{c} : \mathbb{C}),\; \haarAvg(\lambda \_ : \mathrm{G},\; \mathrm{c}) = \mathrm{c}
+  \forall\, {\mathrm{G} : \mathrm{Type}},\; (\operatorname{Nonempty}(\mathrm{G})) \to \forall\, [\mathrm{Fintype}(\mathrm{G})],\; \forall\, (\mathrm{c} : \mathbb{C}),\; \haarAvg(\lambda \_ : \mathrm{G},\; \mathrm{c}) = \mathrm{c}
 \]
 \end{theorem}
 \noindent \zh{公理审计（}Lean \texttt{collectAxioms}\zh{）：}\texttt{propext, Classical.choice, Quot.sound} \zh{。}

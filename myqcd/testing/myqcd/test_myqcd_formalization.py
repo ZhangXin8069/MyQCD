@@ -14,7 +14,7 @@ def test_formalization_assets_and_audit_pass() -> None:
     report = formalization.audit_formalization(ROOT)
     assert report["status"] == "verified"
     assert report["stage_count"] == 6
-    assert report["theorem_count"] == 79
+    assert report["theorem_count"] == 87
     assert report["failed_checks"] == []
     assert report["missing_sources"] == []
     assert all(report["checks"].values())
@@ -48,6 +48,14 @@ def test_formalization_chain_metadata_and_sources() -> None:
     names = formalization.theorem_names()
     assert "propagator_nonempty_iff_det_ne_zero" in names
     assert "propagator_eq_nonsing_inv" in names
+    assert "timeBlock_mul" in names
+    assert "timeBlockPropagator_left" in names
+    assert "timeBlockPropagator_right" in names
+    assert "timeBlock_timeLocalDirac" in names
+    assert "timeLocalPropagator_blocks_eq" in names
+    assert "timeLocalDirac_propagator" in names
+    assert "latticeTimeBlock_mul" in names
+    assert "schurComplementBlockInverse_inverse" in names
     assert "twoPointMatrix_eq_spectral" in names
     assert "threePointMatrix_eq_spectral" in names
     assert "twoPointMatrix_twoState" in names
@@ -127,4 +135,4 @@ def test_formalization_cli_outputs_json(capsys) -> None:
     assert rc == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["status"] == "verified"
-    assert payload["theorem_count"] == 79
+    assert payload["theorem_count"] == 87

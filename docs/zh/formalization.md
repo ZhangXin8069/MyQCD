@@ -4,9 +4,14 @@
 
 1. **组态→场强张量**：有限周期规范链接组态、有符号路径乘积、plaquette、
    四路径 Clover 项、反对称场强张量、规范协变与迹不变性；
-2. **组态→传播子**：把夸克传播子定义为 Dirac 矩阵的双侧逆，证明唯一性、
-   源方程、γ5-Hermiticity、传播子两点迹的定义无关性；由 Mathlib 非奇异逆证明
-   传播子存在当且仅当 $\det D\ne 0$，且 $S=D^{-1}$；
+2. **组态→传播子（含时空分块切片）**：把夸克传播子定义为 Dirac 矩阵的双侧逆，
+   证明唯一性、源方程、γ5-Hermiticity、传播子两点迹的定义无关性；由 Mathlib
+   非奇异逆证明传播子存在当且仅当 $\det D\ne 0$，且 $S=D^{-1}$。进一步按时间
+   指标把矩阵切成时空块，证明块乘法卷积规则、传播子双侧逆的块卷积方程、时间
+   局域 Dirac 算符传播子的逐片解耦与显式存在性，把有限周期格点
+   $\mathrm{Site}=\mathrm{Fin}\,4\to\mathbb{Z}/3\mathbb{Z}$ 显式拆成
+   $\mathbb{Z}/3\mathbb{Z}\times(\mathrm{Fin}\,3\to\mathbb{Z}/3\mathbb{Z})$
+   并得到格点时间块乘法规则，同时形式化两块矩阵的 Schur 补显式分块逆；
 3. **有限维谱模型→两点/三点函数→有效质量**：从有限维对角虚时演化矩阵严格展开
    两点与三点矩阵元的谱分解，证明两态实谱形式是该矩阵模型的具体实例；再证明
    夸克与 Wilson 圈关联函数的振幅缩放不变性、单态有效质量精确等于能量
@@ -35,12 +40,14 @@
 ## 证明强度与边界
 
 - 真正证明的有限维命题包括：规范链接协变与迹不变、传播子存在与行列式刻画、
+  传播子时间块卷积与时间局域解耦、`Site` 时间切片等价与 Schur 补分块逆、
   有限维对角能谱矩阵的 2pt/3pt 谱分解、有效质量极限、颜色 Levi-Civita 与
   三夸克颜色收缩、显式 4×4 DeGrand–Rossi gamma Clifford 代数与自旋投影算符、
   有限样本协方差、有限群 Haar 平均、一维高斯/
   蝌蚪/有限截断积分与实区间 Feynman 参数恒等式。
 - 3pt 连通/非连通迹公式、重子蒸馏迹与顺序源迹均为**显式有限矩阵模型定义**，
-  不是从 Grassmann 路径积分推导 Wick 定理，也不包含完整自旋-颜色-时空收缩。
+  不是从 Grassmann 路径积分推导 Wick 定理，也不包含完整自旋-颜色-时空收缩；
+  时间分块模型不包含完整四维 Wilson hopping 解析解。
 - 已移除仅靠定义展开的 `rfl` 定理（如非连通因子化和总分解）与重复的标量代数
   恒等式，不再把它们作为独立定理计数。
 
@@ -52,7 +59,7 @@ from myqcd import formalization
 report = formalization.audit_formalization()
 assert report["status"] == "verified"
 assert report["stage_count"] == 6
-assert report["theorem_count"] == 79
+assert report["theorem_count"] == 87
 assert {stage.stage_id for stage in formalization.chain()} == {
     "configuration_to_field_strength",
     "configuration_to_propagator",
