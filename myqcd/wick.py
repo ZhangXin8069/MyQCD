@@ -4,6 +4,12 @@ The original fermion-field order is part of the definition of the
 correlator.  Reordering that input changes the Grassmann sign even when the
 set of pairings is unchanged, so callers must pass fields in the order in
 which they appear in the operator product.
+
+This module is the Python combinatorial pairing layer.  A separate explicit
+finite-dimensional exterior-algebra Gaussian Wick model (four Grassmann
+variables, 0–4 point moments) is formalized in Lean and exposed through
+``myqcd.formalization``; neither layer claims a general infinite-dimensional
+Grassmann path-integral theorem.
 """
 
 from __future__ import annotations

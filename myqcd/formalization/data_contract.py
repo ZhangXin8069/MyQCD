@@ -1,7 +1,8 @@
 """真实数值关联函数数据的输入契约与物理边界声明。
 
 本模块只校验数值数据的结构、有限性与来源标注，不生成或替代真实系综数据，
-也不把有限维 Lean 模型或 SymPy 代理提升为非微扰 QCD 结论。
+也不把有限维 Lean 模型、有限维外代数四变量高斯模型或 SymPy 代理提升为
+非微扰 QCD 结论。
 """
 
 from __future__ import annotations
@@ -36,8 +37,25 @@ _SCOPE_ITEMS: tuple[dict[str, Any], ...] = (
         "不含实际动量相位和格点空间索引。",
     },
     {
+        "id": "spacetime_block_propagator",
+        "status": "formalized_finite_matrix_block_model",
+        "lean_theorems": (
+            "timeBlock_mul",
+            "timeBlockPropagator_left",
+            "timeBlockPropagator_right",
+            "timeBlock_timeLocalDirac",
+            "timeLocalPropagator_blocks_eq",
+            "timeLocalDirac_propagator",
+            "latticeTimeBlock_mul",
+            "schurComplementBlockInverse_inverse",
+        ),
+        "note": "有限矩阵时间片块卷积、传播子块卷积方程、时间局域 Dirac 传播子"
+        "逐片解耦与显式存在、Site 时间×空间切片等价与两块 Schur 补显式逆；"
+        "不是完整四维 Wilson hopping 解析解。",
+    },
+    {
         "id": "baryon_nucleon_three_point",
-        "status": "formalized_finite_matrix_and_color_model",
+        "status": "formalized_finite_matrix_color_and_spin_model",
         "lean_theorems": (
             "baryonThreePointDistillation_cyclic",
             "baryonTwoPointWick_antisymm",
@@ -52,10 +70,20 @@ _SCOPE_ITEMS: tuple[dict[str, Any], ...] = (
             "leftChiralityProjector_idempotent",
             "rightChiralityProjector_idempotent",
             "chiralityProjector_orthogonal",
+            "drChargeConj_transpose",
+            "drChargeConj_sq",
+            "drChargeConj_gamma_transpose",
+            "drDiquarkSpin_transpose",
+            "drDiquarkSpin_sq",
+            "threeQuarkSpinColorContract_swap_of_skew",
+            "threeQuarkSpinColorContract_swap_of_symm",
+            "threeQuarkSpinColorContract_zero_of_equal_of_symm",
+            "threeQuarkSpinColorContract_diquark_swap12",
         ),
         "note": "蒸馏迹公式、两个 u 夸克交换反对称性、三色 Levi-Civita 归一化、"
-        "行列式变换、三夸克颜色单态收缩的交换/Pauli 消失，以及正宇称/手征"
-        "投影算符幂等、分解与正交性；仍不是完整三夸克自旋-颜色-时空收缩。",
+        "行列式变换、三夸克颜色单态收缩的交换/Pauli 消失、正宇称/手征投影"
+        "幂等与正交，以及显式电荷共轭/双夸克矩阵关系与局域三夸克自旋-颜色"
+        "交换对称/Pauli 消失；仍不是含完整时空/动量分布的三夸克收缩。",
     },
     {
         "id": "finite_ensemble_average",
@@ -117,6 +145,24 @@ _SCOPE_ITEMS: tuple[dict[str, Any], ...] = (
         "status": "formalized_algebraic_proxy",
         "lean_theorems": ("renormalizedMatrixElement_from_ratio",),
         "note": "M^R=Z M^bare 与比值法组合的代数契约；Z 与裸矩阵元由外部输入。",
+    },
+    {
+        "id": "grassmann_four_variable_wick_model",
+        "status": "formalized_four_variable_exterior_model",
+        "lean_theorems": (
+            "grassmannGen_anticommute",
+            "grassmannGen_sq_zero",
+            "grassmannTopCoeff4_det",
+            "grassmannGaussian_normalization",
+            "grassmannWick_one_point",
+            "grassmannWick_two_point",
+            "grassmannWick_three_point",
+            "grassmannWick_four_point",
+        ),
+        "note": "Mathlib 外代数生成的有限维 Grassmann 代数与四个 Grassmann 变量"
+        "（两对规范配对）高斯模型：正规化、一/三点零矩、任意线性形式的二点"
+        "辛协方差与四点 Pfaffian Wick 展开，以及满次数外积行列式公式；"
+        "不是一般 2n 点无限维 Grassmann 路径积分或 QCD 费米子行列式。",
     },
     {
         "id": "real_ensemble_data",

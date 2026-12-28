@@ -41,8 +41,16 @@
    `∫ dx exp(-b x²) = √(π/b)`、一维标量单圈蝌蚪积分 `∫ dp (p² + m²)⁻¹ = π/|m|`
    及其有限截断 `∫_{-L}^{L} dp (p² + m²)⁻¹ = 2 arctan(L/m)/m` 与 `L→∞` 极限，
    以及实区间 Feynman 参数恒等式 `∫₀¹ dt (tA + (1-t)B)⁻² = 1/(AB)`。
+7. **有限维外代数 Grassmann 模型与四变量高斯 Wick 定理**：用 Mathlib
+   `ExteriorAlgebra` 构造 `GrassmannVector n = Fin (2n) → ℂ` 与
+   `GrassmannAlgebra n = Λ(ℂ^{2n})`，定义外代数基、顶系数泛函与生成元，证明
+   生成元反对易/幂零、满次数外积顶系数的行列式公式和非顶次数零化；在四个
+   Grassmann 变量（两对规范配对 `θ₀θ₁`、`θ₂θ₃`）上定义规范化高斯权重与期望
+   泛函，证明 `ω(1)=1`、一/三点矩为零、任意线性形式的二点辛协方差与四点
+   Pfaffian Wick 展开。该模型是显式有限维外代数定理，不是一般 2n 点无限维
+   Grassmann 路径积分。
 
-证明共 6 阶段 96 条定理/引理，全部通过 Lean `#latex_export` 同步导出到
+证明共 7 阶段 104 条定理/引理，全部通过 Lean `#latex_export` 同步导出到
 `lattice_chain.tex`；`collectAxioms` 审计显示有限 `decide` 定理无额外公理，
 其余为标准公理 `propext`、`Classical.choice`、`Quot.sound`。审计脚本同时校验
 LaTeX 中每条定理的公理审计完整且仅含标准公理。

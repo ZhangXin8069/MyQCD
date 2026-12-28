@@ -159,8 +159,16 @@ def test_scope_contract_covers_formalized_and_open_boundaries() -> None:
     by_id = {item["id"]: item for item in scope["items"]}
     assert by_id["sequential_source"]["status"] == "formalized_finite_matrix_model"
     assert (
+        by_id["spacetime_block_propagator"]["status"]
+        == "formalized_finite_matrix_block_model"
+    )
+    assert (
         by_id["baryon_nucleon_three_point"]["status"]
-        == "formalized_finite_matrix_and_color_model"
+        == "formalized_finite_matrix_color_and_spin_model"
+    )
+    assert (
+        by_id["grassmann_four_variable_wick_model"]["status"]
+        == "formalized_four_variable_exterior_model"
     )
     assert by_id["finite_ensemble_average"]["status"] == "formalized_finite_sample_model"
     assert by_id["finite_group_haar_average"]["status"] == "formalized_finite_group_proxy"
@@ -180,6 +188,18 @@ def test_scope_contract_covers_formalized_and_open_boundaries() -> None:
     assert (
         "oneLoopTadpoleFiniteCutoff_tendsto"
         in by_id["one_loop_tadpole_proxy"]["lean_theorems"]
+    )
+    assert (
+        "timeLocalPropagator_blocks_eq"
+        in by_id["spacetime_block_propagator"]["lean_theorems"]
+    )
+    assert (
+        "threeQuarkSpinColorContract_diquark_swap12"
+        in by_id["baryon_nucleon_three_point"]["lean_theorems"]
+    )
+    assert (
+        "grassmannWick_four_point"
+        in by_id["grassmann_four_variable_wick_model"]["lean_theorems"]
     )
     assert (
         by_id["feynman_parameter_identity"]["status"]

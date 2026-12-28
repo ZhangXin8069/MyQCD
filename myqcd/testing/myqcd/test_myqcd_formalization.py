@@ -13,8 +13,8 @@ ROOT = Path(__file__).resolve().parents[3]
 def test_formalization_assets_and_audit_pass() -> None:
     report = formalization.audit_formalization(ROOT)
     assert report["status"] == "verified"
-    assert report["stage_count"] == 6
-    assert report["theorem_count"] == 96
+    assert report["stage_count"] == 7
+    assert report["theorem_count"] == 104
     assert report["failed_checks"] == []
     assert report["missing_sources"] == []
     assert all(report["checks"].values())
@@ -40,6 +40,7 @@ def test_formalization_chain_metadata_and_sources() -> None:
         "three_point_and_bare_matrix_elements",
         "sequential_source_and_baryon_three_point",
         "finite_ensemble_and_physical_limits",
+        "grassmann_exterior_wick_model",
     ]
     assert formalization.theorem_names()[:2] == ("pathProd_gauge", "plaquette_gauge")
     assert "fieldStrength_antisymm" in formalization.theorem_names()
@@ -95,6 +96,14 @@ def test_formalization_chain_metadata_and_sources() -> None:
     assert "threeQuarkSpinColorContract_swap_of_symm" in names
     assert "threeQuarkSpinColorContract_zero_of_equal_of_symm" in names
     assert "threeQuarkSpinColorContract_diquark_swap12" in names
+    assert "grassmannGen_anticommute" in names
+    assert "grassmannGen_sq_zero" in names
+    assert "grassmannTopCoeff4_det" in names
+    assert "grassmannGaussian_normalization" in names
+    assert "grassmannWick_one_point" in names
+    assert "grassmannWick_two_point" in names
+    assert "grassmannWick_three_point" in names
+    assert "grassmannWick_four_point" in names
     assert "finiteEnsembleCovariance_eq" in formalization.theorem_names()
     assert "finiteHaarAverage_shift" in formalization.theorem_names()
     assert "finiteHaarAverage_const" in formalization.theorem_names()
@@ -144,4 +153,4 @@ def test_formalization_cli_outputs_json(capsys) -> None:
     assert rc == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["status"] == "verified"
-    assert payload["theorem_count"] == 96
+    assert payload["theorem_count"] == 104

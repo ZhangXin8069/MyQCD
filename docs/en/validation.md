@@ -20,9 +20,10 @@ python -m myqcd.pyqcd_theory_audit --root .
 python -m pytest
 ```
 
-The audit writes machine-readable JSON. The test suite currently has 298
-passing tests; 11 remaining failures are the missing `refer/papers`
-environment data, not algebra regressions.
+The audit writes machine-readable JSON. The test suite currently has 407
+passing tests and 0 failures on the release baseline; missing `refer/papers`
+environment data is handled as an explicit inventory skip, not an algebra
+regression.
 
 ## Release gates
 

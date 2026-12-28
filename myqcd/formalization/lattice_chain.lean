@@ -10,6 +10,8 @@ import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.LinearAlgebra.Matrix.SchurComplement
+import Mathlib.LinearAlgebra.ExteriorAlgebra.Basis
+import Mathlib.Tactic.NoncommRing
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -47,6 +49,12 @@ open MeasureTheory intervalIntegral
    `ZMod 3` 与任意有限群 Haar 平均、`O(a²)` 外推 `Tendsto` 极限、一维高斯积分、
    一维标量蝌蚪积分及有限截断极限、实区间 Feynman 参数恒等式。这些是显式有限
    代理，不是完整 QCD 连续极限、非微扰矩阵元、四维圈积分或 SU(3) Haar 路径积分。
+7. **有限维外代数 Grassmann 模型与四变量高斯 Wick 定理**：用 Mathlib
+   `ExteriorAlgebra` 构造 `GrassmannAlgebra n = Λ(ℂ^{2n})`，证明生成元反对易/
+   幂零、满次数外积顶系数的行列式公式与非顶次数零化；在两对（四个）Grassmann
+   变量上定义规范化高斯权重与期望泛函，证明 `ω(1)=1`、一/三点矩为零、二点辛
+   协方差与四点 Pfaffian Wick 展开。该模型是显式有限维外代数定理，不冒充一
+   般 2n 点无限维 Grassmann 路径积分。
 
 来源（`refer/` 本地只读文档与 PyQCD 代码，详见 `myqcd/formalization/README.md`）：
 - `refer/git-rep/PyQCD/refer/docs/格点QCD中的场强张量.tex:99-165`
@@ -62,12 +70,13 @@ open MeasureTheory intervalIntegral
 - `refer/git-rep/PyQCD/pyqcd/operator/_gluon_ope.py:929-1035`
 - `refer/git-rep/PyQCD/pyqcd/analysis/_analyse.py:91-162,797-858`
 
-边界：这是有限维复矩阵代数、有限和、实分析与显式有限样本/有限群模型的精确
-证明；时间分块模型不给出完整四维 Wilson hopping 解析解；Wick 收缩迹公式、蒸馏迹、
-有限群平均与一维/截断积分均作为显式模型或代理，
-不声称完成 Grassmann 路径积分、真实系综、非微扰 QCD 矩阵元、连续极限或四维完整
-圈积分的形式化。文件末尾的 `#latex_export` 读取 Lean 环境生成同目录
-`lattice_chain.tex`（定理陈述与公理审计自动导出）。
+边界：这是有限维复矩阵代数、有限外代数、有限和、实分析与显式有限样本/有限群
+模型的精确证明；时间分块模型不给出完整四维 Wilson hopping 解析解；四变量
+Grassmann 模型是显式有限维外代数 Wick 定理，不替代一般 2n 点无限维 Grassmann
+路径积分；矩阵迹 Wick 收缩、蒸馏迹、有限群平均与一维/截断积分均作为显式模型或
+代理，不声称完成真实系综、非微扰 QCD 矩阵元、连续极限或四维完整圈积分的形式化。
+文件末尾的 `#latex_export` 读取 Lean 环境生成同目录 `lattice_chain.tex`
+（定理陈述与公理审计自动导出）。
 -/
 
 namespace LatticeChain
@@ -1893,6 +1902,511 @@ theorem feynmanParameterIdentity (A B : ℝ) (hA : 0 < A) (hB : 0 < B) :
 
 end EnsembleAndLimits
 
+section GrassmannWickModel
+
+
+/-! ## 有限维 Grassmann/外代数与四变量高斯 Wick 模型
+
+本段用 Mathlib 的典范外代数 `ExteriorAlgebra ℂ (Fin (2n) → ℂ)` 构造有限维
+Grassmann 代数：生成元满足反对易与幂零关系，顶系数泛函由外代数基的顶单项式
+坐标给出，并证明满次数外积的行列式公式与非顶次数的零化。随后在四个 Grassmann
+变量（两对规范配对）上定义高斯权重与期望泛函，严格证明正规化、一/三点零矩、
+二点协方差与四点 Pfaffian Wick 展开。这里的四变量模型是显式有限维外代数
+定理，不冒充无限维 Grassmann 路径积分或完整 QCD 路径积分。
+
+-/
+abbrev GrassmannVector (n : ℕ) := Fin (2 * n) → ℂ
+
+/-- 有限维 `2n` 变量 Grassmann 外代数 `Λ(ℂ^{2n})`。 -/
+abbrev GrassmannAlgebra (n : ℕ) := ExteriorAlgebra ℂ (GrassmannVector n)
+/-- `ℂ^{2n}` 的标准坐标基。 -/
+noncomputable def grassmannBasis (n : ℕ) : Module.Basis (Fin (2 * n)) ℂ (GrassmannVector n) :=
+  Pi.basisFun ℂ (Fin (2 * n))
+/-- 以 `Finset (Fin (2n))` 为指标的外代数典范基。 -/
+noncomputable def grassmannExtBasis (n : ℕ) :
+    Module.Basis (Finset (Fin (2 * n))) ℂ (GrassmannAlgebra n) :=
+  (grassmannBasis n).ExteriorAlgebra
+/-- 顶次数坐标线性泛函（取满集合的基坐标）。 -/
+noncomputable def grassmannTopCoeff (n : ℕ) : GrassmannAlgebra n →ₗ[ℂ] ℂ :=
+  (grassmannExtBasis n).coord Finset.univ
+/-- 顶系数泛函的函数式接口包装（用于清晰的定理陈述与导出）。 -/
+noncomputable def grassmannTopEval (n : ℕ) (x : GrassmannAlgebra n) : ℂ :=
+  grassmannTopCoeff n x
+
+/-- 外代数生成元映射 `u ↦ [u]` 的接口包装。 -/
+noncomputable def grassmannIota (n : ℕ) (u : GrassmannVector n) : GrassmannAlgebra n :=
+  ExteriorAlgebra.ι ℂ u
+
+/-- 外积多线性映射的接口包装。 -/
+noncomputable def grassmannIotaMulti (n k : ℕ) (v : Fin k → GrassmannVector n) :
+    GrassmannAlgebra n :=
+  ExteriorAlgebra.ιMulti ℂ k v
+/-- 由函数创建矩阵的接口包装（用于清晰的定理陈述与导出）。 -/
+def grassmannMatrixOf {m n : Type*} (f : m → n → ℂ) : Matrix m n ℂ :=
+  Matrix.of f
+
+/-- 顶系数在典范外基上的取值：仅满集合为 `1`。 -/
+lemma grassmannTopCoeff_extBasis (n : ℕ) (s : Finset (Fin (2 * n))) :
+    grassmannTopCoeff n (grassmannExtBasis n s) = if s = Finset.univ then 1 else 0 := by
+  classical
+  simp [grassmannTopCoeff, Finsupp.single_apply]
+
+/-- 顶系数与 `Λ^{2n}` 上外幂对偶坐标一致。 -/
+lemma grassmannTopCoeff_eq_topDual (n : ℕ) (x : GrassmannAlgebra n) (hx : x ∈ (⋀[ℂ]^(2 * n) (GrassmannVector n) : Submodule ℂ (GrassmannAlgebra n))) :
+    grassmannTopCoeff n x =
+      (exteriorPower.ιMultiDual ℂ (2 * n) (grassmannBasis n)
+        ⟨Finset.univ, by simp⟩) ⟨x, hx⟩ := by
+  classical
+  let sTop : Set.powersetCard (Fin (2 * n)) (2 * n) := ⟨Finset.univ, by simp⟩
+  let B : Module.Basis (Set.powersetCard (Fin (2 * n)) (2 * n)) ℂ
+      (⋀[ℂ]^(2 * n) (GrassmannVector n)) := Module.Basis.exteriorPower (2 * n) (grassmannBasis n)
+  have huniq : ∀ s : Set.powersetCard (Fin (2 * n)) (2 * n), s = sTop := by
+    intro s
+    apply Subtype.ext
+    apply Finset.eq_univ_of_card
+    simpa using s.prop
+  let c : ℂ := B.repr ⟨x, hx⟩ sTop
+  have hsum : (∑ s, B.repr ⟨x, hx⟩ s • B s) = ⟨x, hx⟩ := by
+    simpa using (B.sum_repr ⟨x, hx⟩)
+  have hcollapse : (∑ s, B.repr ⟨x, hx⟩ s • B s) = c • B sTop := by
+    apply Finset.sum_eq_single (s := Finset.univ)
+      (f := fun s => B.repr ⟨x, hx⟩ s • B s) sTop
+    · intro s _ hs
+      exact absurd (huniq s) hs
+    · intro hnot
+      exact absurd (Finset.mem_univ sTop) hnot
+  have hx_eq : (⟨x, hx⟩ : ⋀[ℂ]^(2 * n) (GrassmannVector n)) = c • B sTop := by
+    rw [← hsum]
+    exact hcollapse
+  have hveq : (B sTop : GrassmannAlgebra n) = grassmannExtBasis n Finset.univ := by
+    have h := ExteriorAlgebra.basis_eq_coe_basis (b := grassmannBasis n) sTop
+    -- h : grassmannExtBasis n ↑sTop = ↑(B sTop)
+    simpa [grassmannExtBasis, B, sTop] using h.symm
+  have hψ : (exteriorPower.ιMultiDual ℂ (2 * n) (grassmannBasis n)
+      ⟨Finset.univ, by simp⟩) (B sTop) = 1 := by
+    rw [← exteriorPower.basis_repr_apply]
+    simp [B, sTop]
+  have hψ_full : (exteriorPower.ιMultiDual ℂ (2 * n) (grassmannBasis n)
+      ⟨Finset.univ, by simp⟩) ⟨x, hx⟩ = c := by
+    calc (exteriorPower.ιMultiDual ℂ (2 * n) (grassmannBasis n)
+          ⟨Finset.univ, by simp⟩) ⟨x, hx⟩
+        = (exteriorPower.ιMultiDual ℂ (2 * n) (grassmannBasis n)
+          ⟨Finset.univ, by simp⟩) (c • B sTop) := by
+            simpa using congrArg (exteriorPower.ιMultiDual ℂ (2 * n) (grassmannBasis n)
+              ⟨Finset.univ, by simp⟩) hx_eq
+      _ = c * 1 := by
+            rw [map_smul, hψ]
+            simp
+      _ = c := by simp
+  rw [hψ_full]
+  have htop : grassmannTopCoeff n x = c := by
+    rw [show x = c • (B sTop : GrassmannAlgebra n) by
+      exact congr_arg Subtype.val hx_eq]
+    rw [map_smul, hveq, grassmannTopCoeff_extBasis]
+    simp [c]
+  exact htop
+
+/-- 满次数外积 `v₀∧…∧v_{2n-1}` 的顶系数等于坐标矩阵行列式。 -/
+lemma grassmannExteriorTopDet (n : ℕ) (v : Fin (2 * n) → GrassmannVector n) :
+    grassmannTopCoeff n (ExteriorAlgebra.ιMulti ℂ (2 * n) v) =
+      (Matrix.of fun i j =>
+        (grassmannBasis n).coord
+          (Finset.orderEmbOfFin (Finset.univ : Finset (Fin (2 * n))) (by simp) j)
+          (v i)).det := by
+  classical
+  have hx : ExteriorAlgebra.ιMulti ℂ (2 * n) v ∈
+      (⋀[ℂ]^(2 * n) (GrassmannVector n) : Submodule ℂ (GrassmannAlgebra n)) :=
+    ExteriorAlgebra.ιMulti_range (R := ℂ) (2 * n) (Set.mem_range_self v)
+  rw [grassmannTopCoeff_eq_topDual n _ hx]
+  let s : Set.powersetCard (Fin (2 * n)) (2 * n) := ⟨Finset.univ, by simp⟩
+  have h := exteriorPower.ιMultiDual_apply_ιMulti ℂ (2 * n) (grassmannBasis n) s v
+  simp only [Set.powersetCard.ofFinEmbEquiv_symm_apply] at h
+  rw [← h]
+  congr 1
+
+
+/-- 顶系数在任何非顶次数 `k ≠ 2n` 的齐次外幂上为零。 -/
+lemma grassmannTopCoeff_eq_zero_of_degree_ne (n k : ℕ) (x : GrassmannAlgebra n)
+    (hx : x ∈ (⋀[ℂ]^k (GrassmannVector n) : Submodule ℂ (GrassmannAlgebra n))) (hk : k ≠ 2 * n) :
+    grassmannTopCoeff n x = 0 := by
+  classical
+  unfold grassmannTopCoeff grassmannExtBasis Module.Basis.ExteriorAlgebra
+  rw [Module.Basis.coord_apply, Module.Basis.repr_reindex_apply]
+  let U : Finset (Fin (2 * n)) := Finset.univ
+  let sTop : Set.powersetCard (Fin (2 * n)) U.card := ⟨U, by simp⟩
+  have hk' : k ≠ U.card := by
+    have hU : U.card = 2 * n := by simp [U]
+    rwa [hU]
+  have hzero := DirectSum.IsInternal.collectedBasis_repr_of_mem_ne
+    (DirectSum.Decomposition.isInternal
+      (fun i => (⋀[ℂ]^i (GrassmannVector n) : Submodule ℂ (GrassmannAlgebra n))))
+    (fun i => Module.Basis.exteriorPower i (grassmannBasis n))
+    (i := k) (j := U.card) (a := sTop) hk' hx
+  rw [Set.powersetCard.prodEquiv_symm_apply]
+  convert hzero using 2
+  apply Sigma.ext
+  · rfl
+  · apply heq_of_eq
+    apply Subtype.ext
+    rfl
+
+
+/-- 有限 `2n` 个 Grassmann 变量的外代数生成元 `θᵢ`。 -/
+noncomputable def grassmannGen (n : ℕ) (i : Fin (2 * n)) : GrassmannAlgebra n :=
+  ExteriorAlgebra.ι ℂ (grassmannBasis n i)
+
+/-- 生成元两两反对易：`θᵢ θⱼ + θⱼ θᵢ = 0`。 -/
+theorem grassmannGen_anticommute (n : ℕ) (i j : Fin (2 * n)) :
+    grassmannGen n i * grassmannGen n j + grassmannGen n j * grassmannGen n i = 0 := by
+  simp [grassmannGen]
+
+/-- 每个 Grassmann 生成元平方为零：`θᵢ² = 0`。 -/
+theorem grassmannGen_sq_zero (n : ℕ) (i : Fin (2 * n)) :
+    grassmannGen n i * grassmannGen n i = 0 := by
+  simp [grassmannGen]
+
+/-- 四点（两对）Grassmann 模型的生成元（`θ₀,θ₁,θ₂,θ₃`）。 -/
+noncomputable def grassmannGen4 (i : Fin 4) : GrassmannAlgebra 2 :=
+  ExteriorAlgebra.ι ℂ (grassmannBasis 2 i)
+
+/-- 第一对规范配对生成元 `θ₀ θ₁`。 -/
+noncomputable def grassmannPair0 : GrassmannAlgebra 2 := grassmannGen4 0 * grassmannGen4 1
+/-- 第二对规范配对生成元 `θ₂ θ₃`。 -/
+noncomputable def grassmannPair1 : GrassmannAlgebra 2 := grassmannGen4 2 * grassmannGen4 3
+/-- 四变量规范化高斯权重 `exp(θ₀θ₁ + θ₂θ₃) = (1+θ₀θ₁)(1+θ₂θ₃)`。 -/
+noncomputable def grassmannWeight : GrassmannAlgebra 2 := (1 + grassmannPair0) * (1 + grassmannPair1)
+/-- Grassmann 高斯泛函 `ω(x) = topCoeff(G·x)`（正规化后 `ω(1)=1`）。 -/
+noncomputable def grassmannExpectation (x : GrassmannAlgebra 2) : ℂ := grassmannTopCoeff 2 (grassmannWeight * x)
+
+/-- 两个 Grassmann 线性形式的规范辛协方差（两对配对之和）。 -/
+noncomputable def grassmannCovariance (u v : GrassmannVector 2) : ℂ :=
+  u 0 * v 1 - u 1 * v 0 + u 2 * v 3 - u 3 * v 2
+
+lemma grassmannTopCoeff_one_zero : grassmannTopCoeff 2 (1 : GrassmannAlgebra 2) = 0 := by
+  apply grassmannTopCoeff_eq_zero_of_degree_ne 2 0 1
+  · simp [ExteriorAlgebra.exteriorPower]
+  · norm_num
+
+lemma grassmannTopCoeff_iotaMulti6_zero (v : Fin 6 → GrassmannVector 2) :
+    grassmannTopCoeff 2 (ExteriorAlgebra.ιMulti ℂ 6 v) = 0 := by
+  exact grassmannTopCoeff_eq_zero_of_degree_ne 2 6 (ExteriorAlgebra.ιMulti ℂ 6 v)
+    (ExteriorAlgebra.ιMulti_range (R := ℂ) 6 (Set.mem_range_self v))
+    (by norm_num)
+
+lemma grassmannTopCoeff_iotaMulti8_zero (v : Fin 8 → GrassmannVector 2) :
+    grassmannTopCoeff 2 (ExteriorAlgebra.ιMulti ℂ 8 v) = 0 := by
+  exact grassmannTopCoeff_eq_zero_of_degree_ne 2 8 (ExteriorAlgebra.ιMulti ℂ 8 v)
+    (ExteriorAlgebra.ιMulti_range (R := ℂ) 8 (Set.mem_range_self v))
+    (by norm_num)
+
+lemma grassmannOrderEmbOfFin_univ_apply (k : ℕ) (j : Fin k) :
+    (Finset.univ : Finset (Fin k)).orderEmbOfFin (by simp) j = j := by
+  have h : OrderEmbedding.id (Fin k) =
+      (Finset.univ : Finset (Fin k)).orderEmbOfFin (by simp) := by
+    apply Finset.orderEmbOfFin_unique'
+    intro x
+    simp
+  exact (congr_fun (congr_arg DFunLike.coe h) j).symm
+
+lemma grassmannTopCoeff4_det_raw (v : Fin 4 → GrassmannVector 2) :
+    grassmannTopCoeff 2 (ExteriorAlgebra.ιMulti ℂ 4 v) =
+      (Matrix.of fun i j => v i j).det := by
+  rw [grassmannExteriorTopDet]
+  congr 1
+  ext i j
+  simp [grassmannBasis, grassmannOrderEmbOfFin_univ_apply]
+
+/-- 四个 Grassmann 线性形式的满次数顶系数等于其 4×4 系数矩阵行列式。 -/
+lemma grassmannTopCoeff4_det (v : Fin 4 → GrassmannVector 2) :
+    grassmannTopEval 2 (grassmannIotaMulti 2 4 v) =
+      (grassmannMatrixOf fun i j => v i j).det := by
+  simpa [grassmannTopEval, grassmannIotaMulti, grassmannMatrixOf]
+    using grassmannTopCoeff4_det_raw v
+
+lemma grassmann_prod_gen_pair (u v : GrassmannVector 2) :
+    grassmannPair0 * (ExteriorAlgebra.ι ℂ u) * (ExteriorAlgebra.ι ℂ v) =
+      ExteriorAlgebra.ιMulti ℂ 4 ![grassmannBasis 2 0, grassmannBasis 2 1, u, v] := by
+  simp [grassmannPair0, grassmannGen4, ExteriorAlgebra.ιMulti_apply, mul_assoc]
+
+lemma grassmann_prod_gen_pair1 (u v : GrassmannVector 2) :
+    grassmannPair1 * (ExteriorAlgebra.ι ℂ u) * (ExteriorAlgebra.ι ℂ v) =
+      ExteriorAlgebra.ιMulti ℂ 4 ![grassmannBasis 2 2, grassmannBasis 2 3, u, v] := by
+  simp [grassmannPair1, grassmannGen4, ExteriorAlgebra.ιMulti_apply, mul_assoc]
+
+lemma grassmann_prod_gen_pair0_pair1 (u v : GrassmannVector 2) :
+    grassmannPair0 * grassmannPair1 * (ExteriorAlgebra.ι ℂ u) * (ExteriorAlgebra.ι ℂ v) =
+      ExteriorAlgebra.ιMulti ℂ 6
+        ![grassmannBasis 2 0, grassmannBasis 2 1, grassmannBasis 2 2, grassmannBasis 2 3, u, v] := by
+  simp [grassmannPair0, grassmannPair1, grassmannGen4, ExteriorAlgebra.ιMulti_apply, mul_assoc]
+
+lemma grassmann_prod_uv_degree2 (u v : GrassmannVector 2) :
+    (ExteriorAlgebra.ι ℂ u) * (ExteriorAlgebra.ι ℂ v) =
+      ExteriorAlgebra.ιMulti ℂ 2 ![u, v] := by
+  simp [ExteriorAlgebra.ιMulti_apply]
+
+lemma grassmannWeight_mul_expand (x : GrassmannAlgebra 2) :
+    grassmannWeight * x = x + grassmannPair0 * x + grassmannPair1 * x + grassmannPair0 * grassmannPair1 * x := by
+  unfold grassmannWeight
+  noncomm_ring
+
+lemma grassmannTopCoeff_iotaMulti2_zero (v : Fin 2 → GrassmannVector 2) :
+    grassmannTopCoeff 2 (ExteriorAlgebra.ιMulti ℂ 2 v) = 0 := by
+  exact grassmannTopCoeff_eq_zero_of_degree_ne 2 2 (ExteriorAlgebra.ιMulti ℂ 2 v)
+    (ExteriorAlgebra.ιMulti_range (R := ℂ) 2 (Set.mem_range_self v))
+    (by norm_num)
+
+lemma grassmann_det_four_forms_pfaffian (u0 u1 u2 u3 : GrassmannVector 2) :
+    (Matrix.of fun i j => (![u0, u1, u2, u3] : Fin 4 → GrassmannVector 2) i j).det =
+      grassmannCovariance u0 u1 * grassmannCovariance u2 u3 - grassmannCovariance u0 u2 * grassmannCovariance u1 u3 + grassmannCovariance u0 u3 * grassmannCovariance u1 u2 := by
+  rw [Matrix.det_succ_row_zero]
+  simp [Fin.sum_univ_four, Matrix.det_fin_three, grassmannCovariance, Matrix.submatrix_apply, Fin.succAbove]
+  ring
+
+lemma grassmann_det_rows_01 (u v : GrassmannVector 2) :
+    (Matrix.of fun i j =>
+      (![grassmannBasis 2 0, grassmannBasis 2 1, u, v] : Fin 4 → GrassmannVector 2) i j).det =
+      u 2 * v 3 - u 3 * v 2 := by
+  rw [grassmann_det_four_forms_pfaffian]
+  simp [grassmannCovariance, grassmannBasis, Pi.basisFun_apply]
+  ring
+
+lemma grassmann_det_rows_23 (u v : GrassmannVector 2) :
+    (Matrix.of fun i j =>
+      (![grassmannBasis 2 2, grassmannBasis 2 3, u, v] : Fin 4 → GrassmannVector 2) i j).det =
+      u 0 * v 1 - u 1 * v 0 := by
+  rw [grassmann_det_four_forms_pfaffian]
+  simp [grassmannCovariance, grassmannBasis, Pi.basisFun_apply]
+  ring
+
+lemma grassmannTopCoeff_pair0_mul (u v : GrassmannVector 2) :
+    grassmannTopCoeff 2 (grassmannPair0 * ((ExteriorAlgebra.ι ℂ u) * (ExteriorAlgebra.ι ℂ v))) =
+      u 2 * v 3 - u 3 * v 2 := by
+  rw [show grassmannPair0 * ((ExteriorAlgebra.ι ℂ u) * (ExteriorAlgebra.ι ℂ v)) =
+      grassmannPair0 * (ExteriorAlgebra.ι ℂ u) * (ExteriorAlgebra.ι ℂ v) by
+        simp only [mul_assoc]
+      ]
+  rw [grassmann_prod_gen_pair, grassmannTopCoeff4_det_raw, grassmann_det_rows_01]
+
+lemma grassmannTopCoeff_pair1_mul (u v : GrassmannVector 2) :
+    grassmannTopCoeff 2 (grassmannPair1 * ((ExteriorAlgebra.ι ℂ u) * (ExteriorAlgebra.ι ℂ v))) =
+      u 0 * v 1 - u 1 * v 0 := by
+  rw [show grassmannPair1 * ((ExteriorAlgebra.ι ℂ u) * (ExteriorAlgebra.ι ℂ v)) =
+      grassmannPair1 * (ExteriorAlgebra.ι ℂ u) * (ExteriorAlgebra.ι ℂ v) by
+        simp only [mul_assoc]
+      ]
+  rw [grassmann_prod_gen_pair1, grassmannTopCoeff4_det_raw, grassmann_det_rows_23]
+
+lemma grassmannTopCoeff_pair01_mul (u v : GrassmannVector 2) :
+    grassmannTopCoeff 2 (grassmannPair0 * grassmannPair1 * ((ExteriorAlgebra.ι ℂ u) * (ExteriorAlgebra.ι ℂ v))) = 0 := by
+  rw [show grassmannPair0 * grassmannPair1 * ((ExteriorAlgebra.ι ℂ u) * (ExteriorAlgebra.ι ℂ v)) =
+      grassmannPair0 * grassmannPair1 * (ExteriorAlgebra.ι ℂ u) * (ExteriorAlgebra.ι ℂ v) by
+        simp only [mul_assoc]
+      ]
+  rw [grassmann_prod_gen_pair0_pair1, grassmannTopCoeff_iotaMulti6_zero]
+
+lemma grassmannTopCoeff_uv_zero (u v : GrassmannVector 2) :
+    grassmannTopCoeff 2 ((ExteriorAlgebra.ι ℂ u) * (ExteriorAlgebra.ι ℂ v)) = 0 := by
+  rw [grassmann_prod_uv_degree2, grassmannTopCoeff_iotaMulti2_zero]
+
+/-- 四变量 Grassmann 高斯模型两点 Wick 定理（任意线性形式）。 -/
+theorem grassmannWick_two_point (u v : GrassmannVector 2) :
+    grassmannExpectation (grassmannIota 2 u * grassmannIota 2 v) =
+      grassmannCovariance u v := by
+  unfold grassmannIota
+  unfold grassmannExpectation
+  rw [grassmannWeight_mul_expand]
+  simp only [map_add]
+  rw [grassmannTopCoeff_uv_zero, grassmannTopCoeff_pair0_mul, grassmannTopCoeff_pair1_mul, grassmannTopCoeff_pair01_mul]
+  unfold grassmannCovariance
+  ring
+
+
+
+lemma grassmann_prod_pair0_degree2 :
+    grassmannPair0 = ExteriorAlgebra.ιMulti ℂ 2
+      ![grassmannBasis 2 0, grassmannBasis 2 1] := by
+  simp [grassmannPair0, grassmannGen4, ExteriorAlgebra.ιMulti_apply]
+
+lemma grassmann_prod_pair1_degree2 :
+    grassmannPair1 = ExteriorAlgebra.ιMulti ℂ 2
+      ![grassmannBasis 2 2, grassmannBasis 2 3] := by
+  simp [grassmannPair1, grassmannGen4, ExteriorAlgebra.ιMulti_apply]
+
+lemma grassmann_prod_pair01_degree4 :
+    grassmannPair0 * grassmannPair1 = ExteriorAlgebra.ιMulti ℂ 4
+      ![grassmannBasis 2 0, grassmannBasis 2 1, grassmannBasis 2 2, grassmannBasis 2 3] := by
+  simp [grassmannPair0, grassmannPair1, grassmannGen4, ExteriorAlgebra.ιMulti_apply, mul_assoc]
+
+lemma grassmannTopCoeff_gPair0_zero : grassmannTopCoeff 2 grassmannPair0 = 0 := by
+  rw [grassmann_prod_pair0_degree2, grassmannTopCoeff_iotaMulti2_zero]
+
+lemma grassmannTopCoeff_gPair1_zero : grassmannTopCoeff 2 grassmannPair1 = 0 := by
+  rw [grassmann_prod_pair1_degree2, grassmannTopCoeff_iotaMulti2_zero]
+
+lemma grassmannTopCoeff_gPair01_one : grassmannTopCoeff 2 (grassmannPair0 * grassmannPair1) = 1 := by
+  rw [grassmann_prod_pair01_degree4, grassmannTopCoeff4_det_raw]
+  have hmat : (Matrix.of fun i j =>
+      (![grassmannBasis 2 0, grassmannBasis 2 1, grassmannBasis 2 2, grassmannBasis 2 3] :
+        Fin 4 → GrassmannVector 2) i j) = 1 := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [grassmannBasis, Pi.basisFun_apply]
+  rw [hmat, Matrix.det_one]
+
+/-- 高斯泛函正规化：`ω(1) = 1`。 -/
+theorem grassmannGaussian_normalization :
+    grassmannExpectation (1 : GrassmannAlgebra 2) = 1 := by
+  unfold grassmannExpectation
+  rw [grassmannWeight_mul_expand 1]
+  simp only [map_add, mul_one]
+  rw [grassmannTopCoeff_one_zero, grassmannTopCoeff_gPair0_zero, grassmannTopCoeff_gPair1_zero,
+    grassmannTopCoeff_gPair01_one]
+  ring
+
+lemma grassmann_prod_four_forms (u0 u1 u2 u3 : GrassmannVector 2) :
+    (ExteriorAlgebra.ι ℂ u0) * (ExteriorAlgebra.ι ℂ u1) *
+      (ExteriorAlgebra.ι ℂ u2) * (ExteriorAlgebra.ι ℂ u3) =
+      ExteriorAlgebra.ιMulti ℂ 4 ![u0, u1, u2, u3] := by
+  simp [ExteriorAlgebra.ιMulti_apply, mul_assoc]
+
+lemma grassmann_prod_pair0_four (u0 u1 u2 u3 : GrassmannVector 2) :
+    grassmannPair0 * ((ExteriorAlgebra.ι ℂ u0) * (ExteriorAlgebra.ι ℂ u1) *
+      (ExteriorAlgebra.ι ℂ u2) * (ExteriorAlgebra.ι ℂ u3)) =
+      ExteriorAlgebra.ιMulti ℂ 6
+        ![grassmannBasis 2 0, grassmannBasis 2 1, u0, u1, u2, u3] := by
+  simp [grassmannPair0, grassmannGen4, ExteriorAlgebra.ιMulti_apply, mul_assoc]
+
+lemma grassmann_prod_pair1_four (u0 u1 u2 u3 : GrassmannVector 2) :
+    grassmannPair1 * ((ExteriorAlgebra.ι ℂ u0) * (ExteriorAlgebra.ι ℂ u1) *
+      (ExteriorAlgebra.ι ℂ u2) * (ExteriorAlgebra.ι ℂ u3)) =
+      ExteriorAlgebra.ιMulti ℂ 6
+        ![grassmannBasis 2 2, grassmannBasis 2 3, u0, u1, u2, u3] := by
+  simp [grassmannPair1, grassmannGen4, ExteriorAlgebra.ιMulti_apply, mul_assoc]
+
+lemma grassmann_prod_pair01_four (u0 u1 u2 u3 : GrassmannVector 2) :
+    grassmannPair0 * grassmannPair1 * ((ExteriorAlgebra.ι ℂ u0) * (ExteriorAlgebra.ι ℂ u1) *
+      (ExteriorAlgebra.ι ℂ u2) * (ExteriorAlgebra.ι ℂ u3)) =
+      ExteriorAlgebra.ιMulti ℂ 8
+        ![grassmannBasis 2 0, grassmannBasis 2 1, grassmannBasis 2 2, grassmannBasis 2 3,
+          u0, u1, u2, u3] := by
+  simp [grassmannPair0, grassmannPair1, grassmannGen4, ExteriorAlgebra.ιMulti_apply, mul_assoc]
+
+/-- 四变量 Grassmann 高斯模型四点 Wick 定理（三项 Pfaffian 展开）。 -/
+theorem grassmannWick_four_point (u0 u1 u2 u3 : GrassmannVector 2) :
+    grassmannExpectation (grassmannIota 2 u0 * grassmannIota 2 u1 *
+      grassmannIota 2 u2 * grassmannIota 2 u3) =
+      grassmannCovariance u0 u1 * grassmannCovariance u2 u3 - grassmannCovariance u0 u2 * grassmannCovariance u1 u3 + grassmannCovariance u0 u3 * grassmannCovariance u1 u2 := by
+  unfold grassmannIota
+  unfold grassmannExpectation
+  rw [grassmannWeight_mul_expand]
+  simp only [map_add]
+  have h0 : grassmannTopCoeff 2 ((ExteriorAlgebra.ι ℂ u0) * (ExteriorAlgebra.ι ℂ u1) *
+      (ExteriorAlgebra.ι ℂ u2) * (ExteriorAlgebra.ι ℂ u3)) =
+      (Matrix.of fun i j =>
+        (![u0, u1, u2, u3] : Fin 4 → GrassmannVector 2) i j).det := by
+    rw [grassmann_prod_four_forms, grassmannTopCoeff4_det_raw]
+  have h1 : grassmannTopCoeff 2 (grassmannPair0 * ((ExteriorAlgebra.ι ℂ u0) * (ExteriorAlgebra.ι ℂ u1) *
+      (ExteriorAlgebra.ι ℂ u2) * (ExteriorAlgebra.ι ℂ u3))) = 0 := by
+    rw [grassmann_prod_pair0_four, grassmannTopCoeff_iotaMulti6_zero]
+  have h2 : grassmannTopCoeff 2 (grassmannPair1 * ((ExteriorAlgebra.ι ℂ u0) * (ExteriorAlgebra.ι ℂ u1) *
+      (ExteriorAlgebra.ι ℂ u2) * (ExteriorAlgebra.ι ℂ u3))) = 0 := by
+    rw [grassmann_prod_pair1_four, grassmannTopCoeff_iotaMulti6_zero]
+  have h3 : grassmannTopCoeff 2 (grassmannPair0 * grassmannPair1 * ((ExteriorAlgebra.ι ℂ u0) * (ExteriorAlgebra.ι ℂ u1) *
+      (ExteriorAlgebra.ι ℂ u2) * (ExteriorAlgebra.ι ℂ u3))) = 0 := by
+    rw [grassmann_prod_pair01_four, grassmannTopCoeff_iotaMulti8_zero]
+  rw [h0, h1, h2, h3]
+  rw [grassmann_det_four_forms_pfaffian]
+  ring
+
+
+lemma grassmannTopCoeff_iotaMulti_ne_four {k : ℕ} (hk : k ≠ 4) (v : Fin k → GrassmannVector 2) :
+    grassmannTopCoeff 2 (ExteriorAlgebra.ιMulti ℂ k v) = 0 := by
+  exact grassmannTopCoeff_eq_zero_of_degree_ne 2 k (ExteriorAlgebra.ιMulti ℂ k v)
+    (ExteriorAlgebra.ιMulti_range (R := ℂ) k (Set.mem_range_self v))
+    (by simpa using hk)
+
+lemma grassmann_prod_single_form (u : GrassmannVector 2) :
+    ExteriorAlgebra.ι ℂ u = ExteriorAlgebra.ιMulti ℂ 1 ![u] := by
+  simp [ExteriorAlgebra.ιMulti_apply]
+
+lemma grassmann_prod_pair0_single (u : GrassmannVector 2) :
+    grassmannPair0 * ExteriorAlgebra.ι ℂ u =
+      ExteriorAlgebra.ιMulti ℂ 3 ![grassmannBasis 2 0, grassmannBasis 2 1, u] := by
+  simp [grassmannPair0, grassmannGen4, ExteriorAlgebra.ιMulti_apply, mul_assoc]
+
+lemma grassmann_prod_pair1_single (u : GrassmannVector 2) :
+    grassmannPair1 * ExteriorAlgebra.ι ℂ u =
+      ExteriorAlgebra.ιMulti ℂ 3 ![grassmannBasis 2 2, grassmannBasis 2 3, u] := by
+  simp [grassmannPair1, grassmannGen4, ExteriorAlgebra.ιMulti_apply, mul_assoc]
+
+lemma grassmann_prod_pair01_single (u : GrassmannVector 2) :
+    grassmannPair0 * grassmannPair1 * ExteriorAlgebra.ι ℂ u =
+      ExteriorAlgebra.ιMulti ℂ 5
+        ![grassmannBasis 2 0, grassmannBasis 2 1, grassmannBasis 2 2, grassmannBasis 2 3, u] := by
+  simp [grassmannPair0, grassmannPair1, grassmannGen4, ExteriorAlgebra.ιMulti_apply, mul_assoc]
+
+/-- 奇数个 Grassmann 线性形式的一点期望为零。 -/
+theorem grassmannWick_one_point (u : GrassmannVector 2) :
+    grassmannExpectation (grassmannIota 2 u) = 0 := by
+  unfold grassmannIota
+  unfold grassmannExpectation
+  rw [grassmannWeight_mul_expand]
+  simp only [map_add]
+  rw [grassmann_prod_pair0_single, grassmann_prod_pair1_single, grassmann_prod_pair01_single]
+  rw [grassmann_prod_single_form]
+  simp only [grassmannTopCoeff_iotaMulti_ne_four (by norm_num : (1 : ℕ) ≠ 4),
+    grassmannTopCoeff_iotaMulti_ne_four (by norm_num : (3 : ℕ) ≠ 4),
+    grassmannTopCoeff_iotaMulti_ne_four (by norm_num : (5 : ℕ) ≠ 4)]
+  ring
+
+lemma grassmann_prod_three_forms (u v w : GrassmannVector 2) :
+    ExteriorAlgebra.ι ℂ u * ExteriorAlgebra.ι ℂ v * ExteriorAlgebra.ι ℂ w =
+      ExteriorAlgebra.ιMulti ℂ 3 ![u, v, w] := by
+  simp [ExteriorAlgebra.ιMulti_apply, mul_assoc]
+
+lemma grassmann_prod_pair0_three (u v w : GrassmannVector 2) :
+    grassmannPair0 * (ExteriorAlgebra.ι ℂ u * ExteriorAlgebra.ι ℂ v * ExteriorAlgebra.ι ℂ w) =
+      ExteriorAlgebra.ιMulti ℂ 5
+        ![grassmannBasis 2 0, grassmannBasis 2 1, u, v, w] := by
+  simp [grassmannPair0, grassmannGen4, ExteriorAlgebra.ιMulti_apply, mul_assoc]
+
+lemma grassmann_prod_pair1_three (u v w : GrassmannVector 2) :
+    grassmannPair1 * (ExteriorAlgebra.ι ℂ u * ExteriorAlgebra.ι ℂ v * ExteriorAlgebra.ι ℂ w) =
+      ExteriorAlgebra.ιMulti ℂ 5
+        ![grassmannBasis 2 2, grassmannBasis 2 3, u, v, w] := by
+  simp [grassmannPair1, grassmannGen4, ExteriorAlgebra.ιMulti_apply, mul_assoc]
+
+lemma grassmann_prod_pair01_three (u v w : GrassmannVector 2) :
+    grassmannPair0 * grassmannPair1 *
+      (ExteriorAlgebra.ι ℂ u * ExteriorAlgebra.ι ℂ v * ExteriorAlgebra.ι ℂ w) =
+      ExteriorAlgebra.ιMulti ℂ 7
+        ![grassmannBasis 2 0, grassmannBasis 2 1, grassmannBasis 2 2, grassmannBasis 2 3, u, v, w] := by
+  simp [grassmannPair0, grassmannPair1, grassmannGen4, ExteriorAlgebra.ιMulti_apply, mul_assoc]
+
+/-- 三个 Grassmann 线性形式的三点期望为零。 -/
+theorem grassmannWick_three_point (u v w : GrassmannVector 2) :
+    grassmannExpectation (grassmannIota 2 u * grassmannIota 2 v * grassmannIota 2 w) = 0 := by
+  unfold grassmannIota
+  unfold grassmannExpectation
+  rw [show grassmannWeight * (ExteriorAlgebra.ι ℂ u * ExteriorAlgebra.ι ℂ v *
+      ExteriorAlgebra.ι ℂ w) =
+      (ExteriorAlgebra.ι ℂ u * ExteriorAlgebra.ι ℂ v * ExteriorAlgebra.ι ℂ w) +
+      grassmannPair0 * (ExteriorAlgebra.ι ℂ u * ExteriorAlgebra.ι ℂ v * ExteriorAlgebra.ι ℂ w) +
+      grassmannPair1 * (ExteriorAlgebra.ι ℂ u * ExteriorAlgebra.ι ℂ v * ExteriorAlgebra.ι ℂ w) +
+      grassmannPair0 * grassmannPair1 * (ExteriorAlgebra.ι ℂ u * ExteriorAlgebra.ι ℂ v *
+        ExteriorAlgebra.ι ℂ w) by
+    unfold grassmannWeight
+    noncomm_ring]
+  simp only [map_add]
+  rw [grassmann_prod_pair0_three, grassmann_prod_pair1_three, grassmann_prod_pair01_three]
+  rw [grassmann_prod_three_forms]
+  simp only [grassmannTopCoeff_iotaMulti_ne_four (by norm_num : (3 : ℕ) ≠ 4),
+    grassmannTopCoeff_iotaMulti_ne_four (by norm_num : (5 : ℕ) ≠ 4),
+    grassmannTopCoeff_iotaMulti_ne_four (by norm_num : (7 : ℕ) ≠ 4)]
+  ring
+
+
+end GrassmannWickModel
+
 end LatticeChain
 
 /-! ## Lean 内部 LaTeX 导出（与形式化定理陈述同步） -/
@@ -2032,6 +2546,22 @@ partial def latexConstName (n : Name) : String :=
   | "LatticeChain.positiveParityProjector" => "\\positiveParityProjector"
   | "LatticeChain.leftChiralityProjector" => "\\leftChiralityProjector"
   | "LatticeChain.rightChiralityProjector" => "\\rightChiralityProjector"
+  | "LatticeChain.GrassmannVector" => "\\GrassmannVector"
+  | "LatticeChain.GrassmannAlgebra" => "\\GrassmannAlgebra"
+  | "LatticeChain.grassmannTopCoeff" => "\\grassmannTopCoeff"
+  | "LatticeChain.grassmannGen" => "\\grassmannGen"
+  | "LatticeChain.grassmannPair0" => "\\grassmannPairZero"
+  | "LatticeChain.grassmannPair1" => "\\grassmannPairOne"
+  | "LatticeChain.grassmannWeight" => "\\grassmannWeight"
+  | "LatticeChain.grassmannExpectation" => "\\grassmannExpectation"
+  | "LatticeChain.grassmannCovariance" => "\\grassmannCovariance"
+  | "LatticeChain.grassmannTopEval" => "\\grassmannTopEval"
+  | "LatticeChain.grassmannIota" => "\\grassmannIota"
+  | "LatticeChain.grassmannIotaMulti" => "\\grassmannIotaMulti"
+  | "LatticeChain.grassmannMatrixOf" => "\\grassmannMatrixOf"
+  | "ExteriorAlgebra.ιMulti" => "\\gIotaMulti"
+  | "ExteriorAlgebra.ι" => "\\gIota"
+  | "Matrix.of" => "\\operatorname{Matrix.of}"
   | "LatticeChain.finiteEnsembleMean" => "\\ensMean"
   | "LatticeChain.finiteEnsembleCovariance" => "\\ensCov"
   | "LatticeChain.finiteHaarAverage" => "\\haarAvg"
@@ -2152,6 +2682,18 @@ partial def appToLatex (locals : List String) (e : Expr) : String :=
               ++ "\\;\\operatorname{then}\\;" ++ exprToLatex locals (arg 2)
               ++ "\\;\\operatorname{else}\\;" ++ exprToLatex locals (arg 1)
           else "\\operatorname{ite}"
+      | "ExteriorAlgebra.ιMulti" =>
+          if args.size >= 1 then
+            "\\gIotaMulti(" ++ exprToLatex locals (arg 1) ++ ")"
+          else "\\gIotaMulti"
+      | "ExteriorAlgebra.ι" =>
+          if args.size >= 1 then
+            "\\gIota(" ++ exprToLatex locals (arg 1) ++ ")"
+          else "\\gIota"
+      | "LatticeChain.grassmannMatrixOf" =>
+          if args.size >= 1 then
+            "\\grassmannMatrixOf(" ++ exprToLatex locals (arg 1) ++ ")"
+          else "\\grassmannMatrixOf"
       | "Ne" =>
           if args.size >= 2 then
             exprToLatex locals (arg 2) ++ " \\ne " ++ exprToLatex locals (arg 1)
@@ -2781,7 +3323,12 @@ elab "#latex_export" : command => do
         `renormalizedMatrixElement_from_ratio,
         `gaussianIntegral_one_dimensional, `oneLoopTadpole1D,
         `oneLoopTadpoleFiniteCutoff, `oneLoopTadpoleFiniteCutoff_tendsto,
-        `feynmanParameterIdentity]) ]
+        `feynmanParameterIdentity]),
+      ("Finite-dimensional Grassmann/exterior algebra and four-variable Gaussian Wick model",
+       [`grassmannGen_anticommute, `grassmannGen_sq_zero,
+        `grassmannTopCoeff4_det, `grassmannGaussian_normalization,
+        `grassmannWick_one_point, `grassmannWick_two_point,
+        `grassmannWick_three_point, `grassmannWick_four_point]) ]
   let mut body := ""
   for (sectionTitle, names) in sections do
     body := body ++ "\\section*{" ++ sectionTitle ++ "}\n"
@@ -2895,6 +3442,21 @@ elab "#latex_export" : command => do
     ++ "\\newcommand{\\drDiquarkSpin}{C\\gamma_5}\n"
     ++ "\\newcommand{\\QuarkSpinColor}{\\mathrm{QuarkSpinColor}}\n"
     ++ "\\newcommand{\\threeQuarkSpinColorContract}{\\operatorname{B}_{sc}}\n"
+    ++ "\\newcommand{\\GrassmannVector}{\\mathrm{GrassmannVector}}\n"
+    ++ "\\newcommand{\\GrassmannAlgebra}{\\Lambda}\n"
+    ++ "\\newcommand{\\grassmannTopCoeff}{\\operatorname{top}}\n"
+    ++ "\\newcommand{\\grassmannGen}{\\theta}\n"
+    ++ "\\newcommand{\\grassmannPairZero}{\\theta_0\\theta_1}\n"
+    ++ "\\newcommand{\\grassmannPairOne}{\\theta_2\\theta_3}\n"
+    ++ "\\newcommand{\\grassmannWeight}{G}\n"
+    ++ "\\newcommand{\\grassmannExpectation}{\\omega}\n"
+    ++ "\\newcommand{\\grassmannCovariance}{C}\n"
+    ++ "\\newcommand{\\grassmannTopEval}{\\operatorname{top}}\n"
+    ++ "\\newcommand{\\grassmannIota}{\\iota}\n"
+    ++ "\\newcommand{\\grassmannIotaMulti}{\\bigwedge}\n"
+    ++ "\\newcommand{\\grassmannMatrixOf}{\\operatorname{mat}}\n"
+    ++ "\\newcommand{\\gIota}{\\iota}\n"
+    ++ "\\newcommand{\\gIotaMulti}{\\bigwedge}\n"
     ++ "\\newcommand{\\tr}{\\operatorname{tr}}\n"
     ++ "\\title{Lattice QCD Derivation Chain: Lean 4 Formalization}\n"
     ++ "\\date{Generated by Lean from \\texttt{" ++ displayName.replace "_" "\\_" ++ "}}\n"

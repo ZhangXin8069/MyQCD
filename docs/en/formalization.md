@@ -63,7 +63,19 @@ derivation chain:
    tadpole $\int dp\,(p^2+m^2)^{-1}=\pi/|m|$ together with its finite cutoff
    $\int_{-L}^{L} dp\,(p^2+m^2)^{-1}=2\arctan(L/m)/m$ and `L → ∞` limit, and
    the real-interval Feynman parameter identity
-   $\int_0^1 dt\,(tA+(1-t)B)^{-2}=1/(AB)$.
+   $\int_0^1 dt\,(tA+(1-t)B)^{-2}=1/(AB)$;
+7. **Finite-dimensional exterior-algebra Grassmann model and four-variable
+   Gaussian Wick theorem**: using Mathlib `ExteriorAlgebra` to define the
+   finite-dimensional Grassmann algebra $\Lambda(\mathbb{C}^{2n})$ with its
+   canonical basis, top-coefficient functional and generators; proving
+   generator anticommutation/nilpotency, the determinant formula for the top
+   coefficient of a full-degree exterior product, and vanishing on non-top
+   degrees; then defining a normalized Gaussian weight and expectation on four
+   Grassmann variables (two canonical pairs) and proving $\omega(1)=1$,
+   vanishing of one- and three-point moments, the two-point symplectic
+   covariance for arbitrary linear forms, and the four-point Pfaffian Wick
+   expansion. This is an explicit finite-dimensional exterior-algebra theorem,
+   not a general $2n$-point infinite-dimensional path-integral theorem.
 
 ## Proof strength and boundaries
 
@@ -75,7 +87,9 @@ derivation chain:
   effective-mass limits, color Levi-Civita and three-quark color contractions,
   explicit 4×4 DeGrand--Rossi gamma Clifford algebra and spin projectors,
   charge-conjugation/diquark matrix relations and three-quark spin-color
-  exchange symmetry/Pauli-type vanishing, finite-sample covariance,
+  exchange symmetry/Pauli-type vanishing, generator anticommutation/nilpotency
+  and four-variable Gaussian 0–4 point Wick moments in a finite exterior
+  algebra, finite-sample covariance,
   finite-group Haar averaging,
   one-dimensional Gaussian/tadpole/finite-cutoff integrals and the
   real-interval Feynman parameter identity.
@@ -96,8 +110,8 @@ from myqcd import formalization
 
 report = formalization.audit_formalization()
 assert report["status"] == "verified"
-assert report["stage_count"] == 6
-assert report["theorem_count"] == 96
+assert report["stage_count"] == 7
+assert report["theorem_count"] == 104
 assert {stage.stage_id for stage in formalization.chain()} == {
     "configuration_to_field_strength",
     "configuration_to_propagator",
@@ -105,6 +119,7 @@ assert {stage.stage_id for stage in formalization.chain()} == {
     "three_point_and_bare_matrix_elements",
     "sequential_source_and_baryon_three_point",
     "finite_ensemble_and_physical_limits",
+    "grassmann_exterior_wick_model",
 }
 print(report["theorem_count"])
 ```

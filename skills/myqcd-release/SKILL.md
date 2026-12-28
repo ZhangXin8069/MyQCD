@@ -34,6 +34,7 @@ twine 上传、PyPI 远程安装复验、双远端推送、Read the Docs 双语�
 | 国内镜像 | <https://gitee.com/zhangxin8069/MyQCD> |
 | 国外镜像 | <https://github.com/zhangxin8069/MyQCD>（Gitee 自动同步） |
 | 双推 | `gpush.sh`（GitLab）与 `gpush.sh -t gitee.com`（Gitee） |
+| 当前版本基线 | `0.5.0`（7 阶段 104 条 Lean 导出定理；发布前以本地 `pyproject.toml` 为准） |
 
 ## 发布门禁
 
@@ -51,6 +52,7 @@ twine 上传、PyPI 远程安装复验、双远端推送、Read the Docs 双语�
 | 10 | PyPI 远程 | `pip install --index-url https://pypi.org/simple myqcd==<ver>` 成功；JSON 只有 sdist，`project_urls` 含 6 项 |
 | 11 | RTD 远程 | builds API 最新 commit 为本地 HEAD 且 `state=finished`；中英文页面 200；静态图可访问 |
 | 12 | 双推 | 本地、GitLab、Gitee 三端 HEAD 相同；GitHub 镜像随 Gitee 同步 |
+| 13 | 形式化资产 | `python -m myqcd.formalization --root .` 报告 `verified`（当前 7 阶段 104 定理）；Lean 无 `sorry`；XeLaTeX 编译通过且无缺字 |
 
 ## 工作流
 

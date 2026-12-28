@@ -126,7 +126,7 @@ gamma5 traces and chiral projector traces。
 
 ## `myqcd.formalization`
 
-Lean 4 格点 QCD 推导链与 Lean 生成 LaTeX 审计。
+Lean 4 格点 QCD 推导链（7 阶段 104 条导出定理，含有限维分块、自旋-颜色与 Grassmann/外代数 Wick 模型）与 Lean 生成 LaTeX 审计。
 
 - `FORMALIZATION_DIR`
 - `LATEX_DOCUMENT`

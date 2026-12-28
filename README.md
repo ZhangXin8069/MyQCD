@@ -15,10 +15,12 @@ formalize and verify lattice QCD and the formal logic of broader theoretical
 physics. `myqcd.formalization` now provides the executable Lean 4 derivation
 chain (configuration → field strength/propagator → two-point → effective mass →
 three-point connected/disconnected → bare matrix elements → sequential source /
-baryon three-point → finite ensemble and physical-limit proxies) with
-Lean-generated LaTeX and a JSON contract for numerical correlator data; the
-SymPy audits below remain the broader baseline, and claims beyond the
-finite-dimensional/spectral scope remain open.
+baryon three-point and spin-color contraction → finite ensemble and
+physical-limit proxies → finite-dimensional exterior-algebra Grassmann model
+with a four-variable Gaussian Wick theorem) with Lean-generated LaTeX and a
+JSON contract for numerical correlator data; the SymPy audits below remain the
+broader baseline, and claims beyond the finite-dimensional/spectral scope
+remain open.
 
 ## Install
 
@@ -132,7 +134,7 @@ TikZ/DOT/SVG export are in
 | `myqcd.symmetry` | Vertex automorphisms and parallel-edge exchange counts |
 | `myqcd.lattice` | Lattice momenta, Fourier phases and dispersion relations |
 | `myqcd.statistics` | Jackknife, bootstrap and effective-mass estimators |
-| `myqcd.formalization` | Lean 4 derivation chain, Lean-generated LaTeX `.tex`, data contract and audit CLI |
+| `myqcd.formalization` | Lean 4 derivation chain (7 stages, 104 exported theorems including finite exterior-algebra Wick model), Lean-generated LaTeX `.tex`, data contract and audit CLI |
 | `myqcd.feynman` | Diagram structures, QCD rule catalog, Wick pairing graphs and loop counting |
 | `myqcd.topology` | Graph invariants, isomorphism, topology enumeration and builders |
 | `myqcd.diagram_export` | Zero-dependency JSON, Mermaid, LaTeX, TikZ, DOT and SVG export |
@@ -157,9 +159,11 @@ directory and exits non-zero if any check fails.
   combinatorial identities that are actually checked.
 - No claim is made for loop integrals, nonperturbative matrix elements, real
   ensembles, GPU numerics, soft/rapidity closure or the continuum limit.
-- `myqcd.formalization` proves finite-dimensional matrix-algebra and spectral
+- `myqcd.formalization` proves finite-dimensional matrix-algebra, block
+  propagator, spin-color, exterior-algebra and four-variable Grassmann Wick
   statements in Lean 4 (with Lean-generated LaTeX); its scope is recorded in
-  `formalization/README.md`, not upgraded to nonperturbative QCD claims.
+  `formalization/README.md`, not upgraded to a general infinite-dimensional
+  Grassmann path integral or nonperturbative QCD claims.
 - `myqcd.color` uses the Hermitian normalization `Tr[T^aT^b] = +delta^{ab}/2`;
   the historical SU(3) derivations in `myqcd.derivations` use the anti-Hermitian
   `-delta^{ab}/2`. The two conventions must not be mixed.

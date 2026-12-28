@@ -40,7 +40,14 @@
    一维 Euclidean 高斯积分 $\int dx\,e^{-b x^2}=\sqrt{\pi/b}$，一维标量单圈
    蝌蚪积分 $\int dp\,(p^2+m^2)^{-1}=\pi/|m|$ 及其有限截断
    $\int_{-L}^{L} dp\,(p^2+m^2)^{-1}=2\arctan(L/m)/m$ 与 `L → ∞` 极限，以及实
-   区间 Feynman 参数恒等式 $\int_0^1 dt\,(tA+(1-t)B)^{-2}=1/(AB)$。
+   区间 Feynman 参数恒等式 $\int_0^1 dt\,(tA+(1-t)B)^{-2}=1/(AB)$；
+7. **有限维外代数 Grassmann 模型与四变量高斯 Wick 定理**：用 Mathlib
+   `ExteriorAlgebra` 构造有限维 Grassmann 代数 $\Lambda(\mathbb{C}^{2n})$，
+   定义外代数基、顶系数泛函与生成元，证明生成元反对易/幂零、满次数外积顶系数
+   的行列式公式和非顶次数零化；在四个 Grassmann 变量（两对规范配对）上定义
+   高斯权重与期望泛函，证明正规化 $\omega(1)=1$、一/三点矩为零、任意线性形式
+   的二点辛协方差与四点 Pfaffian Wick 展开。该模型是显式有限维外代数定理，
+   不冒充一般 $2n$ 点无限维 Grassmann 路径积分。
 
 ## 证明强度与边界
 
@@ -49,12 +56,13 @@
   有限维对角能谱矩阵的 2pt/3pt 谱分解、有效质量极限、颜色 Levi-Civita 与
   三夸克颜色收缩、显式 4×4 DeGrand–Rossi gamma Clifford 代数与自旋投影算符、
    电荷共轭/双夸克矩阵关系与三夸克自旋-颜色交换对称性及 Pauli 型消失、
+   有限维外代数生成元反对易/幂零与四变量高斯模型 0–4 点 Wick 定理、
    有限样本协方差、有限群 Haar 平均、一维高斯/
   蝌蚪/有限截断积分与实区间 Feynman 参数恒等式。
 - 3pt 连通/非连通迹公式、重子蒸馏迹与顺序源迹均为**显式有限矩阵模型定义**，
   不是从 Grassmann 路径积分推导 Wick 定理；三夸克自旋-颜色部分仅覆盖局域旋量
   与颜色 ε 指标收缩，不含完整时空/动量结构；时间分块模型不包含完整四维
-  Wilson hopping 解析解。
+  Wilson hopping 解析解；四变量 Grassmann 模型不替代一般 $2n$ 点无限维路径积分。
 - 已移除仅靠定义展开的 `rfl` 定理（如非连通因子化和总分解）与重复的标量代数
   恒等式，不再把它们作为独立定理计数。
 
@@ -65,8 +73,8 @@ from myqcd import formalization
 
 report = formalization.audit_formalization()
 assert report["status"] == "verified"
-assert report["stage_count"] == 6
-assert report["theorem_count"] == 96
+assert report["stage_count"] == 7
+assert report["theorem_count"] == 104
 assert {stage.stage_id for stage in formalization.chain()} == {
     "configuration_to_field_strength",
     "configuration_to_propagator",
@@ -74,6 +82,7 @@ assert {stage.stage_id for stage in formalization.chain()} == {
     "three_point_and_bare_matrix_elements",
     "sequential_source_and_baryon_three_point",
     "finite_ensemble_and_physical_limits",
+    "grassmann_exterior_wick_model",
 }
 print(report["theorem_count"])
 ```

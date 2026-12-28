@@ -127,7 +127,7 @@ Gluon short-distance OPE, ratio kernels and singlet RGR/LRR audits (absorbed fro
 
 ## `myqcd.formalization`
 
-Lean 4 lattice-QCD derivation chain and Lean-generated LaTeX audit.
+Lean 4 lattice-QCD derivation chain (7 stages, 104 exported theorems including finite-dimensional block, spin-color and Grassmann/exterior-algebra Wick models) and Lean-generated LaTeX audit.
 
 - `FORMALIZATION_DIR`
 - `LATEX_DOCUMENT`

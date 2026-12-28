@@ -19,8 +19,8 @@ python -m myqcd.pyqcd_theory_audit --root .
 python -m pytest
 ```
 
-审计写出机器可读 JSON。测试套件当前 298 项通过；剩余 11 项失败是
-`refer/papers` 环境数据缺失，不是代数回归。
+审计写出机器可读 JSON。发布基线测试套件当前 407 项通过、0 项失败；
+`refer/papers` 环境数据缺失时按显式清单跳过处理，不是代数回归。
 
 ## 发布门禁
 
@@ -30,6 +30,8 @@ python -m pytest
   `python -m myqcd` 必须优雅降级。
 - Sphinx `-W` 双语构建；双语代码块逐字节一致。
 - 双推 GitLab 与 Gitee；GitHub 跟随 Gitee 镜像。
+- Lean 形式化审计 `python -m myqcd.formalization --root .` 报告 `verified`
+  （7 阶段 104 条导出定理），Lean 生成的 `.tex` 经 XeLaTeX 构建无缺字。
 
 ## 不声称
 

@@ -4,6 +4,7 @@
 
 - [ ] `pyproject.toml` and `myqcd/__init__.py` versions match.
 - [ ] `git ls-files pyproject.toml MANIFEST.in myqcd/py.typed` nonempty.
+- [ ] `python -m myqcd.formalization --root .` reports `verified`, 7 stages, 104 theorems.
 - [ ] `python -m pytest` passes (current baseline: 407 passed).
 - [ ] `python -m myqcd.operator_audit` returns 54/54.
 - [ ] `python -m sphinx -b html -W docs/en ...` and `docs/zh` succeed.

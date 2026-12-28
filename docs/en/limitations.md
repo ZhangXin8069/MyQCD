@@ -14,6 +14,10 @@ This page lists what the operator/diagram layer deliberately does not do.
   available; loop coefficients and nonperturbative fits are not.
 - **No gamma5 scheme machine.** The Euclidean DR basis is fixed; NDR, Larin
   and BMHV are not implemented.
+- **Finite-dimensional formalization only.** Lean matrix, block-propagator,
+  spin-color and four-variable exterior-algebra Grassmann Wick models are
+  explicit finite-dimensional theorems; they are not a general infinite-
+  dimensional Grassmann path integral or nonperturbative QCD result.
 
 ## Conventions
 
