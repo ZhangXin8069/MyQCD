@@ -321,3 +321,11 @@
 - 关键内容: 新增 myqcd.formalization：17 条 Lean 定理、Lean 生成 LaTeX、审计 CLI、双语文档与测试；400 passed
 - 验证: path, size, required sections, conflict markers
 - 批次状态: complete
+## formalization-3pt-bare-me - final - 2026-12-28 14:32:44 +0800
+- 主任务: Lean 3pt/连通非连通/裸矩阵元形式化
+- 日志文件: logs/v2026122814.txt
+- 文件大小: 8270 bytes
+- 触发原因: 任务完成
+- 关键内容: 新增 9 条 3pt 连通/非连通与裸矩阵元 Lean 定理并同步 LaTeX、元数据、测试和双语文档；全量 400 passed
+- 验证: path, size, required sections, conflict markers
+- 批次状态: complete

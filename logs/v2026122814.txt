@@ -1,0 +1,103 @@
+[日志元数据]
+日志类型: final
+生成时间: 2026-12-28 14:32:44 +0800
+批次: formalization-3pt-bare-me
+主任务: Lean 3pt/连通非连通/裸矩阵元形式化
+触发原因: 任务完成
+摘要: 新增 9 条 3pt 连通/非连通与裸矩阵元 Lean 定理并同步 LaTeX、元数据、测试和双语文档；全量 400 passed
+Git 根目录: /home/zhangxin/MyQCD
+
+## 关键日志
+### S1 — 3pt 连通/非连通与裸矩阵元形式化
+- 目标: 在已有组态→场强/传播子→2pt→有效质量链上继续形式化 3pt 连通图/非连通图与裸矩阵元提取。
+- 命令/操作: 在 `lattice_chain.lean` 添加 `ThreePoint` 段；定义 `connectedThreePoint`、`quarkLoopTrace`、`threePointTwoPointTrace`、`disconnectedThreePoint`、`threePointTotal`、`threePointRatio`、`bareMatrixElement`、`bareMatrixElementReal`、`threePointSpectralSingle`、`threePointTwoState`、`twoPointTwoState`、`twoStateRatio`、`vacuumSubtractedProduct`；新增 9 条定理；修复导出器已有 correlator 参数遗漏并补充希腊字母变量映射。
+- 关键输出: Lean 4.33.0 + mathlib v4.33.0 编译 exit=0，生成 26 条 theorem 的 `lattice_chain.tex`，无 sorry/admit，公理审计均为 `propext, Classical.choice, Quot.sound`。
+- 退出码: 0
+- 证据与判断: 证明限定在有限维矩阵代数、Wick 收缩迹公式与实谱模型代理；来源为 `格点QCD中的3pt构造.tex:164-249,380-417`、`格点QCD中的连通图与非连通图.tex:161-225` 与 PyQCD `analysis/_analyse.py:797-858`。
+
+### S2 — 正式功能元数据、文档与测试同步
+- 命令/操作: 更新 `myqcd/formalization/__init__.py` 为 4 阶段 26 定理并追加来源引用；同步 `myqcd/formalization/README.md`、`docs/{en,zh}/formalization.md`、`README*`、`myqcd/README.md` 与 `test_myqcd_formalization.py` 的阶段/定理计数断言。
+- 关键输出: `python -m myqcd.formalization --root .` 输出 status=verified、4 阶段、26 定理、failed_checks=0、missing_sources=0；`test_myqcd_formalization.py` 与 docs contract 合计 88 passed。
+- 退出码: 0
+- 证据与判断: Lean/LaTeX 资产哈希、定理名、来源行号与双语代码块契约全部闭环。
+
+### S3 — 回归与交付
+- 命令/操作: 运行 `python -m pytest -q`、`python -m compileall -q myqcd`、三个审计入口、XeLaTeX、wheel 构建、form-audit、数据跟踪与大文件检查、`git diff --check`；提交 `c1ba348`。
+- 关键输出: 全量 pytest 400 passed in 280.06s；operator_audit 54/54；theory audit 10 项结构审计 overall_passed=true、missing_sources=0；wheel 包含 `myqcd/formalization/{lattice_chain.lean,lattice_chain.tex,README.md,__init__.py,__main__.py}`；form-audit strict 仅有 8 条既有 `docs/*` DOC_EXTENSION warnings（errors=0）。
+- 退出码: 0（form-audit strict 因既有 docs 构建入口 warnings 返回 1；无新增告警）
+- 证据与判断: 功能、文档、测试与打包均完成；未创建新 tag，日志归档后普通推送 main。
+
+## 验证与证据
+- 测试/检查: Lean 编译与 `#latex_export`；XeLaTeX 编译；formalization audit；定向与全量 pytest；compileall；三入口审计；wheel 内容检查；form-audit；数据/大文件/diff 检查。
+- 结果: Lean/LaTeX exit=0；26 定理无 sorry 且标准公理；全量 400 passed；审计全部通过；wheel 含全部 formalization 资产；无新增格式错误。
+- 未验证项: 真实系综、非微扰矩阵元、连续极限、完整圈积分、Haar 路径积分与重子/核子三点函数未形式化（明确边界）。
+
+## 变更与产物
+- 文件: `myqcd/formalization/{lattice_chain.lean,lattice_chain.tex,__init__.py,README.md}`；`myqcd/testing/myqcd/test_myqcd_formalization.py`；`docs/{en,zh}/formalization.md`；`README.md`、`README.zh-CN.md`、`myqcd/README.md`。
+- 产物: 提交 `c1ba348`；`logs/v2026122814.txt`（本日志）；XeLaTeX PDF 与 wheel 校验产物在 `data/tmp/`（忽略）。
+- 未改动范围: `refer/` 子模块内容、既有非形式化 Python 物理审计模块。
+
+## 风险、限制与下一步
+- 风险: 3pt/裸矩阵元模型仍是矩阵迹/谱模型代理；真实格点数据需另行验证。
+- 阻塞: 无。
+- 下一步: 普通推送 main（不打新 tag）；后续可扩展顺序源、重子/核子 3pt 与真实数值数据契约。
+
+## 用户输入指令
+继续进一步推到3pt[连通图与非连通图]和裸矩阵元
+
+## Agent 全文报告
+--- report begin ---
+**终态：finished**
+
+### 改动内容
+- 在 `myqcd/formalization/lattice_chain.lean` 新增 `ThreePoint` 形式化段，定义：
+  `connectedThreePoint`（介子连通 Wick 收缩负迹公式）、`quarkLoopTrace`、
+  `threePointTwoPointTrace`、`disconnectedThreePoint`（非连通因子化公式）、
+  `threePointTotal`（总分解），以及 `threePointRatio`、`bareMatrixElement`、
+  `bareMatrixElementReal`、`threePointSpectralSingle`、`threePointTwoState`、
+  `twoPointTwoState`、`twoStateRatio`、`vacuumSubtractedProduct`。
+- 新增 9 条 Lean 定理（全链 4 阶段共 26 条）：
+  `disconnectedThreePoint_factorized`、`threePoint_total_decomposition`、
+  `disconnectedThreePoint_zero_of_loop_zero`、`bareMatrixElement_scale`、
+  `bareMatrixElement_factorized`、`bareMatrixElement_spectral_single`、
+  `bareMatrixElement_twoState_ground`、`twoStateRatio_no_excited`、
+  `vacuumSubtractedProduct_expand`。
+- 修复 Lean LaTeX 导出器中已有 `spectralCorrelator`、`twoStateCorrelator`、
+  `quarkTwoPoint`、`wilsonLoopTwoPoint` 参数遗漏，并为新的 3pt 函数、变量名与
+  `#latex_export` 分段补全映射；重新生成 `lattice_chain.tex`（26 个 theorem 环境）。
+- 同步 `myqcd/formalization/__init__.py`（4 阶段 / 26 定理及来源引用）、
+  `myqcd/formalization/README.md`、`docs/{en,zh}/formalization.md`、
+  `README.md`、`README.zh-CN.md`、`myqcd/README.md` 与形式化测试。
+
+### 推理依据
+- 3pt 连通/非连通公式来自 `refer/git-rep/PyQCD/refer/docs/格点QCD中的3pt构造.tex:164-249,380-417`：
+  连通收缩为 `-Tr[Γsnk S_snkτ ΓJ S_τ0 Γsrc S_0snk]`，非连通为闭合夸克环迹乘以两点迹；
+  比值法 `R=C3pt/C2pt` 在单态谱表示下精确给出裸矩阵元。
+- 连通/非连通及同位旋矢量抵消来自
+  `refer/git-rep/PyQCD/refer/docs/格点QCD中的连通图与非连通图.tex:161-225`；
+  比值实现参照 `refer/git-rep/PyQCD/pyqcd/analysis/_analyse.py:797-858`。
+- 四态谱分解、比值极限、双态拟合与胶子非连通真空减除已按文档公式形式化；
+  所有证明仅使用有限维矩阵代数、`field_simp`、`ring` 与指数函数恒等式，不含
+  `sorry`/`admit`，公理审计均为标准公理 `propext, Classical.choice, Quot.sound`。
+
+### 验证结果
+- Lean 4.33.0 + mathlib v4.33.0：`lake env lean lattice_chain.lean` exit=0，
+  自动生成 26 定理 `.tex`；无 `sorry`/`admit`。
+- XeLaTeX：exit=0，产出 3 页 PDF；无 Missing character；仅有 `No \author given`、
+  字体形状替换与长公式 overfull hbox 版式提示。
+- `python -m myqcd.formalization --root .`：status=verified，stage_count=4，
+  theorem_count=26，failed_checks=0，missing_sources=0。
+- 全量 `python -m pytest -q`：400 passed in 280.06s；定向 formalization/docs 测试
+  88 passed；`compileall` exit=0。
+- 三入口审计：`operator_audit` 54/54 verified；`pyqcd_theory_audit` 10 项结构审计
+  `overall_passed=true, missing_sources=0`；`python -m myqcd` exit=0。
+- wheel 构建成功，含 `myqcd/formalization/{lattice_chain.lean,lattice_chain.tex,README.md,__init__.py,__main__.py}`。
+- `form-audit.sh --strict`：errors=0，仅 8 条仓库既有 `docs/*` DOC_EXTENSION warnings
+  （因既有构建入口文件，退出码 1）；`git diff --check`、数据跟踪与大文件检查 exit=0。
+- 提交 `c1ba348`（`feat(formalization): extend Lean chain to three-point and bare matrix elements`），
+  日志归档后普通推送 main；本次未创建新 tag。
+
+### 后续步骤
+- 如需要，可继续形式化重子/核子 3pt、顺序源构造或真实数值数据的契约；
+- 真实系综、非微扰矩阵元、连续极限与完整圈积分仍不在本轮形式化边界内。
+--- report end ---
