@@ -1,0 +1,75 @@
+[日志元数据]
+日志类型: final
+生成时间: 2026-12-29 00:11:55 +0800
+批次: formalization-three-quark-spin-color
+主任务: 电荷共轭矩阵、双夸克 Cγ5 顶点与三夸克自旋-颜色收缩形式化
+触发原因: 任务完成
+摘要: 新增 9 条定理：显式电荷共轭/双夸克矩阵关系与三夸克自旋-颜色交换对称/Pauli 消失；96 定理，407 passed
+Git 根目录: /home/zhangxin/MyQCD
+
+## 关键日志
+### S1 — DeGrand–Rossi 电荷共轭矩阵与双夸克顶点
+- 目标: 推进“完整三夸克自旋-颜色投影”后续步骤，补齐 `C = γ₂γ₄` 与双夸克顶点 `Cγ₅` 的显式矩阵性质。
+- 命令/操作: 在 `lattice_chain.lean` 新增 `ThreeQuarkSpinColor` 段，定义 `drChargeConj = γ₂γ₄`、`drDiquarkSpin = Cγ₅`；证明 `drChargeConj_transpose`、`drChargeConj_sq`、`drChargeConj_gamma_transpose`、`drDiquarkSpin_transpose`、`drDiquarkSpin_sq`。
+- 关键输出: `Cᵀ = -C`、`C² = -1`、`C γᵢᵀ = -γᵢ C`（四个 DeGrand–Rossi 方向）、`(Cγ₅)ᵀ = -Cγ₅`、`(Cγ₅)² = -1`；全部由显式 4×4 复矩阵条目与 `fin_cases`/`simp` 严格证明。
+- 退出码: 0
+- 证据与判断: 矩阵与 PyQCD DeGrand–Rossi 约定一致；这是先前抽象投影代数之后的显式电荷共轭/双夸克结构，无 `sorry`/`admit`。
+
+### S2 — 三夸克颜色×旋量收缩的交换对称性与 Pauli 型消失
+- 目标: 将三色 Levi-Civita 与 4×4 旋量矩阵结合为显式三夸克自旋-颜色收缩模型。
+- 命令/操作: 定义 `QuarkSpinColor = Fin 3 → Fin 4 → ℂ` 与 `threeQuarkSpinColorContract S q1 q2 q3 μ = ∑_{x,y,c} ε_{x₁y₁c} S_{x₂y₂} q1_{x₁x₂} q2_{y₁y₂} q3_{cμ}`；证明 `threeQuarkSpinColorContract_swap_of_skew`、`_swap_of_symm`、`_zero_of_equal_of_symm`、`_diquark_swap12`。
+- 关键输出: 反对称自旋张量（如 `Cγ₅`）与反对称颜色 ε 的乘积在前两夸克交换下不变；对称自旋张量下交换反号；对称自旋且前两夸克全同色-旋量波函数时收缩为零（Pauli 型消失）；`threeQuarkSpinColorContract_diquark_swap12` 给出 `Cγ₅` 双夸克顶点的具体交换不变性。
+- 退出码: 0
+- 证据与判断: 证明使用复合指标求和换位 `Finset.sum_comm`、颜色反对称性与自旋转置关系；模型仅覆盖局域旋量/颜色指标收缩，不声称包含完整时空/动量分布。
+
+### S3 — 导出器、文档与回归
+- 命令/操作: 更新 Lean `#latex_export` 定理列表、常量/转置/投影渲染与宏；同步 `STAGES`、README、中英文档与测试至 6 阶段 96 条导出定理；运行 Lean、XeLaTeX、formalization audit、全量 pytest、定向 pytest、compileall、`python -m myqcd`、form-audit、数据/大文件/diff 检查。
+- 关键输出: Lean 4.33.0 + mathlib v4.33.0 编译 exit=0；导出 96 条 theorem（94 条标准公理 + 2 条有限 `decide` 空公理）；XeLaTeX exit=0、10 页、0 Missing character；formalization audit verified（6 阶段 / 96 定理）；全量 pytest 407 passed in 318.12s；定向 95 passed；compileall exit=0；`python -m myqcd` exit=0；form-audit 仅 8 条既有 docs warnings；数据/大文件/`git diff --check` 通过。
+- 退出码: 0（form-audit strict 返回 1 仅因既有 docs 8 条 warnings，无错误）
+- 证据与判断: 提交 `1400fc1`（`feat(formalization): add charge conjugation and three-quark spin-color contraction`）；未修改版本 0.4.0、未发布新版本、未触碰 `stab8` 标签。
+
+## 验证与证据
+- 测试/检查: Lean `lake env lean` 编译并自动导出 LaTeX；XeLaTeX；`python -m myqcd.formalization --root . --json`；`python -m myqcd`；全量 pytest；定向 pytest；compileall；form-audit；数据跟踪/大文件/diff 检查。
+- 结果: 96 条导出定理无 `sorry`/`admit`，公理审计完整（94 标准公理 + 2 空公理）；XeLaTeX 10 页 0 缺字；407 passed；所有审计无新增失败。
+- 未验证项: 未重新发布 PyPI/RTD/新标签；未形式化 Grassmann 路径积分 Wick 定理、完整三夸克自旋-颜色-时空/动量结构、真实系综、非微扰 QCD 矩阵元、完整四维圈积分或 SU(3) Haar 路径积分。
+
+## 变更与产物
+- 文件: `myqcd/formalization/{lattice_chain.lean,lattice_chain.tex,__init__.py,README.md}`；`myqcd/testing/myqcd/test_myqcd_formalization.py`；`docs/{en,zh}/formalization.md`。
+- 产物: 提交 `1400fc1`；本日志（`logs/` 下归档）；构建与测试证据在 `data/tmp/`（忽略）。
+- 未改动范围: 包版本 0.4.0、PyPI 产物、已推送标签 `stab8`、`refer/` 子模块。
+
+## 风险、限制与下一步
+- 风险: 自旋-颜色收缩模型仍为局部有限矩阵模型；电荷共轭/双夸克矩阵性质依赖显式 4×4 DeGrand–Rossi 约定，不能替代完整路径积分或连续 QCD。
+- 阻塞: 无。
+- 下一步: 普通推送 main；继续推进有限维 Grassmann/外代数 Wick 定理及格点时空块传播子的进一步物理连接。
+
+## 用户输入指令
+继续推进'后续步骤',不要停
+
+## Agent 全文报告
+--- report begin ---
+**终态：finished**
+
+### 改动内容
+- 在 `myqcd/formalization/lattice_chain.lean` 新增 `ThreeQuarkSpinColor` 段：
+  - 定义显式 DeGrand–Rossi 电荷共轭矩阵 `drChargeConj = γ₂ γ₄` 与双夸克自旋顶点 `drDiquarkSpin = C γ₅`；
+  - 证明 `drChargeConj_transpose`（`Cᵀ=-C`）、`drChargeConj_sq`（`C²=-1`）、`drChargeConj_gamma_transpose`（`C γᵢᵀ = -γᵢ C`）、`drDiquarkSpin_transpose`（`(Cγ₅)ᵀ=-Cγ₅`）、`drDiquarkSpin_sq`（`(Cγ₅)²=-1`）；
+  - 定义夸克颜色×旋量场 `QuarkSpinColor` 与三夸克收缩 `threeQuarkSpinColorContract`，证明 `threeQuarkSpinColorContract_swap_of_skew`、`threeQuarkSpinColorContract_swap_of_symm`、`threeQuarkSpinColorContract_zero_of_equal_of_symm` 以及 `threeQuarkSpinColorContract_diquark_swap12`。
+- 更新 Lean LaTeX 导出器（新定理列表、常量/转置/投影渲染与宏），将导出目录扩展到 **6 阶段 96 条定理/引理**；同步更新 `STAGES`、README、中英文档与测试。
+
+### 推理依据
+- `C = γ₂γ₄` 与 `Cγ₅` 由已有显式 4×4 DeGrand–Rossi gamma 矩阵直接构造，所有转置、平方和 gamma 转置关系逐条目严格检查。
+- 三夸克收缩将颜色 `ε_{abc}` 与旋量矩阵 `S_{αβ}` 合并到复合指标 `(color, spin)`，用求和换位将交换前两夸克化为颜色/自旋指标互换，再结合 `ε` 反对称与 `S` 的对称/反对称性得到交换符号；对称情形下由交换反号推出全同夸克收缩为零。
+- 边界保持明确：模型覆盖局域自旋-颜色指标收缩，不声称包含完整时空/动量分布；也未把 Wick 迹模型冒充 Grassmann 路径积分推导。
+
+### 验证结果
+- Lean 4.33.0 + mathlib v4.33.0：`lake env lean lattice_chain.lean` exit=0；导出 96 条 theorem；无 `sorry`/`admit`；公理审计 94 条标准公理 `propext, Classical.choice, Quot.sound` + 2 条有限 `decide` 空公理。
+- XeLaTeX：exit=0，10 页 PDF，0 Missing character。
+- `python -m myqcd.formalization --root . --json`：`status=verified`, `stage_count=6`, `theorem_count=96`, `failed_checks=[]`, `missing_sources=[]`。
+- 全量 `python -m pytest -q`：407 passed in 318.12s；定向测试 95 passed；`compileall` exit=0。
+- `python -m myqcd` audit exit=0；`form-audit --strict` 仅 8 条既有 `docs` warnings，无错误；数据/大文件/`git diff --check` 通过。
+- 提交 `1400fc1`（`feat(formalization): add charge conjugation and three-quark spin-color contraction`）；随后归档日志并普通推送 main 到 GitLab/Gitee；未修改包版本 0.4.0、PyPI 产物或 `stab8` 标签。
+
+### 后续步骤
+- 继续推进有限维 Grassmann/外代数 Wick 定理、格点时空块传播子的进一步物理连接，以及真实系综/连续极限等未形式化边界。
+--- report end ---

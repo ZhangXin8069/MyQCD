@@ -401,3 +401,11 @@
 - 关键内容: 新增 8 条定理：时间块卷积、时间局域传播子解耦、Site 时间切片等价与 Schur 补显式逆；87 定理，407 passed
 - 验证: path, size, required sections, conflict markers
 - 批次状态: complete
+## formalization-three-quark-spin-color - final - 2026-12-29 00:11:55 +0800
+- 主任务: 电荷共轭矩阵、双夸克 Cγ5 顶点与三夸克自旋-颜色收缩形式化
+- 日志文件: logs/v2026122900.txt
+- 文件大小: 7941 bytes
+- 触发原因: 任务完成
+- 关键内容: 新增 9 条定理：显式电荷共轭/双夸克矩阵关系与三夸克自旋-颜色交换对称/Pauli 消失；96 定理，407 passed
+- 验证: path, size, required sections, conflict markers
+- 批次状态: complete
