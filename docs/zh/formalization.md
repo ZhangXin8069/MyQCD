@@ -5,13 +5,16 @@
 1. **组态→场强张量**：有限周期规范链接组态、有符号路径乘积、plaquette、
    四路径 Clover 项、反对称场强张量、规范协变与迹不变性；
 2. **组态→传播子**：把夸克传播子定义为 Dirac 矩阵的双侧逆，证明唯一性、
-   源方程、γ5-Hermiticity 与传播子两点迹的定义无关性；
-3. **中间量→两点函数→有效质量**：夸克与 Wilson 圈关联函数的单态/两态谱表示、
-   振幅缩放不变性，以及单态有效质量精确等于能量
+   源方程、γ5-Hermiticity、传播子两点迹的定义无关性；由 Mathlib 非奇异逆证明
+   传播子存在当且仅当 $\det D\ne 0$，且 $S=D^{-1}$；
+3. **有限维谱模型→两点/三点函数→有效质量**：从有限维对角虚时演化矩阵严格展开
+   两点与三点矩阵元的谱分解，证明两态实谱形式是该矩阵模型的具体实例；再证明
+   夸克与 Wilson 圈关联函数的振幅缩放不变性、单态有效质量精确等于能量
    $m_{\mathrm{eff}}(t)=E$；
-4. **3pt（连通图与非连通图）→裸矩阵元**：介子连通/非连通三点函数的 Wick 收缩
-   与总分解、非连通因子化与环迹为零消失、比值法裸矩阵元提取、公共因子相消、
-   单态与两态基态精确提取、双态拟合跃迁项以及真空减除恒等式；
+4. **3pt 矩阵迹模型（连通/非连通）→裸矩阵元**：以矩阵迹显式定义介子连通/非连通
+   三点函数（有限矩阵 Wick 收缩模型，并非从 Grassmann 路径积分推导 Wick 定理），
+   证明闭合夸克环迹为零时非连通项消失、比值法裸矩阵元提取、公共因子相消以及
+   单态与两态基态精确提取；
 5. **顺序源构造与重子/核子 3pt**：有限矩阵顺序传播子 `Σ = S Γ S` 的左右辅助
    Dirac 方程、解唯一性与连通 3pt 的顺序迹等价；蒸馏 perambulator/广义
    perambulator 定义、重子 3pt 蒸馏迹循环不变性、重子 2pt 两个 `u` 夸克交换
@@ -27,6 +30,17 @@
    $\int_{-L}^{L} dp\,(p^2+m^2)^{-1}=2\arctan(L/m)/m$ 与 `L → ∞` 极限，以及实
    区间 Feynman 参数恒等式 $\int_0^1 dt\,(tA+(1-t)B)^{-2}=1/(AB)$。
 
+## 证明强度与边界
+
+- 真正证明的有限维命题包括：规范链接协变与迹不变、传播子存在与行列式刻画、
+  有限维对角能谱矩阵的 2pt/3pt 谱分解、有效质量极限、颜色 Levi-Civita 与
+  三夸克颜色收缩、投影算符代数、有限样本协方差、有限群 Haar 平均、一维高斯/
+  蝌蚪/有限截断积分与实区间 Feynman 参数恒等式。
+- 3pt 连通/非连通迹公式、重子蒸馏迹与顺序源迹均为**显式有限矩阵模型定义**，
+  不是从 Grassmann 路径积分推导 Wick 定理，也不包含完整自旋-颜色-时空收缩。
+- 已移除仅靠定义展开的 `rfl` 定理（如非连通因子化和总分解）与重复的标量代数
+  恒等式，不再把它们作为独立定理计数。
+
 ## 复现
 
 ```python
@@ -35,7 +49,7 @@ from myqcd import formalization
 report = formalization.audit_formalization()
 assert report["status"] == "verified"
 assert report["stage_count"] == 6
-assert report["theorem_count"] == 59
+assert report["theorem_count"] == 65
 assert {stage.stage_id for stage in formalization.chain()} == {
     "configuration_to_field_strength",
     "configuration_to_propagator",

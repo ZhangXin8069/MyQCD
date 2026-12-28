@@ -6,8 +6,10 @@
 - ``data_contract`` 提供真实数值关联函数数据的 JSON 契约与物理边界声明；
 - ``python -m myqcd.formalization`` 输出机器可读审计报告。
 
-证明覆盖有限维矩阵代数、Wick 收缩迹公式、谱模型、有限系综/有限群代理与
-O(a²) 连续外推极限模型；不替代非微扰 QCD 矩阵元、完整圈积分或 SU(3) Haar 路径积分。
+严格证明覆盖有限维矩阵代数、传播子行列式刻画、有限维对角能谱矩阵展开、
+Wick 收缩迹模型代数、有限系综/有限群模型与一维实分析积分；Wick 迹模型定义
+不是 Grassmann 路径积分推导，有限群/积分代理不替代非微扰 QCD 矩阵元、
+完整四维圈积分或 SU(3) Haar 测度路径积分。
 """
 
 from __future__ import annotations
@@ -66,16 +68,20 @@ STAGES: tuple[StageSpec, ...] = (
     ),
     StageSpec(
         stage_id="configuration_to_propagator",
-        title="组态→传播子",
+        title="组态→传播子（双侧逆的唯一性与行列式刻画）",
         summary=(
             "将夸克传播子形式化为 Dirac 算符的双侧逆，证明双侧逆唯一性、"
-            "源方程求解、γ5-Hermiticity 与传播子两点函数定义无关性。"
+            "源方程求解、γ5-Hermiticity 与传播子两点函数定义无关性；并由"
+            "Mathlib 非奇异逆证明传播子存在当且仅当 det(D)≠0 且 S=D⁻¹。"
         ),
         theorems=(
             "propagator_unique",
             "propagator_solves_dirac_equation",
             "propagator_gamma5_hermiticity",
             "propagatorTwoPointTrace_unique",
+            "propagator_det_ne_zero",
+            "propagator_nonempty_iff_det_ne_zero",
+            "propagator_eq_nonsing_inv",
         ),
         source_refs=(
             "refer/git-rep/PyQCD/refer/docs/格点QCD中的传播子求解.tex:57-111",
@@ -83,12 +89,21 @@ STAGES: tuple[StageSpec, ...] = (
     ),
     StageSpec(
         stage_id="two_point_and_effective_mass",
-        title="中间量→2pt→有效质量",
+        title="有限维谱模型→2pt/3pt→有效质量",
         summary=(
-            "以单态/两态谱表示定义夸克与 Wilson 圈两点函数，证明振幅缩放不变、"
-            "单态有效质量精确等于能量，以及激发态振幅为零时回到基态能量。"
+            "从有限维对角能谱与演化矩阵出发，严格展开两点和三点矩阵元的谱分解，"
+            "并证明两态实谱形式是该矩阵模型的显式实例；再以单态/两态谱表示定义"
+            "夸克与 Wilson 圈两点函数，证明振幅缩放不变、单态有效质量精确等于"
+            "能量以及激发态振幅为零时回到基态能量。"
         ),
         theorems=(
+            "realExpC_add",
+            "twoPointMatrix_eq_spectral",
+            "threePointMatrix_eq_spectral",
+            "twoPointMatrix_twoState",
+            "threePointMatrix_twoState",
+            "twoPointTwoState_eq_matrix",
+            "threePointTwoState_eq_matrix",
             "effectiveMass_const_mul",
             "effectiveMass_spectral",
             "effectiveMass_twoState_ground",
@@ -102,23 +117,19 @@ STAGES: tuple[StageSpec, ...] = (
     ),
     StageSpec(
         stage_id="three_point_and_bare_matrix_elements",
-        title="3pt（连通图与非连通图）→裸矩阵元",
+        title="3pt 矩阵迹模型（连通/非连通）→裸矩阵元",
         summary=(
-            "定义介子连通/非连通三点函数的 Wick 收缩与总分解，证明非连通项"
-            "因子化为闭合夸克环迹乘两点迹、环迹为零时非连通项消失；以比值法"
-            "定义裸矩阵元，证明公共因子相消、单态谱表示与两态基态极限下精确"
-            "提取裸矩阵元，并形式化双态拟合跃迁项与胶子非连通真空减除恒等式。"
+            "以矩阵迹显式定义介子连通/非连通三点函数（有限矩阵 Wick 收缩模型，"
+            "并非从 Grassmann 路径积分推导 Wick 定理），证明闭合夸克环迹为零时"
+            "非连通项消失；以比值法定义裸矩阵元，证明公共因子相消、单态谱表示"
+            "与两态基态极限下精确提取裸矩阵元。"
         ),
         theorems=(
-            "disconnectedThreePoint_factorized",
-            "threePoint_total_decomposition",
             "disconnectedThreePoint_zero_of_loop_zero",
             "bareMatrixElement_scale",
             "bareMatrixElement_factorized",
             "bareMatrixElement_spectral_single",
             "bareMatrixElement_twoState_ground",
-            "twoStateRatio_no_excited",
-            "vacuumSubtractedProduct_expand",
         ),
         source_refs=(
             "refer/git-rep/PyQCD/refer/docs/格点QCD中的3pt构造.tex:164-249",
@@ -208,6 +219,11 @@ _DECL_RE = re.compile(
     re.MULTILINE,
 )
 _REF_LINES_RE = re.compile(r":(\d+)(?:-(\d+))?$")
+_AXIOM_AUDIT_RE = re.compile(
+    r"\\noindent \\zh\{公理审计（\}Lean \\texttt\{collectAxioms\}\\zh\{）：\}"
+    r"(?:\\texttt\{([^}]*)\}|\\text\{\(none\)\})"
+)
+_STANDARD_AXIOMS = frozenset({"propext, Classical.choice, Quot.sound", ""})
 
 
 def chain() -> tuple[StageSpec, ...]:
@@ -311,6 +327,21 @@ def audit_formalization(root: Path | str | None = None) -> dict[str, Any]:
     checks["latex_document_complete"] = latex_closed
     if not latex_closed:
         failed.append("latex_document_incomplete")
+
+    axiom_entries = _AXIOM_AUDIT_RE.findall(latex_text)
+    nonstandard_axioms = sorted(
+        {entry for entry in axiom_entries if entry not in _STANDARD_AXIOMS}
+    )
+    axioms_ok = (
+        len(axiom_entries) == len(required) and not nonstandard_axioms
+    )
+    checks["latex_axioms_standard_and_complete"] = axioms_ok
+    if len(axiom_entries) != len(required):
+        failed.append(
+            f"latex_axiom_audit_count_mismatch:{len(axiom_entries)}!={len(required)}"
+        )
+    for entry in nonstandard_axioms:
+        failed.append(f"nonstandard_latex_axiom:{entry}")
 
     source_checked = root is not None
     if root is not None:

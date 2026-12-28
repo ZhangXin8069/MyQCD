@@ -8,6 +8,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -17,22 +18,30 @@ open scoped Matrix
 open MeasureTheory intervalIntegral
 
 /-!
-# 格点 QCD 推导链：组态 → 场强张量 / 传播子 → 2pt → 有效质量 → 3pt → 裸矩阵元
+# 格点 QCD 形式化推导链：有限维模型与严格证明
 
 本文件是 MyQCD 的 Lean 4 正式形式化入口（由 `myqcd.formalization` 暴露）：
 
-1. **组态 → 场强张量**：`GaugeConfig`/`GaugeMap`，有符号路径乘积 `pathProd`，
-   plaquette、四路径 Clover 项 `cloverTerm` 与反对称场强张量 `fieldStrength`；
-   证明路径端点变换、规范协变、反对称性以及场强/Wilson 圈迹的规范不变性。
-2. **组态 → 传播子**：`Propagator D` 为 Dirac 算符矩阵 `D` 的双侧逆，证明唯一性、
-   `D (S η) = η`、`γ5 D γ5 = Dᴴ → γ5 S γ5 = Sᴴ` 及传播子两点迹的定义无关性。
-3. **中间量 → 2pt → 有效质量**：单态/两态谱表示、夸克与 Wilson 圈两点函数，
-   有效质量 `m_eff(t) = -(1/δt) log(C(t+δt)/C(t))`；证明单态精确等于能量、
-   振幅缩放不变与两态激发态振幅为零的基态恢复。
-4. **3pt（连通图与非连通图）→ 裸矩阵元**：定义介子连通/非连通三点函数的 Wick
-   收缩与总分解，证明非连通项因子化为闭合夸克环迹乘两点迹、环迹为零时非连通项
-   消失；以比值法定义裸矩阵元，证明公共因子相消、单态谱表示与两态基态极限下
-   精确提取裸矩阵元，并形式化双态拟合跃迁项与胶子非连通真空减除恒等式。
+1. **组态 → 场强张量**：`GaugeConfig`/`GaugeMap`（显式双侧逆的复矩阵链接），
+   有符号路径乘积 `pathProd`，plaquette、四路径 Clover 项 `cloverTerm` 与反对称
+   场强张量 `fieldStrength`；证明路径端点变换、规范协变、反对称性与迹不变。
+2. **组态 → 传播子**：将传播子定义为 Dirac 算符矩阵的双侧逆，证明唯一性、
+   `D (S η) = η`、`γ5 D γ5 = Dᴴ → γ5 S γ5 = Sᴴ`、两点迹定义无关性，并用 Mathlib
+   非奇异逆证明 `Nonempty (Propagator D) ↔ D.det ≠ 0` 且 `S = D⁻¹`。
+3. **有限维谱模型 → 2pt/3pt → 有效质量**：定义有限维对角虚时演化矩阵，严格展开
+   2pt 与 3pt 矩阵元的谱分解，并证明两态实谱形式是 2×2 对角能谱矩阵模型的具体
+   实例；再证明单态/两态有效质量性质。
+4. **3pt 矩阵迹模型 → 裸矩阵元**：以矩阵迹显式定义连通/非连通三点函数（有限
+   矩阵 Wick 收缩模型，**不是**从 Grassmann 路径积分推导 Wick 定理），证明闭合
+   夸克环迹为零时非连通项消失，以及比值法在单态/两态基态因子化下提取裸矩阵元。
+5. **顺序源与重子/核子 3pt（有限矩阵模型）**：顺序传播子 `Σ = S Γ S` 的辅助
+   Dirac 方程与唯一性、重子蒸馏迹循环性、两 `u` 夸克交换反号、三色 Levi-Civita
+   反对称/循环/归一化与行列式变换、三夸克颜色单态收缩的交换与 Pauli 消失，以及
+   正宇称/手征投影算符的幂等、分解与正交性。
+6. **有限系综、有限群、连续外推与积分代理**：有限样本平均与协方差恒等式、
+   `ZMod 3` 与任意有限群 Haar 平均、`O(a²)` 外推 `Tendsto` 极限、一维高斯积分、
+   一维标量蝌蚪积分及有限截断极限、实区间 Feynman 参数恒等式。这些是显式有限
+   代理，不是完整 QCD 连续极限、非微扰矩阵元、四维圈积分或 SU(3) Haar 路径积分。
 
 来源（`refer/` 本地只读文档与 PyQCD 代码，详见 `myqcd/formalization/README.md`）：
 - `refer/git-rep/PyQCD/refer/docs/格点QCD中的场强张量.tex:99-165`
@@ -41,12 +50,18 @@ open MeasureTheory intervalIntegral
 - `refer/git-rep/PyQCD/refer/docs/格点QCD中的关联函数.tex:45-90,107-135`
 - `refer/git-rep/PyQCD/refer/docs/格点QCD中的3pt构造.tex:164-249,380-417`
 - `refer/git-rep/PyQCD/refer/docs/格点QCD中的连通图与非连通图.tex:161-225`
+- `refer/git-rep/PyQCD/refer/docs/格点QCD中的3pt构造.tex:225-240,266-315,322-365`
+- `refer/git-rep/PyQCD/refer/docs/格点QCD蒸馏方法解析.tex:154-228`
+- `refer/git-rep/PyQCD/refer/docs/格点QCD中的维克收缩与傅里叶变换.tex:74-94`
+- `refer/git-rep/PyQCD/refer/docs/胶子PDF连续极限.tex:204-211`
 - `refer/git-rep/PyQCD/pyqcd/operator/_gluon_ope.py:929-1035`
-- `refer/git-rep/PyQCD/pyqcd/analysis/_analyse.py:797-858`
+- `refer/git-rep/PyQCD/pyqcd/analysis/_analyse.py:91-162,797-858`
 
-边界：这是有限维复矩阵代数与谱模型层面的精确证明，不替代真实系综、非微扰
-矩阵元、连续极限或完整圈积分验证。文件末尾的 `#latex_export` 会读取 Lean 环境
-生成同目录 `lattice_chain.tex`（定理陈述与公理审计自动导出）。
+边界：这是有限维复矩阵代数、有限和、实分析与显式有限样本/有限群模型的精确
+证明；Wick 收缩迹公式、蒸馏迹、有限群平均与一维/截断积分均作为显式模型或代理，
+不声称完成 Grassmann 路径积分、真实系综、非微扰 QCD 矩阵元、连续极限或四维完整
+圈积分的形式化。文件末尾的 `#latex_export` 读取 Lean 环境生成同目录
+`lattice_chain.tex`（定理陈述与公理审计自动导出）。
 -/
 
 namespace LatticeChain
@@ -364,7 +379,195 @@ theorem propagatorTwoPointTrace_unique {D : Matrix (Fin N) (Fin N) ℂ}
   unfold propagatorTwoPointTrace
   rw [propagator_unique P₁ P₂]
 
+/-- 由非零行列式构造 Dirac 矩阵的传播子（使用 Mathlib 的 `D⁻¹`）。 -/
+noncomputable def propagatorOfDetNeZero {D : Matrix (Fin N) (Fin N) ℂ}
+    (hD : D.det ≠ 0) : Propagator D where
+  S := D⁻¹
+  left_inv := by
+    have hu : IsUnit D.det := isUnit_iff_ne_zero.mpr hD
+    exact Matrix.nonsing_inv_mul D hu
+  right_inv := by
+    have hu : IsUnit D.det := isUnit_iff_ne_zero.mpr hD
+    exact Matrix.mul_nonsing_inv D hu
+
+/-- 若 `D` 存在双侧逆传播子，则 `D` 的行列式非零。 -/
+theorem propagator_det_ne_zero {D : Matrix (Fin N) (Fin N) ℂ}
+    (P : Propagator D) : D.det ≠ 0 :=
+  Matrix.det_ne_zero_of_right_inverse P.right_inv
+
+/-- 传播子存在当且仅当 Dirac 矩阵行列式非零。 -/
+theorem propagator_nonempty_iff_det_ne_zero {D : Matrix (Fin N) (Fin N) ℂ} :
+    Nonempty (Propagator D) ↔ D.det ≠ 0 := by
+  constructor
+  · intro h
+    obtain ⟨P⟩ := h
+    exact propagator_det_ne_zero P
+  · intro h
+    exact ⟨propagatorOfDetNeZero h⟩
+
+/-- 任意传播子的 `S` 都等于 Mathlib 规范的非奇异逆 `D⁻¹`。 -/
+theorem propagator_eq_nonsing_inv {D : Matrix (Fin N) (Fin N) ℂ}
+    (P : Propagator D) : P.S = D⁻¹ := by
+  have hD : IsUnit D.det := isUnit_iff_ne_zero.mpr (propagator_det_ne_zero P)
+  calc
+    P.S = 1 * P.S := by rw [Matrix.one_mul]
+    _ = (D⁻¹ * D) * P.S := by rw [Matrix.nonsing_inv_mul D hD]
+    _ = D⁻¹ * (D * P.S) := by rw [Matrix.mul_assoc]
+    _ = D⁻¹ * 1 := by rw [P.right_inv]
+    _ = D⁻¹ := by rw [Matrix.mul_one]
+
 end Propagator
+
+section SpectralMatrixModel
+
+/-- 实指数提升到复数，用于有限能谱演化矩阵。 -/
+noncomputable def realExpC (x : ℝ) : ℂ := (Real.exp x : ℂ)
+
+/-- 实指数加法性质在复数中的提升。 -/
+theorem realExpC_add (x y : ℝ) : realExpC (x + y) = realExpC x * realExpC y := by
+  unfold realExpC
+  rw [Real.exp_add]
+  norm_num
+
+/-- 有限能谱指标：`none` 为基态，`some i` 为激发态。 -/
+abbrev StateIndex (n : ℕ) := Option (Fin n)
+
+/-- 对角虚时演化矩阵 `diag(e^{-E_k t})`。 -/
+noncomputable def spectralEvolution (n : ℕ) (E : StateIndex n → ℝ) (t : ℕ) :
+    Matrix (StateIndex n) (StateIndex n) ℂ :=
+  Matrix.diagonal (fun k => realExpC (-(E k) * (t : ℝ)))
+
+/-- 有限维对角能谱模型中的两点矩阵元
+`⟨0|O(t) O†(0)|0⟩`（以 `none` 分量表示源/汇真空指标）。 -/
+noncomputable def twoPointMatrix (n : ℕ) (E : StateIndex n → ℝ)
+    (O : Matrix (StateIndex n) (StateIndex n) ℂ) (t : ℕ) : ℂ :=
+  (Matrix.conjTranspose O * spectralEvolution n E t * O) none none
+
+/-- 有限维对角能谱模型中的三点矩阵元。 -/
+noncomputable def threePointMatrix (n : ℕ) (E : StateIndex n → ℝ)
+    (Osnk J Osrc : Matrix (StateIndex n) (StateIndex n) ℂ)
+    (t_sep τ : ℕ) : ℂ :=
+  (Matrix.conjTranspose Osnk * spectralEvolution n E (t_sep - τ) * J *
+    spectralEvolution n E τ * Osrc) none none
+
+/-- 从有限维对角能谱与演化矩阵严格展开两点谱分解：
+`C₂(t) = ∑_k <0|O|k><k|O†|0> e^{-E_k t}`。 -/
+theorem twoPointMatrix_eq_spectral (n : ℕ) (E : StateIndex n → ℝ)
+    (O : Matrix (StateIndex n) (StateIndex n) ℂ) (t : ℕ) :
+    twoPointMatrix n E O t =
+      ∑ k : StateIndex n,
+        (star (O k none) * O k none) * realExpC (-(E k) * (t : ℝ)) := by
+  unfold twoPointMatrix
+  simp only [Matrix.mul_apply, spectralEvolution, Matrix.diagonal_apply,
+    Matrix.conjTranspose_apply]
+  simp [mul_left_comm, mul_comm]
+
+/-- 从有限维对角能谱与演化矩阵严格展开三点四态谱分解。 -/
+theorem threePointMatrix_eq_spectral (n : ℕ) (E : StateIndex n → ℝ)
+    (Osnk J Osrc : Matrix (StateIndex n) (StateIndex n) ℂ)
+    (t_sep τ : ℕ) :
+    threePointMatrix n E Osnk J Osrc t_sep τ =
+      ∑ i : StateIndex n, ∑ j : StateIndex n,
+        star (Osnk i none) * realExpC (-(E i) * ((t_sep - τ : ℕ) : ℝ)) *
+          J i j * realExpC (-(E j) * (τ : ℝ)) * Osrc j none := by
+  unfold threePointMatrix
+  have hU2 : ∀ i j : StateIndex n,
+      (spectralEvolution n E τ * Osrc) i j =
+        realExpC (-(E i) * (τ : ℝ)) * Osrc i j := by
+    intro i j
+    rw [spectralEvolution, Matrix.diagonal_mul]
+  have hU1 : ∀ i j : StateIndex n,
+      (spectralEvolution n E (t_sep - τ) *
+          (J * (spectralEvolution n E τ * Osrc))) i j =
+        realExpC (-(E i) * ((t_sep - τ : ℕ) : ℝ)) *
+          ∑ k : StateIndex n, J i k * (realExpC (-(E k) * (τ : ℝ)) * Osrc k j) := by
+    intro i j
+    rw [spectralEvolution, Matrix.diagonal_mul]
+    congr 1
+    simp only [Matrix.mul_apply, hU2]
+  rw [show Matrix.conjTranspose Osnk * spectralEvolution n E (t_sep - τ) * J *
+        spectralEvolution n E τ * Osrc =
+      Matrix.conjTranspose Osnk * (spectralEvolution n E (t_sep - τ) *
+        (J * (spectralEvolution n E τ * Osrc))) by
+        simp only [Matrix.mul_assoc]]
+  rw [Matrix.mul_apply]
+  simp only [Matrix.conjTranspose_apply, hU1, Finset.mul_sum]
+  refine Finset.sum_congr rfl ?_
+  intro i _
+  refine Finset.sum_congr rfl ?_
+  intro j _
+  ring
+
+/-- 两态能谱。 -/
+noncomputable def twoStateEnergy (E₀ E₁ : ℝ) : StateIndex 1 → ℝ
+  | none => E₀
+  | some _ => E₁
+
+/-- 只作用于真空列的源/汇算符矩阵模型。 -/
+noncomputable def sourceOperator (a₀ a₁ : ℂ) : Matrix (StateIndex 1) (StateIndex 1) ℂ :=
+  fun i j => if j = none then (if i = none then a₀ else a₁) else 0
+
+/-- 两态之间的流插入矩阵 `J_{ij}`。 -/
+noncomputable def transitionOperator (M₀₀ M₁₁ M₁₀ M₀₁ : ℂ) :
+    Matrix (StateIndex 1) (StateIndex 1) ℂ :=
+  fun i j =>
+    match i, j with
+    | none, none => M₀₀
+    | some _, some _ => M₁₁
+    | some _, none => M₁₀
+    | none, some _ => M₀₁
+
+/-- 两态矩阵模型的两点关联（复形式）。 -/
+noncomputable def twoPointTwoStateComplex (A₀ A₁ E₀ E₁ : ℝ) (t : ℕ) : ℂ :=
+  (A₀ : ℂ) ^ 2 * realExpC (-(E₀) * (t : ℝ))
+    + (A₁ : ℂ) ^ 2 * realExpC (-(E₁) * (t : ℝ))
+
+/-- 两态矩阵模型的三点关联（复形式）。 -/
+noncomputable def threePointTwoStateComplex
+    (A₀ A₁ E₀ E₁ M₀₀ M₁₁ M₁₀ M₀₁ : ℝ) (t_sep τ : ℕ) : ℂ :=
+  (A₀ : ℂ) ^ 2 * (M₀₀ : ℂ) * realExpC (-(E₀) * (t_sep : ℝ))
+    + (A₁ : ℂ) ^ 2 * (M₁₁ : ℂ) * realExpC (-(E₁) * (t_sep : ℝ))
+    + (A₁ : ℂ) * (A₀ : ℂ) * (M₁₀ : ℂ) *
+        (realExpC (-(E₁) * ((t_sep - τ : ℕ) : ℝ)) * realExpC (-(E₀) * (τ : ℝ)))
+    + (A₀ : ℂ) * (A₁ : ℂ) * (M₀₁ : ℂ) *
+        (realExpC (-(E₀) * ((t_sep - τ : ℕ) : ℝ)) * realExpC (-(E₁) * (τ : ℝ)))
+
+/-- 两态矩阵模型的两点谱分解恒等式。 -/
+theorem twoPointMatrix_twoState (A₀ A₁ E₀ E₁ : ℝ) (t : ℕ) :
+    twoPointMatrix 1 (twoStateEnergy E₀ E₁)
+      (sourceOperator (A₀ : ℂ) (A₁ : ℂ)) t =
+    twoPointTwoStateComplex A₀ A₁ E₀ E₁ t := by
+  rw [twoPointMatrix_eq_spectral]
+  simp [twoStateEnergy, sourceOperator, twoPointTwoStateComplex,
+    StateIndex, Fintype.sum_option]
+  ring
+
+/-- 两态矩阵模型的三点四态谱分解恒等式（要求 `τ ≤ t_sep`）。 -/
+theorem threePointMatrix_twoState
+    (A₀ A₁ E₀ E₁ M₀₀ M₁₁ M₁₀ M₀₁ : ℝ) (t_sep τ : ℕ) (hτ : τ ≤ t_sep) :
+    threePointMatrix 1 (twoStateEnergy E₀ E₁)
+      (sourceOperator (A₀ : ℂ) (A₁ : ℂ))
+      (transitionOperator (M₀₀ : ℂ) (M₁₁ : ℂ) (M₁₀ : ℂ) (M₀₁ : ℂ))
+      (sourceOperator (A₀ : ℂ) (A₁ : ℂ)) t_sep τ =
+    threePointTwoStateComplex A₀ A₁ E₀ E₁ M₀₀ M₁₁ M₁₀ M₀₁ t_sep τ := by
+  rw [threePointMatrix_eq_spectral]
+  simp [twoStateEnergy, sourceOperator, transitionOperator, threePointTwoStateComplex,
+    StateIndex, Fintype.sum_option]
+  have hcast : ((t_sep - τ : ℕ) : ℝ) = (t_sep : ℝ) - (τ : ℝ) := Nat.cast_sub hτ
+  have h0 : realExpC (-(E₀ * ((t_sep - τ : ℕ) : ℝ))) * realExpC (-(E₀ * (τ : ℝ)))
+      = realExpC (-(E₀ * (t_sep : ℝ))) := by
+    rw [← realExpC_add, hcast]
+    congr 1
+    ring
+  have h1 : realExpC (-(E₁ * ((t_sep - τ : ℕ) : ℝ))) * realExpC (-(E₁ * (τ : ℝ)))
+      = realExpC (-(E₁ * (t_sep : ℝ))) := by
+    rw [← realExpC_add, hcast]
+    congr 1
+    ring
+  rw [← h0, ← h1]
+  ring
+
+end SpectralMatrixModel
 
 /-- 单态谱表示的关联函数 `C(t) = A e^{-E t}`。 -/
 noncomputable def spectralCorrelator (A E : ℝ) (t : ℕ) : ℝ :=
@@ -457,22 +660,11 @@ noncomputable def disconnectedThreePoint
     (Γsrc ΓJ Γsnk Mττ Msep0 M0sep : Matrix (Fin N) (Fin N) ℂ) : ℂ :=
   quarkLoopTrace ΓJ Mττ * threePointTwoPointTrace Γsrc Γsnk Msep0 M0sep
 
-theorem disconnectedThreePoint_factorized
-    (Γsrc ΓJ Γsnk Mττ Msep0 M0sep : Matrix (Fin N) (Fin N) ℂ) :
-    disconnectedThreePoint Γsrc ΓJ Γsnk Mττ Msep0 M0sep
-      = quarkLoopTrace ΓJ Mττ * threePointTwoPointTrace Γsrc Γsnk Msep0 M0sep := rfl
-
-/-- 连通 + 非连通总三点函数。 -/
+/-- 连通 + 非连通总三点函数（定义性求和，不作为独立定理计入）。 -/
 noncomputable def threePointTotal
     (Γsrc ΓJ Γsnk Msnkτ Mτ0 M0snk Mττ Msep0 M0sep : Matrix (Fin N) (Fin N) ℂ) : ℂ :=
   connectedThreePoint Γsrc ΓJ Γsnk Msnkτ Mτ0 M0snk
     + disconnectedThreePoint Γsrc ΓJ Γsnk Mττ Msep0 M0sep
-
-theorem threePoint_total_decomposition
-    (Γsrc ΓJ Γsnk Msnkτ Mτ0 M0snk Mττ Msep0 M0sep : Matrix (Fin N) (Fin N) ℂ) :
-    threePointTotal Γsrc ΓJ Γsnk Msnkτ Mτ0 M0snk Mττ Msep0 M0sep
-      = connectedThreePoint Γsrc ΓJ Γsnk Msnkτ Mτ0 M0snk
-        + disconnectedThreePoint Γsrc ΓJ Γsnk Mττ Msep0 M0sep := rfl
 
 /-- 同位旋单态/矢量对称性下，若闭合夸克环迹为零，则非连通贡献为零。 -/
 theorem disconnectedThreePoint_zero_of_loop_zero
@@ -533,6 +725,23 @@ noncomputable def threePointTwoState
 noncomputable def twoPointTwoState (A₀ A₁ E₀ E₁ : ℝ) (t : ℕ) : ℝ :=
   A₀ ^ 2 * Real.exp (-E₀ * (t : ℝ)) + A₁ ^ 2 * Real.exp (-E₁ * (t : ℝ))
 
+/-- 已定义的两态实谱形式与矩阵模型复形式的对应。 -/
+theorem twoPointTwoState_eq_matrix (A₀ A₁ E₀ E₁ : ℝ) (t : ℕ) :
+    ((twoPointTwoState A₀ A₁ E₀ E₁ t : ℝ) : ℂ) =
+      twoPointTwoStateComplex A₀ A₁ E₀ E₁ t := by
+  unfold twoPointTwoState twoPointTwoStateComplex realExpC
+  push_cast
+  ring
+
+/-- 已定义的两态三点实谱形式与矩阵模型复形式的对应。 -/
+theorem threePointTwoState_eq_matrix
+    (A₀ A₁ E₀ E₁ M₀₀ M₁₁ M₁₀ M₀₁ : ℝ) (t_sep τ : ℕ) :
+    ((threePointTwoState A₀ A₁ E₀ E₁ M₀₀ M₁₁ M₁₀ M₀₁ t_sep τ : ℝ) : ℂ) =
+      threePointTwoStateComplex A₀ A₁ E₀ E₁ M₀₀ M₁₁ M₁₀ M₀₁ t_sep τ := by
+  unfold threePointTwoState threePointTwoStateComplex realExpC
+  push_cast
+  ring
+
 /-- 激发态振幅为零时，三点/两点比值精确给出基态裸矩阵元 `M₀₀`。 -/
 theorem bareMatrixElement_twoState_ground
     (A₀ E₀ E₁ M₀₀ M₁₁ M₁₀ M₀₁ : ℝ) (hA₀ : 0 < A₀)
@@ -551,26 +760,6 @@ theorem bareMatrixElement_twoState_ground
   have hA2 : A₀ ^ 2 ≠ 0 := pow_ne_zero 2 hAne
   unfold bareMatrixElementReal
   field_simp [hA2, Real.exp_ne_zero]
-
-/-- 双态拟合的跃迁项解析形式（文档 eq:two_state_simple）。 -/
-noncomputable def twoStateRatio (c₀ c₁ ΔE : ℝ) (t_sep τ : ℕ) : ℝ :=
-  c₀ + c₁ * (Real.exp (-ΔE * ((t_sep - τ : ℕ) : ℝ)) + Real.exp (-ΔE * (τ : ℝ)))
-
-/-- 无激发态污染（`c₁ = 0`）时，双态拟合比值退化为裸矩阵元 `c₀`。 -/
-theorem twoStateRatio_no_excited (c₀ ΔE : ℝ) (t_sep τ : ℕ) :
-    twoStateRatio c₀ 0 ΔE t_sep τ = c₀ := by
-  simp [twoStateRatio]
-
-/-- 胶子非连通三点函数的单组态真空减除（文档 eq:gluon_disconnected）。 -/
-noncomputable def vacuumSubtractedProduct (O C Omean Cmean : ℝ) : ℝ :=
-  (O - Omean) * (C - Cmean)
-
-/-- 真空减除乘积展开：扣除流与两点函数各自真空期望值后的交叉项。 -/
-theorem vacuumSubtractedProduct_expand (O C Omean Cmean : ℝ) :
-    vacuumSubtractedProduct O C Omean Cmean
-      = O * C - O * Cmean - Omean * C + Omean * Cmean := by
-  unfold vacuumSubtractedProduct
-  ring
 
 end ThreePoint
 
@@ -1194,6 +1383,16 @@ partial def latexConstName (n : Name) : String :=
   | "LatticeChain.twoStateCorrelator" => "\\twoStateCorr"
   | "LatticeChain.quarkTwoPoint" => "\\quarkTwoPoint"
   | "LatticeChain.wilsonLoopTwoPoint" => "\\wilsonTwoPoint"
+  | "LatticeChain.StateIndex" => "\\StateIndex"
+  | "LatticeChain.realExpC" => "\\realExpC"
+  | "LatticeChain.spectralEvolution" => "\\spectralEvolution"
+  | "LatticeChain.twoPointMatrix" => "\\twoPointMatrix"
+  | "LatticeChain.threePointMatrix" => "\\threePointMatrix"
+  | "LatticeChain.twoStateEnergy" => "\\twoStateEnergy"
+  | "LatticeChain.sourceOperator" => "\\sourceOperator"
+  | "LatticeChain.transitionOperator" => "\\transitionOperator"
+  | "LatticeChain.twoPointTwoStateComplex" => "\\twoPointTwoStateComplex"
+  | "LatticeChain.threePointTwoStateComplex" => "\\threePointTwoStateComplex"
   | "LatticeChain.connectedThreePoint" => "\\connectedThreePoint"
   | "LatticeChain.quarkLoopTrace" => "\\quarkLoopTrace"
   | "LatticeChain.threePointTwoPointTrace" => "\\threePointTwoPointTrace"
@@ -1552,11 +1751,106 @@ partial def appToLatex (locals : List String) (e : Expr) : String :=
             | f => "\\int_{" ++ a ++ "}^{" ++ b ++ "} " ++ exprToLatex locals f
           else latexConstName n
       | "Filter.atTop" => "+\\infty"
+      | "LatticeChain.StateIndex" =>
+          if args.size >= 1 then
+            "\\StateIndex(" ++ exprToLatex locals (arg 1) ++ ")"
+          else "\\StateIndex"
+      | "LatticeChain.realExpC" =>
+          if args.size >= 1 then
+            "\\realExpC(" ++ exprToLatex locals (arg 1) ++ ")"
+          else "\\realExpC"
+      | "LatticeChain.spectralEvolution" =>
+          if args.size >= 3 then
+            "\\spectralEvolution(" ++ exprToLatex locals (arg 3) ++ ","
+              ++ exprToLatex locals (arg 2) ++ "," ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.twoPointMatrix" =>
+          if args.size >= 4 then
+            "\\twoPointMatrix(" ++ exprToLatex locals (arg 4) ++ ","
+              ++ exprToLatex locals (arg 3) ++ "," ++ exprToLatex locals (arg 2)
+              ++ "," ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.threePointMatrix" =>
+          if args.size >= 7 then
+            "\\threePointMatrix(" ++ exprToLatex locals (arg 7) ++ ","
+              ++ exprToLatex locals (arg 6) ++ "," ++ exprToLatex locals (arg 5)
+              ++ "," ++ exprToLatex locals (arg 4) ++ "," ++ exprToLatex locals (arg 3)
+              ++ "," ++ exprToLatex locals (arg 2) ++ "," ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.twoStateEnergy" =>
+          if args.size >= 2 then
+            "\\twoStateEnergy(" ++ exprToLatex locals (arg 2) ++ ","
+              ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.sourceOperator" =>
+          if args.size >= 2 then
+            "\\sourceOperator(" ++ exprToLatex locals (arg 2) ++ ","
+              ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.transitionOperator" =>
+          if args.size >= 4 then
+            "\\transitionOperator(" ++ exprToLatex locals (arg 4) ++ ","
+              ++ exprToLatex locals (arg 3) ++ "," ++ exprToLatex locals (arg 2)
+              ++ "," ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.twoPointTwoStateComplex" =>
+          if args.size >= 5 then
+            "\\twoPointTwoStateComplex(" ++ exprToLatex locals (arg 5) ++ ","
+              ++ exprToLatex locals (arg 4) ++ "," ++ exprToLatex locals (arg 3)
+              ++ "," ++ exprToLatex locals (arg 2) ++ "," ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.threePointTwoStateComplex" =>
+          if args.size >= 10 then
+            "\\threePointTwoStateComplex(" ++ exprToLatex locals (arg 10) ++ ","
+              ++ exprToLatex locals (arg 9) ++ "," ++ exprToLatex locals (arg 8)
+              ++ "," ++ exprToLatex locals (arg 7) ++ "," ++ exprToLatex locals (arg 6)
+              ++ "," ++ exprToLatex locals (arg 5) ++ "," ++ exprToLatex locals (arg 4)
+              ++ "," ++ exprToLatex locals (arg 3) ++ "," ++ exprToLatex locals (arg 2)
+              ++ "," ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "Star.star" =>
+          if args.size >= 1 then
+            "\\overline{" ++ exprToLatex locals (arg 1) ++ "}"
+          else "\\overline{\\cdot}"
+      | "Complex.ofReal" =>
+          if args.size >= 1 then
+            "\\operatorname{ofReal}(" ++ exprToLatex locals (arg 1) ++ ")"
+          else "\\operatorname{ofReal}"
+      | "Nonempty" =>
+          if args.size >= 1 then
+            "\\operatorname{Nonempty}(" ++ exprToLatex locals (arg 1) ++ ")"
+          else "\\operatorname{Nonempty}"
+      | "Iff" =>
+          if args.size >= 2 then
+            "(" ++ exprToLatex locals (arg 2) ++ " \\leftrightarrow "
+              ++ exprToLatex locals (arg 1) ++ ")"
+          else "\\leftrightarrow"
+      | "Option.none" => "\\mathrm{none}"
+      | "Option.some" =>
+          if args.size >= 1 then
+            "\\mathrm{some}(" ++ exprToLatex locals (arg 1) ++ ")"
+          else "\\mathrm{some}"
       | "Int.cast" =>
-          if args.size >= 1 then exprToLatex locals (arg 1)
+          if args.size >= 1 then
+            let x := arg 1
+            match x.getAppFn with
+            | .const nm _ =>
+                let ns := nm.toString
+                if ns == "HAdd.hAdd" || ns == "HSub.hSub" then
+                  "(" ++ exprToLatex locals x ++ ")"
+                else exprToLatex locals x
+            | _ => exprToLatex locals x
           else "\\mathrm{Int.cast}"
       | "Nat.cast" =>
-          if args.size >= 1 then exprToLatex locals (arg 1)
+          if args.size >= 1 then
+            let x := arg 1
+            match x.getAppFn with
+            | .const nm _ =>
+                let ns := nm.toString
+                if ns == "HAdd.hAdd" || ns == "HSub.hSub" then
+                  "(" ++ exprToLatex locals x ++ ")"
+                else exprToLatex locals x
+            | _ => exprToLatex locals x
           else "\\mathrm{Nat.cast}"
       | "Matrix.det" =>
           if args.size >= 1 then
@@ -1762,17 +2056,20 @@ elab "#latex_export" : command => do
         `fieldStrength_trace_gauge_invariant, `wilsonLoop_trace_gauge_invariant]),
       ("Configuration to propagator",
        [`propagator_unique, `propagator_solves_dirac_equation,
-        `propagator_gamma5_hermiticity, `propagatorTwoPointTrace_unique]),
-      ("Two-point correlators and effective mass",
-       [`effectiveMass_const_mul, `effectiveMass_spectral,
+        `propagator_gamma5_hermiticity, `propagatorTwoPointTrace_unique,
+        `propagator_det_ne_zero, `propagator_nonempty_iff_det_ne_zero,
+        `propagator_eq_nonsing_inv]),
+      ("Finite-dimensional spectral model and two-point effective mass",
+       [`realExpC_add, `twoPointMatrix_eq_spectral, `threePointMatrix_eq_spectral,
+        `twoPointMatrix_twoState, `threePointMatrix_twoState,
+        `twoPointTwoState_eq_matrix, `threePointTwoState_eq_matrix,
+        `effectiveMass_const_mul, `effectiveMass_spectral,
         `effectiveMass_twoState_ground, `quarkTwoPoint_effectiveMass,
         `wilsonLoop_effectiveMass]),
       ("Three-point functions, connected and disconnected diagrams, and bare matrix elements",
-       [`disconnectedThreePoint_factorized, `threePoint_total_decomposition,
-        `disconnectedThreePoint_zero_of_loop_zero, `bareMatrixElement_scale,
+       [`disconnectedThreePoint_zero_of_loop_zero, `bareMatrixElement_scale,
         `bareMatrixElement_factorized, `bareMatrixElement_spectral_single,
-        `bareMatrixElement_twoState_ground, `twoStateRatio_no_excited,
-        `vacuumSubtractedProduct_expand]),
+        `bareMatrixElement_twoState_ground]),
       ("Sequential source, baryon/nucleon three-point, and finite color antisymmetry",
        [`sequentialPropagator_left_dirac, `sequentialPropagator_right_dirac,
         `sequentialPropagator_unique, `connectedThreePoint_eq_sequential,
@@ -1870,6 +2167,16 @@ elab "#latex_export" : command => do
     ++ "\\newcommand{\\haarAvg}{\\operatorname{Haar}}\n"
     ++ "\\newcommand{\\continuumExtrap}{\\operatorname{Cont}}\n"
     ++ "\\newcommand{\\renormME}{M^{R}}\n"
+    ++ "\\newcommand{\\StateIndex}{\\mathrm{State}}\n"
+    ++ "\\newcommand{\\realExpC}{\\operatorname{ReExp}}\n"
+    ++ "\\newcommand{\\spectralEvolution}{\\mathcal{U}}\n"
+    ++ "\\newcommand{\\twoPointMatrix}{C^{(2)}_{\\mathrm{mat}}}\n"
+    ++ "\\newcommand{\\threePointMatrix}{C^{(3)}_{\\mathrm{mat}}}\n"
+    ++ "\\newcommand{\\twoStateEnergy}{E^{\\mathrm{2st}}}\n"
+    ++ "\\newcommand{\\sourceOperator}{\\mathcal{O}_{\\mathrm{op}}}\n"
+    ++ "\\newcommand{\\transitionOperator}{\\mathcal{J}_{\\mathrm{op}}}\n"
+    ++ "\\newcommand{\\twoPointTwoStateComplex}{C^{(2),\\mathbb{C}}_{2\\mathrm{st}}}\n"
+    ++ "\\newcommand{\\threePointTwoStateComplex}{C^{(3),\\mathbb{C}}_{2\\mathrm{st}}}\n"
     ++ "\\newcommand{\\tr}{\\operatorname{tr}}\n"
     ++ "\\title{Lattice QCD Derivation Chain: Lean 4 Formalization}\n"
     ++ "\\date{Generated by Lean from \\texttt{" ++ displayName.replace "_" "\\_" ++ "}}\n"

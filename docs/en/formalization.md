@@ -7,18 +7,22 @@ derivation chain:
    configuration, signed path product, plaquette, four-path Clover term,
    antisymmetric field strength, gauge covariance and trace invariance.
 2. **Configuration → propagator**: the quark propagator as the two-sided
-   inverse of the Dirac matrix, uniqueness, source equation, γ5-Hermiticity
-   and well-definedness of the propagator two-point trace.
-3. **Intermediate quantities → two-point → effective mass**: single- and
-   two-state spectral forms for quark and Wilson-loop correlators, amplitude
-   scaling invariance and exact single-state effective mass
+   inverse of the Dirac matrix, uniqueness, source equation, γ5-Hermiticity,
+   well-definedness of the propagator two-point trace, and a Mathlib
+   nonsingular-inverse proof that a propagator exists iff $\det D\ne 0$,
+   with $S=D^{-1}$.
+3. **Finite-dimensional spectral model → two-point/three-point → effective
+   mass**: strict spectral expansion of two- and three-point matrix elements
+   from a finite diagonal Euclidean evolution matrix, the two-state real
+   spectral form as an explicit matrix-model instance, amplitude scaling
+   invariance and exact single-state effective mass
    $m_{\mathrm{eff}}(t)=E$.
-4. **Three-point functions (connected and disconnected diagrams) → bare
-   matrix elements**: meson connected/disconnected Wick contractions and their
-   total decomposition, disconnected factorization and vanishing for a zero
-   quark-loop trace, ratio-method bare matrix element extraction, common-factor
-   cancellation, exact single- and two-state ground-state extraction, the
-   two-state fit transition term and the vacuum-subtraction identity.
+4. **Three-point matrix-trace model (connected/disconnected) → bare matrix
+   elements**: explicit finite-matrix trace definitions (a finite-matrix Wick
+   contraction model, not a derivation of the Grassmann Wick theorem),
+   vanishing of the disconnected term when the closed quark-loop trace is
+   zero, ratio-method bare matrix element extraction, common-factor
+   cancellation and exact single-/two-state ground-state extraction.
 5. **Sequential source and baryon/nucleon three-point**: left/right auxiliary
    Dirac equations, uniqueness and connected three-point trace equivalence for
    the finite-matrix sequential propagator `Σ = S Γ S`; distillation
@@ -43,6 +47,23 @@ derivation chain:
    the real-interval Feynman parameter identity
    $\int_0^1 dt\,(tA+(1-t)B)^{-2}=1/(AB)$.
 
+## Proof strength and boundaries
+
+- Proved finite-dimensional propositions include gauge-link covariance and
+  trace invariance, propagator existence/determinant characterization, strict
+  spectral expansions of finite diagonal-evolution 2pt/3pt matrix elements,
+  effective-mass limits, color Levi-Civita and three-quark color contractions,
+  projector algebra, finite-sample covariance, finite-group Haar averaging,
+  one-dimensional Gaussian/tadpole/finite-cutoff integrals and the
+  real-interval Feynman parameter identity.
+- The connected/disconnected 3pt trace formulas, baryon distillation traces
+  and sequential-source traces are explicit **finite-matrix model
+  definitions**; they are not derived from a Grassmann path-integral Wick
+  theorem and do not cover the full spin-color-spacetime contraction.
+- Definition-only `rfl` statements (e.g. disconnected factorization and total
+  decomposition) and duplicate scalar identities were removed from the
+  theorem inventory.
+
 ## Reproduce
 
 ```python
@@ -51,7 +72,7 @@ from myqcd import formalization
 report = formalization.audit_formalization()
 assert report["status"] == "verified"
 assert report["stage_count"] == 6
-assert report["theorem_count"] == 59
+assert report["theorem_count"] == 65
 assert {stage.stage_id for stage in formalization.chain()} == {
     "configuration_to_field_strength",
     "configuration_to_propagator",

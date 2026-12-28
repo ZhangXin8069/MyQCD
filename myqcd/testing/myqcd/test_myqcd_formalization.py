@@ -14,7 +14,7 @@ def test_formalization_assets_and_audit_pass() -> None:
     report = formalization.audit_formalization(ROOT)
     assert report["status"] == "verified"
     assert report["stage_count"] == 6
-    assert report["theorem_count"] == 59
+    assert report["theorem_count"] == 65
     assert report["failed_checks"] == []
     assert report["missing_sources"] == []
     assert all(report["checks"].values())
@@ -45,8 +45,20 @@ def test_formalization_chain_metadata_and_sources() -> None:
     assert "fieldStrength_antisymm" in formalization.theorem_names()
     assert "propagator_gamma5_hermiticity" in formalization.theorem_names()
     assert "effectiveMass_spectral" in formalization.theorem_names()
-    assert "disconnectedThreePoint_factorized" in formalization.theorem_names()
-    assert "bareMatrixElement_spectral_single" in formalization.theorem_names()
+    names = formalization.theorem_names()
+    assert "propagator_nonempty_iff_det_ne_zero" in names
+    assert "propagator_eq_nonsing_inv" in names
+    assert "twoPointMatrix_eq_spectral" in names
+    assert "threePointMatrix_eq_spectral" in names
+    assert "twoPointMatrix_twoState" in names
+    assert "threePointMatrix_twoState" in names
+    assert "twoPointTwoState_eq_matrix" in names
+    assert "threePointTwoState_eq_matrix" in names
+    assert "disconnectedThreePoint_factorized" not in names
+    assert "threePoint_total_decomposition" not in names
+    assert "twoStateRatio_no_excited" not in names
+    assert "vacuumSubtractedProduct_expand" not in names
+    assert "bareMatrixElement_spectral_single" in names
     assert "sequentialPropagator_unique" in formalization.theorem_names()
     assert "baryonThreePointDistillation_cyclic" in formalization.theorem_names()
     assert "epsilonColor_sum_sq" in formalization.theorem_names()
@@ -106,4 +118,4 @@ def test_formalization_cli_outputs_json(capsys) -> None:
     assert rc == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["status"] == "verified"
-    assert payload["theorem_count"] == 59
+    assert payload["theorem_count"] == 65
