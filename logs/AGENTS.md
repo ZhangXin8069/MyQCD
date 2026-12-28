@@ -369,3 +369,11 @@
 - 关键内容: 版本 0.4.0 发布 PyPI，GitLab/Gitee/GitHub 同步 ee128b2，ReadTheDocs 中英文构建完成并验证 0.4.0 页面；准备创建 stab8
 - 验证: path, size, required sections, conflict markers
 - 批次状态: complete
+## rtd-mathjax-svg-fix - final - 2026-12-28 21:08:00 +0800
+- 主任务: 修复 ReadTheDocs 公式与符号显示错误
+- 日志文件: logs/v2026122821.txt
+- 文件大小: 6992 bytes
+- 触发原因: 任务完成
+- 关键内容: 定位 jsDelivr 上 MathJax 4 CHTML 动态资源失效；切换至 cdnjs 单文件 MathJax 3 SVG 并验证线上中英文全部页面
+- 验证: path, size, required sections, conflict markers
+- 批次状态: complete

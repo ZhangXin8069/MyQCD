@@ -1,0 +1,75 @@
+[日志元数据]
+日志类型: final
+生成时间: 2026-12-28 21:08:00 +0800
+批次: rtd-mathjax-svg-fix
+主任务: 修复 ReadTheDocs 公式与符号显示错误
+触发原因: 任务完成
+摘要: 定位 jsDelivr 上 MathJax 4 CHTML 动态资源失效；切换至 cdnjs 单文件 MathJax 3 SVG 并验证线上中英文全部页面
+Git 根目录: /home/zhangxin/MyQCD
+
+## 关键日志
+### S1 — RTD 公式/符号显示错误定位
+- 目标: 修复 ReadTheDocs 中英文站点公式与符号显示异常。
+- 命令/操作: 抓取线上 HTML，检查 MathJax 脚本/资源请求，并用 Playwright + Chromium 对线上页面实测；在阻断 `cdn.jsdelivr.net` 的浏览器路由下复现：`.math` span 存在但 `mjx-container=0`，页面显示原始 `\(...\)` 与 LaTeX 命令；确认根因是 Sphinx 9/MyST 默认 MathJax 4 CHTML 从 jsDelivr 动态加载字体/子包，受限网络下整页数学不渲染。
+- 关键输出: 线上旧配置仅加载 `https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js`，符号字体与 SRE 资源均来自 jsDelivr；阻断后公式与符号全部失效。
+- 退出码: 0（诊断完成）
+- 证据与判断: 根因是外部 CDN/动态子资源依赖，不是文档 Markdown 公式语法（扫描全部页面未发现 TeX 解析错误）。
+
+### S2 — 切换到单文件 MathJax 3 SVG 并验证
+- 命令/操作: 在 `docs/en/conf.py` 与 `docs/zh/conf.py` 设置 `myst_update_mathjax = False`、`mathjax_path = "https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"`、`mathjax3_config`（显式 inline/display 分隔符与处理类）；更新 `docs/AGENTS.md`、`skills/myqcd-release/SKILL.md` 和文档契约回归断言；本地 `sphinx -W` 中英文构建；提交并推送 `025aed6`；等待 RTD en/zh 构建完成。
+- 关键输出: 本地 en/zh `sphinx -b html -W` exit=0；文档契约 84 passed；RTD `myqcd`/`myqcd-zh` 最新 build commit `025aed69803d82b6c03693282eac57e7c5be0baa`、state=finished；在阻断 jsDelivr 的真实 Chromium 中扫描中英文全部 100 个页面：`ISSUES=[]`，所有 `.math` span 均渲染为 `mjx-container` 内的 SVG，无 TeX 渲染错误；网络请求仅有 `200 https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js`。
+- 退出码: 0
+- 证据与判断: 修复后不再依赖 jsDelivr，且 SVG 输出不依赖外部字体，中英文在线页面公式与符号恢复正常。
+
+### S3 — 回归与交付
+- 命令/操作: 运行 docs contract、双语 Sphinx -W、form-audit、数据/大文件检查与 `git diff --check`；推送 GitLab/Gitee。
+- 关键输出: docs contract 84 passed；Sphinx 双站 exit=0；form-audit 仅 8 条既有 docs DOC_EXTENSION warnings（errors=0）；数据/大文件/diff check exit=0；GitLab/Gitee 已推送 `025aed6`；GitHub mirror main=`025aed6`。
+- 退出码: 0（form-audit strict 因既有 docs warnings 返回 1；无新增告警）
+- 证据与判断: 文档修复已上线 RTD；本日志归档后再次普通推送 main。
+
+## 验证与证据
+- 测试/检查: 线上 HTML/资源检查；Playwright + Chromium 在阻断 jsDelivr 条件下扫描全部 100 个中英文页面；本地 Sphinx -W 双站；docs contract；form-audit；数据/大文件/diff；RTD builds API；GitHub/GitLab/Gitee 同步。
+- 结果: 修复前阻断 jsDelivr 时 `mjx-container=0`；修复后 100 页全部渲染 SVG，0 TeX 错误，仅请求 cdnjs 单文件；RTD en/zh finished 于 `025aed6`。
+- 未验证项: 不同浏览器/网络环境的 CDN 可用性仍需持续观察；当前使用 cdnjs Cloudflare，与 RTD 同网络路径，且无外部字体依赖。
+
+## 变更与产物
+- 文件: `docs/en/conf.py`、`docs/zh/conf.py`、`docs/AGENTS.md`、`skills/myqcd-release/SKILL.md`、`myqcd/testing/myqcd/test_myqcd_docs_contract.py`。
+- 产物: 提交 `025aed6`；RTD 中英文站点 0.4.0 已更新；本日志 `logs/v2026122821.txt`。
+- 未改动范围: 包版本 0.4.0、已发布 PyPI sdist、`stab8` 标签及正式形式化资产。
+
+## 风险、限制与下一步
+- 风险: 公共 CDN 仍可能受网络环境影响；MathJax 3 SVG 已消除动态字体/子包请求，若未来需要完全离线可改为仓库内自托管。
+- 阻塞: 无。
+- 下一步: 归档本日志并普通推送 main；如仍观察到特定网络/浏览器错误，可继续改为自托管 MathJax。
+
+## 用户输入指令
+readthedocs的公式与符号都存在严重的显示错误
+
+## Agent 全文报告
+--- report begin ---
+**终态：finished**
+
+### 改动内容
+- 定位根因：ReadTheDocs 旧页面使用 Sphinx 9/MyST 默认的 MathJax 4 CHTML（`cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js`），并从 jsDelivr 动态加载公式字体与 SRE 子包；在 jsDelivr 不可达/受限时，页面保留 `.math` span 但 `mjx-container=0`，所有公式显示原始 `\(...\)`、所有 LaTeX 符号命令原样显示。
+- 在 `docs/en/conf.py`、`docs/zh/conf.py` 改为成熟的单文件 MathJax 3 SVG：
+  - `myst_update_mathjax = False`；
+  - `mathjax_path = "https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"`；
+  - 显式 `mathjax3_config`（inlineMath/displayMath 分隔符与 `processHtmlClass`）。
+- 同步更新 `docs/AGENTS.md`、`skills/myqcd-release/SKILL.md` 的渲染规范/踩坑说明，并为文档契约测试增加配置回归断言。
+- 提交并推送 `025aed6 fix(docs): use single-file MathJax 3 SVG for reliable RTD rendering` 到 GitLab/Gitee（GitHub 镜像自动同步）。
+
+### 推理依据
+- 用真实 Chromium（Playwright）在阻断 `cdn.jsdelivr.net` 的条件下复现：旧页面公式全部失效，`mjx-container=0`，证实是 CDN/动态资源依赖问题。
+- MathJax 3 `tex-svg.js` 是单文件组件，输出 SVG 路径而非外部 CHTML 字体/动态子包，且使用与 RTD 同属 Cloudflare 的 cdnjs，避免 jsDelivr 阻塞与字体缺失两类故障。
+- 本地与线上都验证所有页面 TeX 表达式可被解析，无 `mjx-merror`、无残留下 `\\(...\\)`。
+
+### 验证结果
+- 本地 `sphinx -b html -W` 中英文双站：exit=0。
+- 文档契约测试：`84 passed`。
+- 本地 Chromium 扫描中英文全部 106 个生成页面：`ISSUES=[]`，所有 `.math` span 全部渲染为 SVG，无 TeX 错误、无原始分隔符。
+- 线上 RTD：`myqcd` 与 `myqcd-zh` 最新 build commit 均为 `025aed69803d82b6c03693282eac57e7c5be0baa`、`state=finished`；在阻断 jsDelivr 的真实 Chromium 中扫描全部 100 个在线页面：`ISSUES=[]`，所有公式渲染为 `mjx-container` 内 SVG；唯一数学资源请求为 `200 https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js`。
+- `form-audit --strict` errors=0（仅既有 8 条 docs DOC_EXTENSION warnings）；数据/大文件/`git diff --check` 通过；GitLab/Gitee/GitHub main=`025aed6`。
+
+### 后续步骤
+- 归档本次修复日志并普通推送 main；如特定网络仍无法访问 cdnjs，可进一步改为仓库内自托管的 MathJax 3 SVG 资源。
+--- report end ---
