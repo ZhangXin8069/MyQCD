@@ -1,0 +1,78 @@
+[日志元数据]
+日志类型: final
+生成时间: 2026-12-28 23:11:23 +0800
+批次: formalization-explicit-gamma-projectors
+主任务: 显式 DeGrand–Rossi gamma 矩阵与 4x4 自旋投影形式化
+触发原因: 任务完成
+摘要: 新增 14 条定理：显式 4x4 gamma Clifford/Hermitian/gamma5 与显式自旋/手征投影算符性质；79 定理，407 passed
+Git 根目录: /home/zhangxin/MyQCD
+
+## 关键日志
+### S1 — 显式 4×4 DeGrand–Rossi gamma 矩阵与 Clifford 代数
+- 目标: 推进“显式自旋/颜色投影”的严格形式化（上一轮后续步骤之一）。
+- 命令/操作: 在 `lattice_chain.lean` 新增 `DiracSpinModel` 段，定义 `SpinMatrix`、四个显式 DeGrand–Rossi `γ₁..γ₄`、`drGamma` 索引函数、`drGamma5` 与 `drGamma5Diag`；证明平方、两两反对易、Hermitian 性、γ5 显式对角化、γ5 平方/Hermitian/反对易及迹零性质。
+- 关键输出: `drGamma_sq`、`drGamma_anticommute`、`drGamma_hermitian`、`drGamma5_eq_diag`、`drGamma5_sq`、`drGamma5_hermitian`、`drGamma5_anticommute` 等严格矩阵证明；不再使用抽象 γ²=1 假设代替具体 4×4 Dirac 表示。
+- 退出码: 0
+- 证据与判断: 显式矩阵与 PyQCD `_gamma.py:145-176` 的 DeGrand–Rossi 约定一致；证明采用 `fin_cases` + 矩阵条目化简，无 sorry/admit。
+
+### S2 — 显式 4×4 正宇称/手征投影算符
+- 目标: 将先前通用投影算符代数实例化到具体 4×4 DeGrand–Rossi 旋量空间。
+- 命令/操作: 定义 `drParityProjector`、`drLeftChiralityProjector`、`drRightChiralityProjector`；证明幂等、`P_L+P_R=1`、`P_L P_R=0`、正宇称/手征投影迹为 2；更新 Lean LaTeX 导出器（宏名避免数字控制序列）、`STAGES`、测试、README 与双语文档（79 定理）。
+- 关键输出: 新增 14 条显式自旋模型定理，总计 6 阶段 79 条定理；XeLaTeX 成功输出 9 页、0 Missing character。
+- 退出码: 0
+- 证据与判断: 自旋投影现基于具体 4×4 gamma 矩阵而非抽象假设；Grassmann 路径积分 Wick 定理、完整三夸克自旋-颜色-时空收缩与完整 QCD 边界仍未形式化并在文档中明确。
+
+### S3 — 回归与交付
+- 命令/操作: Lean 4.33.0 + mathlib v4.33.0 直接编译与 `#latex_export`、XeLaTeX、全量 pytest、compileall、三入口审计、wheel、form-audit、数据/大文件/diff 检查；提交 `3b3f363`。
+- 关键输出: Lean exit=0；79 条 theorem，无 sorry/admit；77 条标准公理 + 2 条有限 `decide` 无公理；XeLaTeX exit=0，9 页，0 Missing character；全量 pytest 407 passed in 299.08s；定向 95 passed；formalization audit verified（6 阶段 / 79 定理）；三入口审计通过；wheel 含更新资产；form-audit 仅 8 条既有 docs warnings；数据/大文件/diff check 通过。
+- 退出码: 0（form-audit strict 因既有 docs warnings 返回 1；无新增错误）
+- 证据与判断: 显式 gamma/自旋投影严格化完成，测试与文档闭环；日志归档后普通推送 main。
+
+## 验证与证据
+- 测试/检查: Lean 编译与 `#latex_export`；XeLaTeX；formalization audit（含公理审计）；全量 pytest；compileall；三入口审计；wheel；form-audit；数据/大文件/diff。
+- 结果: 79 条定理无 sorry/admit；公理审计完整且仅标准公理/空公理；407 passed；审计全部通过。
+- 未验证项: Grassmann 外代数 Wick 定理、完整三夸克自旋-颜色-时空收缩、真实系综、非微扰 QCD 矩阵元、QCD 连续极限、完整四维圈积分与 SU(3) Haar 路径积分仍未形式化。
+
+## 变更与产物
+- 文件: `myqcd/formalization/{lattice_chain.lean,lattice_chain.tex,__init__.py,README.md}`；`myqcd/testing/myqcd/test_myqcd_formalization.py`；`docs/{en,zh}/formalization.md`。
+- 产物: 提交 `3b3f363`；`logs/v2026122823.txt`（本日志）；XeLaTeX PDF 与 wheel 校验产物在 `data/tmp/`（忽略）。
+- 未改动范围: 包版本 0.4.0、PyPI sdist、已推送标签 `stab8`、`refer/` 子模块。
+
+## 风险、限制与下一步
+- 风险: 显式 gamma/投影仍限定在有限 4×4 旋量矩阵模型；不能替代完整路径积分或非微扰 QCD。
+- 阻塞: 无。
+- 下一步: 普通推送 main；后续可继续有限维 Grassmann/外代数 Wick 定理、完整三夸克自旋-颜色投影与格点时空块传播子结构。
+
+## 用户输入指令
+继续推进'后续步骤',不要停
+
+## Agent 全文报告
+--- report begin ---
+**终态：finished**
+
+### 改动内容
+- 新增显式 4×4 DeGrand–Rossi 旋量模型：
+  - 定义 `SpinMatrix` 与显式矩阵 `drGamma1..drGamma4`、`drGamma : Fin 4 → SpinMatrix`；
+  - 证明 `drGamma_sq`（平方为 1）、`drGamma_anticommute`（不同方向反对易）、`drGamma_hermitian`（Hermitian）；
+  - 定义 `drGamma5 = γ₁γ₂γ₃γ₄` 与显式对角形式 `drGamma5Diag`，证明 `drGamma5_eq_diag`、`drGamma5_sq`、`drGamma5_hermitian`、`drGamma5_anticommute`。
+- 将自旋投影算符实例化到具体 4×4 矩阵：
+  - `drParityProjector`、`drLeftChiralityProjector`、`drRightChiralityProjector`；
+  - 证明幂等、`P_L + P_R = 1`、`P_L P_R = 0`、正宇称投影迹为 2、左右手征投影迹均为 2。
+- 新增 14 条定理/引理，全链为 **6 阶段 79 条定理/引理**；同步 Lean LaTeX 导出器宏名、`STAGES`、测试、README 与双语文档。
+
+### 推理依据
+- 显式矩阵条目来自 PyQCD DeGrand–Rossi 约定（`refer/git-rep/PyQCD/pyqcd/lattice/_gamma.py:145-176`）；所有 Clifford/Hermitian/投影性质均在 `Fin 4` 矩阵层面由 `fin_cases` 与矩阵乘法/条目化简严格证明。
+- 这替代了之前仅以抽象 `γ²=1` 假设给出的通用投影命题，使正宇称和手征投影在具体 4×4 旋量空间上得到直接验证。
+- 边界保持明确：当前未形式化有限维 Grassmann 外代数 Wick 定理、完整三夸克自旋-颜色-时空收缩、真实系综、非微扰矩阵元、完整四维圈积分、QCD 连续极限或 SU(3) Haar 测度路径积分。
+
+### 验证结果
+- Lean 4.33.0 + mathlib v4.33.0 直接编译：exit=0；79 条 theorem/lemma，无 `sorry`/`admit`；77 条使用标准公理 `propext, Classical.choice, Quot.sound`，2 条有限 `decide` 定理无公理。
+- XeLaTeX：exit=0，9 页 PDF，0 条 Missing character。
+- `python -m myqcd.formalization --root .`：`status=verified`，`stage_count=6`，`theorem_count=79`，`failed_checks=0`，`missing_sources=0`。
+- 全量 `python -m pytest -q`：407 passed in 299.08s；定向测试 95 passed；`compileall` exit=0。
+- 三入口审计通过；wheel 含更新后的 formalization 资产；`form-audit --strict` errors=0（仅 8 条既有 docs warnings）；数据跟踪、大文件与 `git diff --check` exit=0。
+- 提交 `3b3f363`（`feat(formalization): add explicit DeGrand-Rossi gamma matrices and spin projectors`）；随后归档日志并普通推送 GitLab/Gitee；未修改包版本 0.4.0、PyPI 产物或 `stab8` 标签。
+
+### 后续步骤
+- 继续推进有限维 Grassmann/外代数 Wick 定理、完整三夸克自旋-颜色投影，以及有限矩阵传播子到格点时空块结构的严格映射。
+--- report end ---

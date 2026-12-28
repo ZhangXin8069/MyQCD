@@ -385,3 +385,11 @@
 - 关键内容: 删除 4 个 rfl/平凡定理，新增 10 条真实证明（传播子 det 刻画、有限维矩阵谱分解、两态矩阵实现）；65 定理，407 passed
 - 验证: path, size, required sections, conflict markers
 - 批次状态: complete
+## formalization-explicit-gamma-projectors - final - 2026-12-28 23:11:23 +0800
+- 主任务: 显式 DeGrand–Rossi gamma 矩阵与 4x4 自旋投影形式化
+- 日志文件: logs/v2026122823.txt
+- 文件大小: 7197 bytes
+- 触发原因: 任务完成
+- 关键内容: 新增 14 条定理：显式 4x4 gamma Clifford/Hermitian/gamma5 与显式自旋/手征投影算符性质；79 定理，407 passed
+- 验证: path, size, required sections, conflict markers
+- 批次状态: complete
