@@ -6,6 +6,9 @@ import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Abel
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 open Matrix
 open scoped Matrix
@@ -705,6 +708,48 @@ theorem epsilonColor_sum_sq :
     (∑ a : Fin 3, ∑ b : Fin 3, ∑ c : Fin 3, epsilonColor a b c ^ 2) = 6 := by
   decide
 
+/-- 三色 Levi-Civita 张量在一般 3×3 矩阵下的三线性收缩（SU(3) 颜色对称性代理）。 -/
+noncomputable def epsilonTransform
+    (U : Matrix (Fin 3) (Fin 3) ℂ) (i j k : Fin 3) : ℂ :=
+  ∑ a : Fin 3, ∑ b : Fin 3, ∑ c : Fin 3,
+    (epsilonColor a b c : ℂ) * U a i * U b j * U c k
+
+/-- 三色 Levi-Civita 收缩的行列式恒等式
+`∑_{abc} ε_{abc} U_{ai} U_{bj} U_{ck} = det(U) ε_{ijk}`。 -/
+theorem epsilonTransform_eq_det (U : Matrix (Fin 3) (Fin 3) ℂ) (i j k : Fin 3) :
+    epsilonTransform U i j k = U.det * (epsilonColor i j k : ℂ) := by
+  unfold epsilonTransform
+  simp only [Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> fin_cases k <;>
+    simp [epsilonColor, Matrix.det_fin_three] <;> ring
+
+/-- 三个颜色向量的重子颜色单态收缩 `∑_{abc} ε_{abc} v₁ᵃ v₂ᵇ v₃ᶜ`。 -/
+noncomputable def threeQuarkColorContract (v1 v2 v3 : Fin 3 → ℂ) : ℂ :=
+  ∑ a : Fin 3, ∑ b : Fin 3, ∑ c : Fin 3,
+    (epsilonColor a b c : ℂ) * v1 a * v2 b * v3 c
+
+/-- 交换前两个夸克颜色向量使重子颜色收缩反号。 -/
+theorem threeQuarkColorContract_swap12 (v1 v2 v3 : Fin 3 → ℂ) :
+    threeQuarkColorContract v2 v1 v3 = - threeQuarkColorContract v1 v2 v3 := by
+  unfold threeQuarkColorContract
+  simp only [Fin.sum_univ_three]
+  simp [epsilonColor]
+  ring
+
+/-- 两个夸克颜色向量相同时重子颜色收缩为零（颜色版 Pauli 排斥）。 -/
+theorem threeQuarkColorContract_zero_of_equal (v v3 : Fin 3 → ℂ) :
+    threeQuarkColorContract v v v3 = 0 := by
+  have h := threeQuarkColorContract_swap12 v v v3
+  have hsum : threeQuarkColorContract v v v3 + threeQuarkColorContract v v v3 = 0 := by
+    nth_rewrite 1 [h]
+    simp
+  have h2 : (2 : ℂ) * threeQuarkColorContract v v v3 = 0 := by
+    calc
+      (2 : ℂ) * threeQuarkColorContract v v v3
+          = threeQuarkColorContract v v v3 + threeQuarkColorContract v v v3 := by ring
+      _ = 0 := hsum
+  exact (mul_eq_zero.mp h2).resolve_left (by norm_num)
+
 end SequentialAndBaryon
 
 section EnsembleAndLimits
@@ -815,6 +860,27 @@ theorem gaussianIntegral_one_dimensional (b : ℝ) :
     ∫ x : ℝ, Real.exp (-b * x ^ 2) = Real.sqrt (Real.pi / b) := by
   exact integral_gaussian b
 
+/-- 一维 Euclidean 单圈标量蝌蚪积分（动量积分代理）：
+`∫ dp (p² + m²)⁻¹ = π / |m|`。 -/
+theorem oneLoopTadpole1D (m : ℝ) (hm : m ≠ 0) :
+    ∫ p : ℝ, (m ^ 2 + p ^ 2)⁻¹ = Real.pi / |m| := by
+  have hmpos : 0 < |m| := abs_pos.mpr hm
+  have hfun : (fun p : ℝ => (m ^ 2 + p ^ 2)⁻¹)
+      = fun p : ℝ => (|m| ^ 2 + p ^ 2)⁻¹ := by
+    funext p
+    rw [sq_abs]
+  rw [hfun]
+  have h1 : (fun p : ℝ => (|m| ^ 2 + p ^ 2)⁻¹)
+      = fun p : ℝ => (|m| ^ 2)⁻¹ * (1 + (p / |m|) ^ 2)⁻¹ := by
+    funext p
+    field_simp [hmpos.ne']
+  rw [h1]
+  rw [MeasureTheory.integral_const_mul]
+  rw [MeasureTheory.Measure.integral_comp_div (fun y : ℝ => (1 + y ^ 2)⁻¹) |m|]
+  rw [integral_univ_inv_one_add_sq]
+  simp only [smul_eq_mul, abs_of_pos hmpos]
+  field_simp [hmpos.ne']
+
 end EnsembleAndLimits
 
 end LatticeChain
@@ -915,12 +981,15 @@ partial def latexConstName (n : Name) : String :=
   | "LatticeChain.baryonTwoPointExchange" => "\\baryonTwoPointExchange"
   | "LatticeChain.baryonTwoPointWick" => "\\baryonTwoPointWick"
   | "LatticeChain.epsilonColor" => "\\epsilonColor"
+  | "LatticeChain.epsilonTransform" => "\\epsilonTransform"
+  | "LatticeChain.threeQuarkColorContract" => "\\threeQuarkColorContract"
   | "LatticeChain.finiteEnsembleMean" => "\\ensMean"
   | "LatticeChain.finiteEnsembleCovariance" => "\\ensCov"
   | "LatticeChain.finiteHaarAverage" => "\\haarAvg"
   | "LatticeChain.linearContinuumExtrapolation" => "\\continuumExtrap"
   | "LatticeChain.renormalizedMatrixElement" => "\\renormME"
   | "Matrix.trace" => "\\tr"
+  | "Matrix.det" => "\\det"
   | "Int" => "\\mathbb{Z}"
   | "Finset.univ" => "\\mathrm{univ}"
   | "Real.exp" => "\\exp"
@@ -1204,6 +1273,39 @@ partial def appToLatex (locals : List String) (e : Expr) : String :=
             "\\renormME(" ++ exprToLatex locals (arg 2) ++ ","
               ++ exprToLatex locals (arg 1) ++ ")"
           else latexConstName n
+      | "LatticeChain.epsilonTransform" =>
+          if args.size >= 4 then
+            "\\epsilonTransform(" ++ exprToLatex locals (arg 4) ++ ","
+              ++ exprToLatex locals (arg 3) ++ "," ++ exprToLatex locals (arg 2)
+              ++ "," ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.threeQuarkColorContract" =>
+          if args.size >= 3 then
+            "\\threeQuarkColorContract(" ++ exprToLatex locals (arg 3) ++ ","
+              ++ exprToLatex locals (arg 2) ++ "," ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "Int.cast" =>
+          if args.size >= 1 then exprToLatex locals (arg 1)
+          else "\\mathrm{Int.cast}"
+      | "Nat.cast" =>
+          if args.size >= 1 then exprToLatex locals (arg 1)
+          else "\\mathrm{Nat.cast}"
+      | "Matrix.det" =>
+          if args.size >= 1 then
+            "\\det(" ++ exprToLatex locals (arg 1) ++ ")"
+          else "\\det"
+      | "abs" =>
+          if args.size >= 1 then
+            "\\left|" ++ exprToLatex locals (arg 1) ++ "\\right|"
+          else "|\\cdot|"
+      | "Abs.abs" =>
+          if args.size >= 1 then
+            "\\left|" ++ exprToLatex locals (arg 1) ++ "\\right|"
+          else "|\\cdot|"
+      | "Inv.inv" =>
+          if args.size >= 1 then
+            "(" ++ exprToLatex locals (arg 1) ++ ")^{-1}"
+          else "^{-1}"
       | "Finset.univ" => "\\mathrm{univ}"
       | "Finset.sum" =>
           if args.size >= 2 then
@@ -1398,13 +1500,15 @@ elab "#latex_export" : command => do
        [`sequentialPropagator_left_dirac, `sequentialPropagator_right_dirac,
         `sequentialPropagator_unique, `connectedThreePoint_eq_sequential,
         `baryonThreePointDistillation_cyclic, `baryonTwoPointWick_antisymm,
-        `epsilonColor_antisymm, `epsilonColor_cyclic, `epsilonColor_sum_sq]),
-      ("Finite ensemble, finite-group Haar average, continuum extrapolation, Gaussian integral, and renormalized matrix elements",
+        `epsilonColor_antisymm, `epsilonColor_cyclic, `epsilonColor_sum_sq,
+        `epsilonTransform_eq_det, `threeQuarkColorContract_swap12,
+        `threeQuarkColorContract_zero_of_equal]),
+      ("Finite ensemble, finite-group Haar average, continuum extrapolation, Gaussian integral, tadpole loop, and renormalized matrix elements",
        [`finiteEnsembleMean_const, `finiteEnsembleMean_add, `finiteEnsembleMean_sub,
         `finiteEnsembleCovariance_eq, `finiteHaarAverage_shift,
         `finiteHaarAverage_const, `linearContinuumExtrapolation_tendsto,
         `renormalizedMatrixElement_from_ratio,
-        `gaussianIntegral_one_dimensional]) ]
+        `gaussianIntegral_one_dimensional, `oneLoopTadpole1D]) ]
   let mut body := ""
   for (sectionTitle, names) in sections do
     body := body ++ "\\section*{" ++ sectionTitle ++ "}\n"
@@ -1472,6 +1576,8 @@ elab "#latex_export" : command => do
     ++ "\\newcommand{\\baryonTwoPointExchange}{C^{(2),\\mathrm{ex}}_{\\mathrm{baryon}}}\n"
     ++ "\\newcommand{\\baryonTwoPointWick}{C^{(2)}_{\\mathrm{baryon}}}\n"
     ++ "\\newcommand{\\epsilonColor}{\\varepsilon}\n"
+    ++ "\\newcommand{\\epsilonTransform}{\\operatorname{T}_{\\varepsilon}}\n"
+    ++ "\\newcommand{\\threeQuarkColorContract}{\\operatorname{B}_{\\varepsilon}}\n"
     ++ "\\newcommand{\\ensMean}{\\operatorname{E}}\n"
     ++ "\\newcommand{\\ensCov}{\\operatorname{Cov}}\n"
     ++ "\\newcommand{\\haarAvg}{\\operatorname{Haar}}\n"

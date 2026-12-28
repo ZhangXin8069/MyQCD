@@ -46,6 +46,8 @@
 \newcommand{\baryonTwoPointExchange}{C^{(2),\mathrm{ex}}_{\mathrm{baryon}}}
 \newcommand{\baryonTwoPointWick}{C^{(2)}_{\mathrm{baryon}}}
 \newcommand{\epsilonColor}{\varepsilon}
+\newcommand{\epsilonTransform}{\operatorname{T}_{\varepsilon}}
+\newcommand{\threeQuarkColorContract}{\operatorname{B}_{\varepsilon}}
 \newcommand{\ensMean}{\operatorname{E}}
 \newcommand{\ensCov}{\operatorname{Cov}}
 \newcommand{\haarAvg}{\operatorname{Haar}}
@@ -310,7 +312,28 @@
 \end{theorem}
 \noindent \zh{公理审计（}Lean \texttt{collectAxioms}\zh{）：}\texttt{propext, Classical.choice, Quot.sound} \zh{。}
 
-\section*{Finite ensemble, finite-group Haar average, continuum extrapolation, Gaussian integral, and renormalized matrix elements}
+\begin{theorem}[\texttt{epsilonTransform\_eq\_det}]
+\[
+  \forall\, (\mathrm{U} : \operatorname{Mat}(\mathrm{Fin}(3), \mathrm{Fin}(3), \mathbb{C})),\; \forall\, (\mathrm{i} : \mathrm{Fin}(3)),\; \forall\, (\mathrm{j} : \mathrm{Fin}(3)),\; \forall\, (\mathrm{k} : \mathrm{Fin}(3)),\; \epsilonTransform(\mathrm{U},\mathrm{i},\mathrm{j},\mathrm{k}) = \det(\mathrm{U}) \cdot \epsilonColor(\mathrm{i},\mathrm{j},\mathrm{k})
+\]
+\end{theorem}
+\noindent \zh{公理审计（}Lean \texttt{collectAxioms}\zh{）：}\texttt{propext, Classical.choice, Quot.sound} \zh{。}
+
+\begin{theorem}[\texttt{threeQuarkColorContract\_swap12}]
+\[
+  \forall\, (\mathrm{v1} : (\mathrm{Fin}(3)) \to \mathbb{C}),\; \forall\, (\mathrm{v2} : (\mathrm{Fin}(3)) \to \mathbb{C}),\; \forall\, (\mathrm{v3} : (\mathrm{Fin}(3)) \to \mathbb{C}),\; \threeQuarkColorContract(\mathrm{v2},\mathrm{v1},\mathrm{v3}) = -(\threeQuarkColorContract(\mathrm{v1},\mathrm{v2},\mathrm{v3}))
+\]
+\end{theorem}
+\noindent \zh{公理审计（}Lean \texttt{collectAxioms}\zh{）：}\texttt{propext, Classical.choice, Quot.sound} \zh{。}
+
+\begin{theorem}[\texttt{threeQuarkColorContract\_zero\_of\_equal}]
+\[
+  \forall\, (\mathrm{v} : (\mathrm{Fin}(3)) \to \mathbb{C}),\; \forall\, (\mathrm{v3} : (\mathrm{Fin}(3)) \to \mathbb{C}),\; \threeQuarkColorContract(\mathrm{v},\mathrm{v},\mathrm{v3}) = 0
+\]
+\end{theorem}
+\noindent \zh{公理审计（}Lean \texttt{collectAxioms}\zh{）：}\texttt{propext, Classical.choice, Quot.sound} \zh{。}
+
+\section*{Finite ensemble, finite-group Haar average, continuum extrapolation, Gaussian integral, tadpole loop, and renormalized matrix elements}
 \begin{theorem}[\texttt{finiteEnsembleMean\_const}]
 \[
   \forall\, {\mathrm{n} : \mathbb{N}},\; \forall\, (\mathrm{c} : \mathbb{C}),\; (\mathrm{n} \ne 0) \to \ensMean(\lambda \_ : \mathrm{Fin}(\mathrm{n}),\; \mathrm{c}) = \mathrm{c}
@@ -370,6 +393,13 @@
 \begin{theorem}[\texttt{gaussianIntegral\_one\_dimensional}]
 \[
   \forall\, (\mathrm{b} : \mathbb{R}),\; \int_{\mathrm{x} : \mathbb{R}} \exp(-(\mathrm{b}) \cdot (\mathrm{x})^{2}) = \sqrt{\frac{\pi}{\mathrm{b}}}
+\]
+\end{theorem}
+\noindent \zh{公理审计（}Lean \texttt{collectAxioms}\zh{）：}\texttt{propext, Classical.choice, Quot.sound} \zh{。}
+
+\begin{theorem}[\texttt{oneLoopTadpole1D}]
+\[
+  \forall\, (\mathrm{m} : \mathbb{R}),\; (\mathrm{m} \ne 0) \to \int_{\mathrm{p} : \mathbb{R}} ((\mathrm{m})^{2} + (\mathrm{p})^{2})^{-1} = \frac{\pi}{\left|\mathrm{m}\right|}
 \]
 \end{theorem}
 \noindent \zh{公理审计（}Lean \texttt{collectAxioms}\zh{）：}\texttt{propext, Classical.choice, Quot.sound} \zh{。}

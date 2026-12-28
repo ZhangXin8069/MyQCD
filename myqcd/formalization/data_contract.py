@@ -7,8 +7,10 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
+import re
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -16,6 +18,9 @@ DATA_SCHEMA = "myqcd-lattice-correlator-data-contract-v1"
 REPORT_SCHEMA = "myqcd-lattice-correlator-data-contract-report-v1"
 SCOPE_SCHEMA = "myqcd-lattice-physics-scope-contract-v1"
 SUPPORTED_DATA_ORIGINS = ("real_ensemble", "synthetic_fixture", "derived")
+SAMPLE_MEAN_RTOL = 1e-7
+SAMPLE_MEAN_ATOL = 1e-9
+_SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 
 _SCOPE_ITEMS: tuple[dict[str, Any], ...] = (
     {
@@ -39,9 +44,13 @@ _SCOPE_ITEMS: tuple[dict[str, Any], ...] = (
             "epsilonColor_antisymm",
             "epsilonColor_cyclic",
             "epsilonColor_sum_sq",
+            "epsilonTransform_eq_det",
+            "threeQuarkColorContract_swap12",
+            "threeQuarkColorContract_zero_of_equal",
         ),
-        "note": "蒸馏迹公式、两个 u 夸克交换反对称性与三色 Levi-Civita 归一化；"
-        "不是完整三夸克自旋-颜色-时空收缩。",
+        "note": "蒸馏迹公式、两个 u 夸克交换反对称性、三色 Levi-Civita 归一化、"
+        "行列式变换与三夸克颜色单态收缩的交换/Pauli 消失；仍不是完整三夸克"
+        "自旋-颜色-时空收缩。",
     },
     {
         "id": "finite_ensemble_average",
@@ -75,6 +84,13 @@ _SCOPE_ITEMS: tuple[dict[str, Any], ...] = (
         "不包含 QCD 圈图、维数正规化或多圈主积分。",
     },
     {
+        "id": "one_loop_tadpole_proxy",
+        "status": "formalized_integral_proxy",
+        "lean_theorems": ("oneLoopTadpole1D",),
+        "note": "一维 Euclidean 标量单圈蝌蚪积分 ∫ dp (p²+m²)⁻¹ = π/|m|；"
+        "不包含四维 QCD 圈图、重整化方案或非微扰修正。",
+    },
+    {
         "id": "renormalized_matrix_element",
         "status": "formalized_algebraic_proxy",
         "lean_theorems": ("renormalizedMatrixElement_from_ratio",),
@@ -84,8 +100,9 @@ _SCOPE_ITEMS: tuple[dict[str, Any], ...] = (
         "id": "real_ensemble_data",
         "status": "contract_only",
         "lean_theorems": (),
-        "note": "validate_correlator_data 只校验 JSON 结构、有限值、数组形状与来源标注；"
-        "不证明数据来自真实格点系综或满足物理正定性。",
+        "note": "validate_correlator_data 校验 JSON 结构、有限值、数组形状、来源标注、"
+        "样本均值一致性；文件入口可校验可选 SHA-256。它不证明数据来自真实格点"
+        "系综或满足物理正定性。",
     },
     {
         "id": "nonperturbative_matrix_element",
@@ -103,8 +120,8 @@ _SCOPE_ITEMS: tuple[dict[str, Any], ...] = (
         "id": "full_loop_integrals",
         "status": "not_formalized",
         "lean_theorems": (),
-        "note": "仅形式化一维高斯积分基础代理；完整单圈/多圈积分、维数正规化与"
-        "重整化方案常数未形式化。",
+        "note": "仅形式化一维高斯积分与一维标量蝌蚪积分代理；完整四维单圈/多圈"
+        "QCD 积分、维数正规化与重整化方案常数未形式化。",
     },
     {
         "id": "su3_haar_path_integral",
@@ -151,6 +168,52 @@ def _check_number_list(
     return numbers
 
 
+def _check_sample_means(
+    errors: list[str],
+    values: list[float] | None,
+    samples: Any,
+    field: str,
+) -> None:
+    if values is None or not isinstance(samples, list) or not samples:
+        return
+    if not all(isinstance(row, list) and len(row) == len(values) for row in samples):
+        return
+    if not all(_is_number(item) for row in samples for item in row):
+        return
+    n_samples = len(samples)
+    for index, expected in enumerate(values):
+        mean = sum(float(row[index]) for row in samples) / n_samples
+        if not math.isclose(
+            mean,
+            expected,
+            rel_tol=SAMPLE_MEAN_RTOL,
+            abs_tol=SAMPLE_MEAN_ATOL,
+        ):
+            errors.append(
+                f"{field}.sample_mean_mismatch[{index}]:{mean}!={expected}"
+            )
+
+
+def _check_scalar_sample_mean(
+    errors: list[str],
+    value: Any,
+    samples: Any,
+    field: str,
+) -> None:
+    if not _is_number(value) or not isinstance(samples, list) or not samples:
+        return
+    if not all(_is_number(item) for item in samples):
+        return
+    mean = sum(float(item) for item in samples) / len(samples)
+    if not math.isclose(
+        mean,
+        float(value),
+        rel_tol=SAMPLE_MEAN_RTOL,
+        abs_tol=SAMPLE_MEAN_ATOL,
+    ):
+        errors.append(f"{field}.sample_mean_mismatch:{mean}!={value}")
+
+
 def _validate_two_point(
     errors: list[str],
     channel: dict[str, Any],
@@ -195,6 +258,7 @@ def _validate_two_point(
                     f"{name}.samples[{index}]",
                     len(time),
                 )
+    _check_sample_means(errors, values, channel.get("samples"), name)
     if isinstance(time, list) and values is not None and len(values) == len(time):
         return {"time": list(time), "values": list(values)}
     return None
@@ -248,6 +312,7 @@ def _validate_three_point(
                     f"{name}.samples[{index}]",
                     len(tau),
                 )
+    _check_sample_means(errors, values, channel.get("samples"), name)
     ref = channel.get("two_point_ref")
     if ref is not None and not _nonempty_str(ref):
         errors.append(f"{name}.two_point_ref_must_be_nonempty_string")
@@ -285,6 +350,7 @@ def _validate_matrix_element(
             errors.append(f"{name}.samples_config_count_mismatch:{len(samples)}!={n_configs}")
         elif not all(_is_number(item) for item in samples):
             errors.append(f"{name}.samples_contains_nonfinite_or_nonnumber")
+    _check_scalar_sample_mean(errors, channel.get("value"), channel.get("samples"), name)
 
 
 def validate_correlator_data(payload: Any) -> dict[str, Any]:
@@ -301,6 +367,11 @@ def validate_correlator_data(payload: Any) -> dict[str, Any]:
         "channel_count": 0,
         "channel_names": [],
         "derived_ratios": {},
+        "file_sha256": None,
+        "sample_mean_tolerance": {
+            "rel": SAMPLE_MEAN_RTOL,
+            "abs": SAMPLE_MEAN_ATOL,
+        },
         "boundary": (
             "schema and finite-value contract only; does not certify a real lattice "
             "ensemble, nonperturbative QCD matrix element, continuum limit, loop "
@@ -430,12 +501,15 @@ def validate_correlator_data(payload: Any) -> dict[str, Any]:
     return report
 
 
-def validate_correlator_file(path: str | Path) -> dict[str, Any]:
-    """读取 JSON 文件并执行关联函数数据契约校验。"""
+def validate_correlator_file(
+    path: str | Path, expected_sha256: str | None = None
+) -> dict[str, Any]:
+    """读取 JSON 文件并执行关联函数数据契约校验与可选 SHA-256 认证。"""
 
     file_path = Path(path)
     try:
-        payload = json.loads(file_path.read_text(encoding="utf-8"))
+        raw_bytes = file_path.read_bytes()
+        payload = json.loads(raw_bytes.decode("utf-8"))
     except OSError as exc:
         return {
             "schema": REPORT_SCHEMA,
@@ -446,9 +520,14 @@ def validate_correlator_file(path: str | Path) -> dict[str, Any]:
             "channel_count": 0,
             "channel_names": [],
             "derived_ratios": {},
-            "boundary": "schema and finite-value contract only",
+            "file_sha256": None,
+            "sample_mean_tolerance": {
+                "rel": SAMPLE_MEAN_RTOL,
+                "abs": SAMPLE_MEAN_ATOL,
+            },
+            "boundary": "schema, finite-value and provenance contract only",
         }
-    except json.JSONDecodeError as exc:
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         return {
             "schema": REPORT_SCHEMA,
             "status": "failed",
@@ -458,9 +537,26 @@ def validate_correlator_file(path: str | Path) -> dict[str, Any]:
             "channel_count": 0,
             "channel_names": [],
             "derived_ratios": {},
-            "boundary": "schema and finite-value contract only",
+            "file_sha256": None,
+            "sample_mean_tolerance": {
+                "rel": SAMPLE_MEAN_RTOL,
+                "abs": SAMPLE_MEAN_ATOL,
+            },
+            "boundary": "schema, finite-value and provenance contract only",
         }
-    return validate_correlator_data(payload)
+    digest = hashlib.sha256(raw_bytes).hexdigest()
+    report = validate_correlator_data(payload)
+    report["file_sha256"] = digest
+    if expected_sha256 is not None:
+        if not _SHA256_RE.match(expected_sha256):
+            report["errors"].append("expected_sha256_must_be_64_hex")
+            report["status"] = "failed"
+        elif digest.lower() != expected_sha256.lower():
+            report["errors"].append(
+                f"file_sha256_mismatch:{digest}!={expected_sha256}"
+            )
+            report["status"] = "failed"
+    return report
 
 
 def scope_contract() -> dict[str, Any]:
@@ -491,11 +587,19 @@ def main(argv: Sequence[str] | None = None) -> int:
         action="store_true",
         help="输出完整 JSON 报告",
     )
+    parser.add_argument(
+        "--sha256",
+        type=str,
+        default=None,
+        help="可选：期望的数据文件 SHA-256 十六进制摘要（与 --input 配合）",
+    )
     args = parser.parse_args(argv)
     if args.scope:
         print(json.dumps(scope_contract(), ensure_ascii=False, indent=2))
         return 0
-    report = validate_correlator_file(args.input)
+    if args.sha256 is not None and args.input is None:
+        parser.error("--sha256 requires --input")
+    report = validate_correlator_file(args.input, args.sha256)
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:

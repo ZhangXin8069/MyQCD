@@ -15,12 +15,14 @@
 5. **顺序源构造与重子/核子 3pt**：有限矩阵顺序传播子 `Σ = S Γ S` 的左右辅助
    Dirac 方程、解唯一性与连通 3pt 的顺序迹等价；蒸馏 perambulator/广义
    perambulator 定义、重子 3pt 蒸馏迹循环不变性、重子 2pt 两个 `u` 夸克交换
-   反对称性，以及三色 Levi-Civita 张量的反对称、循环与平方归一化；
-6. **有限系综、有限群 Haar 平均、连续外推、高斯积分与重组化矩阵元**：有限样本
-   系综平均的线性性与真空减除协方差恒等式，`ZMod 3` 有限群 Haar 平均平移不变性
-   与归一化，`O(a²)` 连续外推模型在 `a → 0` 时的 `Tendsto` 极限，`M^R = Z M^bare`
-   与 3pt/2pt 比值的代数关系，以及一维 Euclidean 高斯积分
-   $\int dx\,e^{-b x^2}=\sqrt{\pi/b}$。
+   反对称性，三色 Levi-Civita 张量的反对称、循环与平方归一化，其行列式变换
+   `∑ ε U U U = det(U) ε`，以及三夸克颜色单态收缩的交换反对称与全同消失；
+6. **有限系综、有限群 Haar 平均、连续外推、高斯/蝌蚪积分与重组化矩阵元**：
+   有限样本系综平均的线性性与真空减除协方差恒等式，`ZMod 3` 有限群 Haar 平均
+   平移不变性与归一化，`O(a²)` 连续外推模型在 `a → 0` 时的 `Tendsto` 极限，
+   `M^R = Z M^bare` 与 3pt/2pt 比值的代数关系，一维 Euclidean 高斯积分
+   $\int dx\,e^{-b x^2}=\sqrt{\pi/b}$，以及一维标量单圈蝌蚪积分
+   $\int dp\,(p^2+m^2)^{-1}=\pi/|m|$。
 
 ## 复现
 
@@ -30,7 +32,7 @@ from myqcd import formalization
 report = formalization.audit_formalization()
 assert report["status"] == "verified"
 assert report["stage_count"] == 6
-assert report["theorem_count"] == 44
+assert report["theorem_count"] == 48
 assert {stage.stage_id for stage in formalization.chain()} == {
     "configuration_to_field_strength",
     "configuration_to_propagator",
@@ -45,8 +47,9 @@ print(report["theorem_count"])
 ## 真实数值数据契约
 
 `data_contract` 校验数值关联函数 JSON 的 schema、来源标注、有限值、数组形状、
-样本维度与三点/两点比值派生量；它不认证数据来自真实格点系综。`scope_contract()`
-逐项声明有限形式化模型与尚未形式化的完整 QCD 边界。
+样本维度、样本均值一致性与三点/两点比值派生量；文件入口还支持可选的期望
+SHA-256 校验。它不认证数据来自真实格点系综。`scope_contract()` 逐项声明有限
+形式化模型与尚未形式化的完整 QCD 边界。
 
 ```python
 from myqcd.formalization import data_contract
@@ -91,6 +94,7 @@ print(contract["channel_count"])
   经 XeLaTeX 编译通过；
 - 命令行审计：`python -m myqcd.formalization --root . --json`；
 - 数据契约入口：`python -m myqcd.formalization.data_contract --input data.json --json`；
+- 可选文件摘要认证：`python -m myqcd.formalization.data_contract --input data.json --sha256 <hex>`；
 - 物理范围契约：`python -m myqcd.formalization.data_contract --scope`。
 
 ## 边界

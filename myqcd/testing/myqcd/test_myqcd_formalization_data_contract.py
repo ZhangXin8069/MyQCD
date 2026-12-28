@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -113,6 +114,34 @@ def test_data_contract_file_and_cli(tmp_path: Path, capsys) -> None:
     assert missing["status"] == "failed"
     assert missing["errors"][0].startswith("input_read_error:")
 
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    authenticated = data_contract.validate_correlator_file(
+        path, expected_sha256=digest
+    )
+    assert authenticated["status"] == "verified"
+    assert authenticated["file_sha256"] == digest
+    tampered = data_contract.validate_correlator_file(
+        path, expected_sha256="0" * 64
+    )
+    assert tampered["status"] == "failed"
+    assert any(
+        error.startswith("file_sha256_mismatch:")
+        for error in tampered["errors"]
+    )
+
+
+def test_sample_mean_consistency_is_enforced() -> None:
+    payload = _payload()
+    payload["channels"][0]["samples"][0][0] = 3.0
+    payload["channels"][1]["samples"][0][0] = 0.7
+    payload["channels"][2]["samples"] = [1.0, 1.0]
+    report = data_contract.validate_correlator_data(payload)
+    assert report["status"] == "failed"
+    joined = "\n".join(report["errors"])
+    assert "pion_2pt.sample_mean_mismatch" in joined
+    assert "pion_3pt.sample_mean_mismatch" in joined
+    assert "bare_me.sample_mean_mismatch" in joined
+
 
 def test_scope_contract_covers_formalized_and_open_boundaries() -> None:
     scope = data_contract.scope_contract()
@@ -134,6 +163,7 @@ def test_scope_contract_covers_formalized_and_open_boundaries() -> None:
         by_id["one_dimensional_gaussian_integral"]["status"]
         == "formalized_integral_proxy"
     )
+    assert by_id["one_loop_tadpole_proxy"]["status"] == "formalized_integral_proxy"
     assert by_id["renormalized_matrix_element"]["status"] == "formalized_algebraic_proxy"
     assert by_id["real_ensemble_data"]["status"] == "contract_only"
     assert by_id["nonperturbative_matrix_element"]["status"] == "not_formalized"
