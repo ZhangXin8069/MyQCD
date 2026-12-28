@@ -20,7 +20,9 @@
    perambulator 定义、重子 3pt 蒸馏迹循环不变性、重子 2pt 两个 `u` 夸克交换
    反对称性，三色 Levi-Civita 张量的反对称、循环与平方归一化，其行列式变换
    `∑ ε U U U = det(U) ε`，三夸克颜色单态收缩的交换反对称与全同消失，以及
-   正宇称/手征投影算符的幂等、分解和正交性；
+   正宇称/手征投影算符的幂等、分解和正交性；进一步构造显式 4×4 DeGrand–Rossi
+   gamma 矩阵并证明 Clifford 平方/反对易、Hermitian 性、γ₅ 对角化及显式 4×4
+   正宇称/手征投影算符的幂等、正交、分解与迹为 2；
 6. **有限系综、有限群 Haar 平均、连续外推、高斯/蝌蚪/Feynman 参数积分与重组化
    矩阵元**：有限样本系综平均的线性性与真空减除协方差恒等式，`ZMod 3` 及任意
    有限群 Haar 平均的平移/左右乘不变性与归一化，`O(a²)` 连续外推模型在
@@ -34,7 +36,8 @@
 
 - 真正证明的有限维命题包括：规范链接协变与迹不变、传播子存在与行列式刻画、
   有限维对角能谱矩阵的 2pt/3pt 谱分解、有效质量极限、颜色 Levi-Civita 与
-  三夸克颜色收缩、投影算符代数、有限样本协方差、有限群 Haar 平均、一维高斯/
+  三夸克颜色收缩、显式 4×4 DeGrand–Rossi gamma Clifford 代数与自旋投影算符、
+  有限样本协方差、有限群 Haar 平均、一维高斯/
   蝌蚪/有限截断积分与实区间 Feynman 参数恒等式。
 - 3pt 连通/非连通迹公式、重子蒸馏迹与顺序源迹均为**显式有限矩阵模型定义**，
   不是从 Grassmann 路径积分推导 Wick 定理，也不包含完整自旋-颜色-时空收缩。
@@ -49,7 +52,7 @@ from myqcd import formalization
 report = formalization.audit_formalization()
 assert report["status"] == "verified"
 assert report["stage_count"] == 6
-assert report["theorem_count"] == 65
+assert report["theorem_count"] == 79
 assert {stage.stage_id for stage in formalization.chain()} == {
     "configuration_to_field_strength",
     "configuration_to_propagator",
@@ -139,5 +142,6 @@ Lean 证明是有限维矩阵代数、谱模型、有限样本/有限群代理�
 - `refer/git-rep/PyQCD/refer/docs/格点QCD中的维克收缩与傅里叶变换.tex:74-94`
 - `refer/git-rep/PyQCD/refer/docs/胶子PDF连续极限.tex:204-211`
 - `refer/git-rep/PyQCD/pyqcd/operator/_gluon_ope.py:929-1035`
+- `refer/git-rep/PyQCD/pyqcd/lattice/_gamma.py:145-176`
 - `refer/git-rep/PyQCD/pyqcd/analysis/_analyse.py:91-162`
 - `refer/git-rep/PyQCD/pyqcd/analysis/_analyse.py:797-858`

@@ -1030,6 +1030,180 @@ theorem chiralityProjector_orthogonal
 
 end SequentialAndBaryon
 
+section DiracSpinModel
+
+/-- 4 维旋量空间上的复矩阵。 -/
+abbrev SpinMatrix := Matrix (Fin 4) (Fin 4) ℂ
+
+/-- PyQCD DeGrand--Rossi 基的 `γ₁`（x 方向）。 -/
+def drGamma1 : SpinMatrix :=
+  !![0, 0, 0, Complex.I;
+     0, 0, Complex.I, 0;
+     0, -Complex.I, 0, 0;
+     -Complex.I, 0, 0, 0]
+
+/-- PyQCD DeGrand--Rossi 基的 `γ₂`（y 方向）。 -/
+def drGamma2 : SpinMatrix :=
+  !![0, 0, 0, -1;
+     0, 0, 1, 0;
+     0, 1, 0, 0;
+     -1, 0, 0, 0]
+
+/-- PyQCD DeGrand--Rossi 基的 `γ₃`（z 方向）。 -/
+def drGamma3 : SpinMatrix :=
+  !![0, 0, Complex.I, 0;
+     0, 0, 0, -Complex.I;
+     -Complex.I, 0, 0, 0;
+     0, Complex.I, 0, 0]
+
+/-- PyQCD DeGrand--Rossi 基的 `γ₄`（t 方向）。 -/
+def drGamma4 : SpinMatrix :=
+  !![0, 0, 1, 0;
+     0, 0, 0, 1;
+     1, 0, 0, 0;
+     0, 1, 0, 0]
+
+/-- 以 `Fin 4` 索引的四个 DeGrand--Rossi gamma 矩阵。 -/
+def drGamma : Fin 4 → SpinMatrix
+  | 0 => drGamma1
+  | 1 => drGamma2
+  | 2 => drGamma3
+  | 3 => drGamma4
+
+/-- 四个 DeGrand--Rossi gamma 矩阵各自平方为 1。 -/
+theorem drGamma_sq (i : Fin 4) : drGamma i * drGamma i = 1 := by
+  fin_cases i <;>
+    (ext r c <;> fin_cases r <;> fin_cases c <;>
+      simp [drGamma, drGamma1, drGamma2, drGamma3, drGamma4, Matrix.mul_apply,
+        Fin.sum_univ_four, Complex.I_mul_I])
+
+/-- 不同方向的 DeGrand--Rossi gamma 矩阵两两反对易。 -/
+theorem drGamma_anticommute (i j : Fin 4) (hij : i ≠ j) :
+    drGamma i * drGamma j = - drGamma j * drGamma i := by
+  fin_cases i <;> fin_cases j <;>
+    (try contradiction) <;>
+    (ext r c <;> fin_cases r <;> fin_cases c <;>
+      simp [drGamma, drGamma1, drGamma2, drGamma3, drGamma4, Matrix.mul_apply,
+        Fin.sum_univ_four, Complex.I_mul_I])
+
+/-- 四个 DeGrand--Rossi gamma 矩阵均为 Hermitian 矩阵。 -/
+theorem drGamma_hermitian (i : Fin 4) :
+    Matrix.conjTranspose (drGamma i) = drGamma i := by
+  fin_cases i <;>
+    (ext r c <;> fin_cases r <;> fin_cases c <;>
+      simp [drGamma, drGamma1, drGamma2, drGamma3, drGamma4])
+
+/-- `γ₅ = γ₁γ₂γ₃γ₄`。 -/
+noncomputable def drGamma5 : SpinMatrix :=
+  drGamma1 * drGamma2 * drGamma3 * drGamma4
+
+/-- `diag(1,1,-1,-1)` 的显式对角矩阵模型。 -/
+noncomputable def drGamma5Diag : SpinMatrix :=
+  Matrix.diagonal (fun i : Fin 4 => if i = 0 ∨ i = 1 then (1 : ℂ) else -1)
+
+/-- DeGrand--Rossi `γ₅` 的显式对角形式 `diag(1,1,-1,-1)`。 -/
+theorem drGamma5_eq_diag : drGamma5 = drGamma5Diag := by
+  have hmat : drGamma5 = !![1,0,0,0; 0,1,0,0; 0,0,-1,0; 0,0,0,-1] := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [drGamma5, drGamma1, drGamma2, drGamma3, drGamma4, Matrix.mul_apply,
+        Fin.sum_univ_four, Complex.I_mul_I]
+  rw [hmat]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [drGamma5Diag, Matrix.diagonal_apply]
+
+/-- `γ₅² = 1`。 -/
+theorem drGamma5_sq : drGamma5 * drGamma5 = 1 := by
+  rw [drGamma5_eq_diag]
+  unfold drGamma5Diag
+  have hdiag : (fun i : Fin 4 =>
+      (if i = 0 ∨ i = 1 then (1 : ℂ) else -1) *
+        (if i = 0 ∨ i = 1 then (1 : ℂ) else -1)) = fun _ => 1 := by
+    funext i
+    fin_cases i <;> norm_num
+  rw [Matrix.diagonal_mul_diagonal, hdiag, Matrix.diagonal_one]
+
+/-- `γ₅` 为 Hermitian 矩阵。 -/
+theorem drGamma5_hermitian : Matrix.conjTranspose drGamma5 = drGamma5 := by
+  rw [drGamma5_eq_diag]
+  unfold drGamma5Diag
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [Matrix.diagonal_apply]
+
+/-- `γ₅` 与每个 `γ_i` 反对易。 -/
+theorem drGamma5_anticommute (i : Fin 4) :
+    drGamma5 * drGamma i = - drGamma i * drGamma5 := by
+  fin_cases i <;>
+    (ext r c <;> fin_cases r <;> fin_cases c <;>
+      simp [drGamma5_eq_diag, drGamma5Diag, drGamma, drGamma1, drGamma2, drGamma3,
+        drGamma4, Matrix.mul_apply, Fin.sum_univ_four])
+
+/-- 显式 4×4 正宇称投影算符 `P₊ = (1+γ₄)/2`。 -/
+noncomputable def drParityProjector : SpinMatrix := positiveParityProjector drGamma4
+
+/-- 显式 4×4 左手征投影算符 `P_L = (1-γ₅)/2`。 -/
+noncomputable def drLeftChiralityProjector : SpinMatrix :=
+  leftChiralityProjector drGamma5
+
+/-- 显式 4×4 右手征投影算符 `P_R = (1+γ₅)/2`。 -/
+noncomputable def drRightChiralityProjector : SpinMatrix :=
+  rightChiralityProjector drGamma5
+
+theorem drGamma4_sq : drGamma4 * drGamma4 = 1 := by
+  simpa [drGamma] using drGamma_sq (3 : Fin 4)
+
+/-- 显式 4×4 正宇称投影算符幂等。 -/
+theorem drParityProjector_idempotent :
+    drParityProjector * drParityProjector = drParityProjector :=
+  positiveParityProjector_idempotent drGamma4 drGamma4_sq
+
+/-- 显式 4×4 正宇称投影算符迹为 2。 -/
+theorem drParityProjector_trace : drParityProjector.trace = 2 := by
+  have h4 : drGamma4.trace = 0 := by
+    simp [drGamma4, Matrix.trace, Fin.sum_univ_four]
+  unfold drParityProjector positiveParityProjector
+  simp [Matrix.trace_add, Matrix.trace_smul, Matrix.trace_one, h4]
+  norm_num
+
+/-- 显式 4×4 手征投影分解 `P_L + P_R = 1`。 -/
+theorem drChiralityProjector_add :
+    drLeftChiralityProjector + drRightChiralityProjector = 1 :=
+  chiralityProjector_add drGamma5
+
+/-- 显式 4×4 左手征投影幂等。 -/
+theorem drLeftChiralityProjector_idempotent :
+    drLeftChiralityProjector * drLeftChiralityProjector
+      = drLeftChiralityProjector :=
+  leftChiralityProjector_idempotent drGamma5 drGamma5_sq
+
+/-- 显式 4×4 右手征投影幂等。 -/
+theorem drRightChiralityProjector_idempotent :
+    drRightChiralityProjector * drRightChiralityProjector
+      = drRightChiralityProjector :=
+  rightChiralityProjector_idempotent drGamma5 drGamma5_sq
+
+/-- 显式 4×4 手征投影正交 `P_L P_R = 0`。 -/
+theorem drChiralityProjector_orthogonal :
+    drLeftChiralityProjector * drRightChiralityProjector = 0 :=
+  chiralityProjector_orthogonal drGamma5 drGamma5_sq
+
+/-- 显式 4×4 左右手征投影的迹均为 2。 -/
+theorem drChiralityProjector_traces :
+    drLeftChiralityProjector.trace = 2 ∧
+      drRightChiralityProjector.trace = 2 := by
+  have h5 : drGamma5.trace = 0 := by
+    rw [drGamma5_eq_diag]
+    simp [drGamma5Diag, Matrix.diagonal_apply, Matrix.trace, Fin.sum_univ_four]
+  constructor
+  · unfold drLeftChiralityProjector leftChiralityProjector
+    simp [Matrix.trace_sub, Matrix.trace_smul, Matrix.trace_one, h5]
+    norm_num
+  · unfold drRightChiralityProjector rightChiralityProjector
+    simp [Matrix.trace_add, Matrix.trace_smul, Matrix.trace_one, h5]
+    norm_num
+
+end DiracSpinModel
+
 section EnsembleAndLimits
 
 /-- 有限系综平均 `E[f] = (1/n) ∑ f_i`（真实数值系综的有限样本契约代理）。 -/
@@ -1393,6 +1567,17 @@ partial def latexConstName (n : Name) : String :=
   | "LatticeChain.transitionOperator" => "\\transitionOperator"
   | "LatticeChain.twoPointTwoStateComplex" => "\\twoPointTwoStateComplex"
   | "LatticeChain.threePointTwoStateComplex" => "\\threePointTwoStateComplex"
+  | "LatticeChain.SpinMatrix" => "\\SpinMatrix"
+  | "LatticeChain.drGamma" => "\\drGamma"
+  | "LatticeChain.drGamma1" => "\\drGammaOne"
+  | "LatticeChain.drGamma2" => "\\drGammaTwo"
+  | "LatticeChain.drGamma3" => "\\drGammaThree"
+  | "LatticeChain.drGamma4" => "\\drGammaFour"
+  | "LatticeChain.drGamma5" => "\\drGammaFive"
+  | "LatticeChain.drGamma5Diag" => "\\drGammaFiveDiag"
+  | "LatticeChain.drParityProjector" => "\\drParityProjector"
+  | "LatticeChain.drLeftChiralityProjector" => "\\drLeftChiralityProjector"
+  | "LatticeChain.drRightChiralityProjector" => "\\drRightChiralityProjector"
   | "LatticeChain.connectedThreePoint" => "\\connectedThreePoint"
   | "LatticeChain.quarkLoopTrace" => "\\quarkLoopTrace"
   | "LatticeChain.threePointTwoPointTrace" => "\\threePointTwoPointTrace"
@@ -2079,7 +2264,12 @@ elab "#latex_export" : command => do
         `threeQuarkColorContract_zero_of_equal,
         `positiveParityProjector_idempotent, `chiralityProjector_add,
         `leftChiralityProjector_idempotent, `rightChiralityProjector_idempotent,
-        `chiralityProjector_orthogonal]),
+        `chiralityProjector_orthogonal, `drGamma_sq, `drGamma_anticommute,
+        `drGamma_hermitian, `drGamma5_eq_diag, `drGamma5_sq, `drGamma5_hermitian,
+        `drGamma5_anticommute, `drParityProjector_idempotent,
+        `drParityProjector_trace, `drChiralityProjector_add,
+        `drLeftChiralityProjector_idempotent, `drRightChiralityProjector_idempotent,
+        `drChiralityProjector_orthogonal, `drChiralityProjector_traces]),
       ("Finite ensemble, finite-group Haar average, continuum extrapolation, Gaussian integral, tadpole loop, Feynman parameter identity, and renormalized matrix elements",
        [`finiteEnsembleMean_const, `finiteEnsembleMean_add, `finiteEnsembleMean_sub,
         `finiteEnsembleCovariance_eq, `finiteHaarAverage_shift,
@@ -2177,6 +2367,17 @@ elab "#latex_export" : command => do
     ++ "\\newcommand{\\transitionOperator}{\\mathcal{J}_{\\mathrm{op}}}\n"
     ++ "\\newcommand{\\twoPointTwoStateComplex}{C^{(2),\\mathbb{C}}_{2\\mathrm{st}}}\n"
     ++ "\\newcommand{\\threePointTwoStateComplex}{C^{(3),\\mathbb{C}}_{2\\mathrm{st}}}\n"
+    ++ "\\newcommand{\\SpinMatrix}{\\mathrm{Mat}_{4}(\\mathbb{C})}\n"
+    ++ "\\newcommand{\\drGamma}{\\gamma}\n"
+    ++ "\\newcommand{\\drGammaOne}{\\gamma_1}\n"
+    ++ "\\newcommand{\\drGammaTwo}{\\gamma_2}\n"
+    ++ "\\newcommand{\\drGammaThree}{\\gamma_3}\n"
+    ++ "\\newcommand{\\drGammaFour}{\\gamma_4}\n"
+    ++ "\\newcommand{\\drGammaFive}{\\gamma_5}\n"
+    ++ "\\newcommand{\\drGammaFiveDiag}{\\gamma_5^{\\mathrm{diag}}}\n"
+    ++ "\\newcommand{\\drParityProjector}{P_{+}^{(4)}}\n"
+    ++ "\\newcommand{\\drLeftChiralityProjector}{P_L^{(4)}}\n"
+    ++ "\\newcommand{\\drRightChiralityProjector}{P_R^{(4)}}\n"
     ++ "\\newcommand{\\tr}{\\operatorname{tr}}\n"
     ++ "\\title{Lattice QCD Derivation Chain: Lean 4 Formalization}\n"
     ++ "\\date{Generated by Lean from \\texttt{" ++ displayName.replace "_" "\\_" ++ "}}\n"

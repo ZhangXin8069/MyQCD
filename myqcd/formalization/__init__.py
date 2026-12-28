@@ -146,8 +146,9 @@ STAGES: tuple[StageSpec, ...] = (
             "连通三点函数的顺序传播子迹等价；定义蒸馏 perambulator 与广义"
             "perambulator，形式化重子三点函数蒸馏迹、两点函数两个 u 夸克交换"
             "反对称性、三色 Levi-Civita 张量的反对称/循环/平方归一化，及其"
-            "行列式变换与三夸克颜色单态收缩的交换/Pauli 消失；并形式化正宇称与"
-            "手征投影算符的幂等、分解和正交性。"
+            "行列式变换与三夸克颜色单态收缩的交换/Pauli 消失；并构造显式 4×4 "
+            "DeGrand–Rossi gamma 矩阵，证明 Clifford 平方/反对易、Hermitian 性、"
+            "γ5 对角化以及正宇称/手征投影算符的幂等、正交、分解与迹为 2。"
         ),
         theorems=(
             "sequentialPropagator_left_dirac",
@@ -167,6 +168,20 @@ STAGES: tuple[StageSpec, ...] = (
             "leftChiralityProjector_idempotent",
             "rightChiralityProjector_idempotent",
             "chiralityProjector_orthogonal",
+            "drGamma_sq",
+            "drGamma_anticommute",
+            "drGamma_hermitian",
+            "drGamma5_eq_diag",
+            "drGamma5_sq",
+            "drGamma5_hermitian",
+            "drGamma5_anticommute",
+            "drParityProjector_idempotent",
+            "drParityProjector_trace",
+            "drChiralityProjector_add",
+            "drLeftChiralityProjector_idempotent",
+            "drRightChiralityProjector_idempotent",
+            "drChiralityProjector_orthogonal",
+            "drChiralityProjector_traces",
         ),
         source_refs=(
             "refer/git-rep/PyQCD/refer/docs/格点QCD中的3pt构造.tex:266-315",
@@ -174,6 +189,7 @@ STAGES: tuple[StageSpec, ...] = (
             "refer/git-rep/PyQCD/refer/docs/格点QCD中的3pt构造.tex:322-365",
             "refer/git-rep/PyQCD/refer/docs/格点QCD蒸馏方法解析.tex:154-228",
             "refer/git-rep/PyQCD/refer/docs/格点QCD中的维克收缩与傅里叶变换.tex:74-94",
+            "refer/git-rep/PyQCD/pyqcd/lattice/_gamma.py:145-176",
         ),
     ),
     StageSpec(

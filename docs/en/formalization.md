@@ -31,8 +31,11 @@ derivation chain:
    quarks in the baryon two-point Wick term, antisymmetry, cyclicity and
    square normalization of the three-color Levi-Civita tensor, its determinant
    transformation `∑ ε U U U = det(U) ε`, exchange antisymmetry/Pauli vanishing
-   of the three-quark color-singlet contraction, and idempotence, decomposition
-   and orthogonality of positive-parity/chirality projectors.
+   of the three-quark color-singlet contraction, idempotence, decomposition and
+   orthogonality of positive-parity/chirality projectors, and an explicit 4×4
+   DeGrand--Rossi gamma representation proving Clifford squaring/anticommutation,
+   Hermiticity, diagonal γ5, and idempotence, orthogonality, decomposition and
+   trace 2 for the explicit 4×4 spin/chirality projectors.
 6. **Finite ensemble, finite-group Haar average, continuum extrapolation,
    Gaussian/tadpole/Feynman-parameter integrals and renormalized matrix
    elements**: linearity of the finite-sample ensemble average and the
@@ -53,7 +56,8 @@ derivation chain:
   trace invariance, propagator existence/determinant characterization, strict
   spectral expansions of finite diagonal-evolution 2pt/3pt matrix elements,
   effective-mass limits, color Levi-Civita and three-quark color contractions,
-  projector algebra, finite-sample covariance, finite-group Haar averaging,
+  explicit 4×4 DeGrand--Rossi gamma Clifford algebra and spin projectors,
+  finite-sample covariance, finite-group Haar averaging,
   one-dimensional Gaussian/tadpole/finite-cutoff integrals and the
   real-interval Feynman parameter identity.
 - The connected/disconnected 3pt trace formulas, baryon distillation traces
@@ -72,7 +76,7 @@ from myqcd import formalization
 report = formalization.audit_formalization()
 assert report["status"] == "verified"
 assert report["stage_count"] == 6
-assert report["theorem_count"] == 65
+assert report["theorem_count"] == 79
 assert {stage.stage_id for stage in formalization.chain()} == {
     "configuration_to_field_strength",
     "configuration_to_propagator",
@@ -169,5 +173,6 @@ continuum limit, full loop integrals or the SU(3) Haar-measure path integral.
 - `refer/git-rep/PyQCD/refer/docs/格点QCD中的维克收缩与傅里叶变换.tex:74-94`
 - `refer/git-rep/PyQCD/refer/docs/胶子PDF连续极限.tex:204-211`
 - `refer/git-rep/PyQCD/pyqcd/operator/_gluon_ope.py:929-1035`
+- `refer/git-rep/PyQCD/pyqcd/lattice/_gamma.py:145-176`
 - `refer/git-rep/PyQCD/pyqcd/analysis/_analyse.py:91-162`
 - `refer/git-rep/PyQCD/pyqcd/analysis/_analyse.py:797-858`

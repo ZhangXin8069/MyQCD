@@ -14,7 +14,7 @@ def test_formalization_assets_and_audit_pass() -> None:
     report = formalization.audit_formalization(ROOT)
     assert report["status"] == "verified"
     assert report["stage_count"] == 6
-    assert report["theorem_count"] == 65
+    assert report["theorem_count"] == 79
     assert report["failed_checks"] == []
     assert report["missing_sources"] == []
     assert all(report["checks"].values())
@@ -69,7 +69,15 @@ def test_formalization_chain_metadata_and_sources() -> None:
     assert "chiralityProjector_add" in formalization.theorem_names()
     assert "leftChiralityProjector_idempotent" in formalization.theorem_names()
     assert "rightChiralityProjector_idempotent" in formalization.theorem_names()
-    assert "chiralityProjector_orthogonal" in formalization.theorem_names()
+    assert "chiralityProjector_orthogonal" in names
+    assert "drGamma_sq" in names
+    assert "drGamma_anticommute" in names
+    assert "drGamma_hermitian" in names
+    assert "drGamma5_eq_diag" in names
+    assert "drGamma5_anticommute" in names
+    assert "drParityProjector_idempotent" in names
+    assert "drParityProjector_trace" in names
+    assert "drChiralityProjector_traces" in names
     assert "finiteEnsembleCovariance_eq" in formalization.theorem_names()
     assert "finiteHaarAverage_shift" in formalization.theorem_names()
     assert "finiteHaarAverage_const" in formalization.theorem_names()
@@ -93,6 +101,7 @@ def test_formalization_chain_metadata_and_sources() -> None:
     assert any("格点QCD蒸馏方法解析.tex" in ref for ref in refs)
     assert any("格点QCD中的维克收缩与傅里叶变换.tex" in ref for ref in refs)
     assert any("胶子PDF连续极限.tex" in ref for ref in refs)
+    assert any("_gamma.py" in ref for ref in refs)
     assert any("_analyse.py" in ref for ref in refs)
 
 
@@ -118,4 +127,4 @@ def test_formalization_cli_outputs_json(capsys) -> None:
     assert rc == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["status"] == "verified"
-    assert payload["theorem_count"] == 65
+    assert payload["theorem_count"] == 79

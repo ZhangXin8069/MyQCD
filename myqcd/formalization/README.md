@@ -21,8 +21,10 @@
    蒸馏迹 `Tr[Φ_B J Φ_A γ5 τ† γ5]` 的循环不变性、重子 2pt 两个 `u` 夸克交换项
    的反号，三色 Levi-Civita 张量的反对称、循环与平方归一化 `∑ ε² = 6`，其
    行列式变换 `∑_{abc} ε_{abc} U_{ai}U_{bj}U_{ck} = det(U) ε_{ijk}`，三夸克
-   颜色单态收缩 `∑ ε v₁v₂v₃` 的交换反对称与全同消失，以及正宇称/手征投影
-   算符的幂等、分解与正交性。
+   颜色单态收缩 `∑ ε v₁v₂v₃` 的交换反对称与全同消失，正宇称/手征投影
+   算符的幂等、分解与正交性；并构造显式 4×4 DeGrand–Rossi gamma 矩阵，证明
+   Clifford 平方/反对易、Hermitian 性、γ5 对角化及显式 4×4 投影算符幂等、正交、
+   分解与迹为 2。
 6. **有限系综、有限群 Haar 平均、连续外推、高斯/蝌蚪/Feynman 参数积分与重组化
    矩阵元**：定义有限样本系综平均并证明常数、加法、减法与真空减除协方差恒等式；
    证明 `ZMod 3` 与任意有限群上 Haar 平均的平移/左右乘不变性与归一化；证明
@@ -32,7 +34,7 @@
    及其有限截断 `∫_{-L}^{L} dp (p² + m²)⁻¹ = 2 arctan(L/m)/m` 与 `L→∞` 极限，
    以及实区间 Feynman 参数恒等式 `∫₀¹ dt (tA + (1-t)B)⁻² = 1/(AB)`。
 
-证明共 6 阶段 65 条定理/引理，全部通过 Lean `#latex_export` 同步导出到
+证明共 6 阶段 79 条定理/引理，全部通过 Lean `#latex_export` 同步导出到
 `lattice_chain.tex`；`collectAxioms` 审计显示有限 `decide` 定理无额外公理，
 其余为标准公理 `propext`、`Classical.choice`、`Quot.sound`。审计脚本同时校验
 LaTeX 中每条定理的公理审计完整且仅含标准公理。
@@ -93,6 +95,7 @@ python -m myqcd.formalization.data_contract --scope
 - `refer/git-rep/PyQCD/refer/docs/格点QCD中的维克收缩与傅里叶变换.tex:74-94`
 - `refer/git-rep/PyQCD/refer/docs/胶子PDF连续极限.tex:204-211`
 - `refer/git-rep/PyQCD/pyqcd/operator/_gluon_ope.py:929-1035`
+- `refer/git-rep/PyQCD/pyqcd/lattice/_gamma.py:145-176`
 - `refer/git-rep/PyQCD/pyqcd/analysis/_analyse.py:91-162`
 - `refer/git-rep/PyQCD/pyqcd/analysis/_analyse.py:797-858`
 
