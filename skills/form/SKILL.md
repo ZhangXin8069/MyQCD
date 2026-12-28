@@ -35,7 +35,8 @@ LaTeX/Markdown。通用命名矩阵、快照证据与交付模板读取全局
 3. `logs/` 仅跟踪 `AGENTS.md` 以及 `log/json/tsv/csv/txt` 文件，不允许 `.DS_Store`；
    LaTeX 中间文件不提交。
 4. `refer/**` 的上游命名和内容不因本库格式治理而批量小写或重排；
-   `refer/git-rep/PyQCD/refer/**` 与 `refer/git-rep/PyQCD/` 均只读。
+   `refer/git-rep/PyQCD/refer/**`、`refer/git-rep/PyQCD/` 以及 `refer/` 下指向它们的
+   只读映射符号链接均只读。
 5. 路径迁移必须同步命令行、来源表、技能文档和所有旧引用，不能只移动文件。
 
 ## 工作流程

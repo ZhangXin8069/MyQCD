@@ -36,6 +36,15 @@ OPE/匹配核、bare-fit AIC/锚点规则、Blending BI 筛选与 onboarding 文
 PyQCD 子模块内部另有只读参考树 `refer/git-rep/PyQCD/refer/`，收录书籍、论文、历史代码
 和外部软件来源。MyQCD 不复制这些内容，也不在其工作树内写入文件。
 
+为便于从仓库根读取 PyQCD 内部参考树，以下只读符号链接指向对应子目录：
+`refer/donghx`、`refer/huangcl`、`refer/sush`、`refer/zhangxin` →
+`refer/git-rep/PyQCD/refer/<同名目录>`；
+`refer/git-rep/EasyDistillation`、`refer/git-rep/LQCD_Master`、
+`refer/git-rep/LQCD_Skills`、`refer/git-rep/lamet-agent` →
+`refer/git-rep/PyQCD/refer/git-rep/<同名目录>`。
+`refer/books/`、`refer/papers/` 是本库本地转排目录，不等同于上游同名目录；上游原始
+书籍/论文目录仍以 `refer/git-rep/PyQCD/refer/` 下的规范路径为准。
+
 ## 本库入口
 
 - 物理说明总入口：`docs/pyqcd_physics/README.md`
@@ -47,5 +56,6 @@ PyQCD 子模块内部另有只读参考树 `refer/git-rep/PyQCD/refer/`，收录
 - 子模块工作树只读；更新子模块时先检查本地状态、上游差异、许可证和测试条件。
 - 新增外部内容必须先登记来源、固定提交与许可证；GPL-3.0 或无许可证内容只能按数学恒等式
   独立重写，禁止复制源码。
-- 不递归跟随 `PyQCD/refer/` 中的历史符号链接，不读取链接指向的仓库外路径。
+- 不通过 `refer/` 下的便捷映射符号链接写入或修改子模块；不递归跟随 `PyQCD/refer/`
+  中的历史符号链接，不读取链接指向的仓库外路径。
 - 不自动初始化子模块内部的嵌套参考树；需要时显式使用 `--recursive`。
