@@ -71,9 +71,15 @@ _SCOPE_ITEMS: tuple[dict[str, Any], ...] = (
     {
         "id": "finite_group_haar_average",
         "status": "formalized_finite_group_proxy",
-        "lean_theorems": ("finiteHaarAverage_shift", "finiteHaarAverage_const"),
-        "note": "ZMod 3 有限群平移不变且归一化的平均，仅作为 Haar 平均的有限群代理；"
-        "不是 SU(3) Haar 测度路径积分。",
+        "lean_theorems": (
+            "finiteHaarAverage_shift",
+            "finiteHaarAverage_const",
+            "finiteGroupHaarAverage_left_mul",
+            "finiteGroupHaarAverage_right_mul",
+            "finiteGroupHaarAverage_const",
+        ),
+        "note": "任意有限群上的归一化 Haar 平均及左右乘不变性（含 ZMod 3 特例），"
+        "仅作为 Haar 平均的有限群代理；不是 SU(3) Haar 测度路径积分。",
     },
     {
         "id": "continuum_extrapolation",
@@ -91,9 +97,13 @@ _SCOPE_ITEMS: tuple[dict[str, Any], ...] = (
     {
         "id": "one_loop_tadpole_proxy",
         "status": "formalized_integral_proxy",
-        "lean_theorems": ("oneLoopTadpole1D",),
-        "note": "一维 Euclidean 标量单圈蝌蚪积分 ∫ dp (p²+m²)⁻¹ = π/|m|；"
-        "不包含四维 QCD 圈图、重整化方案或非微扰修正。",
+        "lean_theorems": (
+            "oneLoopTadpole1D",
+            "oneLoopTadpoleFiniteCutoff",
+            "oneLoopTadpoleFiniteCutoff_tendsto",
+        ),
+        "note": "一维 Euclidean 标量单圈蝌蚪积分、有限动量截断 ∫_{-L}^{L} dp/(p²+m²) "
+        "及其 L→∞ 极限；不包含四维 QCD 圈图、重整化方案或非微扰修正。",
     },
     {
         "id": "feynman_parameter_identity",
@@ -625,12 +635,37 @@ def validate_correlator_data(payload: Any) -> dict[str, Any]:
             continue
         if len(three["values"]) != len(three["tau"]):
             continue
+        ratio_summary = None
+        three_samples = three.get("samples")
+        two_samples = two.get("samples")
+        if three_samples is not None and two_samples is not None:
+            two_index = two["time"].index(t_sep)
+            denominators = [row[two_index] for row in two_samples]
+            if any(value == 0.0 for value in denominators):
+                errors.append(
+                    f"{name}.ratio_sample_denominator_zero_at_t_sep:{t_sep}"
+                )
+            else:
+                ratio_samples = [
+                    [
+                        three_samples[index][tau_index] / denominators[index]
+                        for tau_index in range(len(three["tau"]))
+                    ]
+                    for index in range(len(three_samples))
+                ]
+                ratio_summary = _summarize_table(
+                    ratio_samples,
+                    [value / at_t_sep for value in three["values"]],
+                    f"{name}.ratio",
+                    warnings,
+                )
         derived_ratios[name] = {
             "two_point_ref": ref,
             "t_sep": t_sep,
             "tau": list(three["tau"]),
             "two_point_at_t_sep": at_t_sep,
             "ratio": [value / at_t_sep for value in three["values"]],
+            "sample_summary": ratio_summary,
         }
 
     report["ensemble"] = ensemble_summary

@@ -19,12 +19,13 @@
    `∑ ε U U U = det(U) ε`，三夸克颜色单态收缩的交换反对称与全同消失，以及
    正宇称/手征投影算符的幂等、分解和正交性；
 6. **有限系综、有限群 Haar 平均、连续外推、高斯/蝌蚪/Feynman 参数积分与重组化
-   矩阵元**：有限样本系综平均的线性性与真空减除协方差恒等式，`ZMod 3` 有限群
-   Haar 平均平移不变性与归一化，`O(a²)` 连续外推模型在 `a → 0` 时的 `Tendsto`
-   极限，`M^R = Z M^bare` 与 3pt/2pt 比值的代数关系，一维 Euclidean 高斯积分
-   $\int dx\,e^{-b x^2}=\sqrt{\pi/b}$，一维标量单圈蝌蚪积分
-   $\int dp\,(p^2+m^2)^{-1}=\pi/|m|$，以及实区间 Feynman 参数恒等式
-   $\int_0^1 dt\,(tA+(1-t)B)^{-2}=1/(AB)$。
+   矩阵元**：有限样本系综平均的线性性与真空减除协方差恒等式，`ZMod 3` 及任意
+   有限群 Haar 平均的平移/左右乘不变性与归一化，`O(a²)` 连续外推模型在
+   `a → 0` 时的 `Tendsto` 极限，`M^R = Z M^bare` 与 3pt/2pt 比值的代数关系，
+   一维 Euclidean 高斯积分 $\int dx\,e^{-b x^2}=\sqrt{\pi/b}$，一维标量单圈
+   蝌蚪积分 $\int dp\,(p^2+m^2)^{-1}=\pi/|m|$ 及其有限截断
+   $\int_{-L}^{L} dp\,(p^2+m^2)^{-1}=2\arctan(L/m)/m$ 与 `L → ∞` 极限，以及实
+   区间 Feynman 参数恒等式 $\int_0^1 dt\,(tA+(1-t)B)^{-2}=1/(AB)$。
 
 ## 复现
 
@@ -34,7 +35,7 @@ from myqcd import formalization
 report = formalization.audit_formalization()
 assert report["status"] == "verified"
 assert report["stage_count"] == 6
-assert report["theorem_count"] == 54
+assert report["theorem_count"] == 59
 assert {stage.stage_id for stage in formalization.chain()} == {
     "configuration_to_field_strength",
     "configuration_to_propagator",
@@ -49,9 +50,10 @@ print(report["theorem_count"])
 ## 真实数值数据契约
 
 `data_contract` 校验数值关联函数 JSON 的 schema、来源标注、有限值、数组形状、
-样本维度、样本均值一致性，计算样本 mean/jackknife 误差摘要与三点/两点比值
-派生量；文件入口还支持可选的期望 SHA-256 校验。它不认证数据来自真实格点系综。
-`scope_contract()` 逐项声明有限形式化模型与尚未形式化的完整 QCD 边界。
+样本维度、样本均值一致性，计算样本 mean/jackknife 误差摘要（含 3pt/2pt 比值
+样本摘要）与三点/两点比值派生量；文件入口还支持可选的期望 SHA-256 校验。它不
+认证数据来自真实格点系综。`scope_contract()` 逐项声明有限形式化模型与尚未
+形式化的完整 QCD 边界。
 
 ```python
 from myqcd.formalization import data_contract

@@ -14,7 +14,7 @@ def test_formalization_assets_and_audit_pass() -> None:
     report = formalization.audit_formalization(ROOT)
     assert report["status"] == "verified"
     assert report["stage_count"] == 6
-    assert report["theorem_count"] == 54
+    assert report["theorem_count"] == 59
     assert report["failed_checks"] == []
     assert report["missing_sources"] == []
     assert all(report["checks"].values())
@@ -61,10 +61,15 @@ def test_formalization_chain_metadata_and_sources() -> None:
     assert "finiteEnsembleCovariance_eq" in formalization.theorem_names()
     assert "finiteHaarAverage_shift" in formalization.theorem_names()
     assert "finiteHaarAverage_const" in formalization.theorem_names()
+    assert "finiteGroupHaarAverage_left_mul" in formalization.theorem_names()
+    assert "finiteGroupHaarAverage_right_mul" in formalization.theorem_names()
+    assert "finiteGroupHaarAverage_const" in formalization.theorem_names()
     assert "linearContinuumExtrapolation_tendsto" in formalization.theorem_names()
     assert "renormalizedMatrixElement_from_ratio" in formalization.theorem_names()
     assert "gaussianIntegral_one_dimensional" in formalization.theorem_names()
     assert "oneLoopTadpole1D" in formalization.theorem_names()
+    assert "oneLoopTadpoleFiniteCutoff" in formalization.theorem_names()
+    assert "oneLoopTadpoleFiniteCutoff_tendsto" in formalization.theorem_names()
     assert "feynmanParameterIdentity" in formalization.theorem_names()
     refs = formalization.source_references()
     assert any("格点QCD中的场强张量.tex" in ref for ref in refs)
@@ -101,4 +106,4 @@ def test_formalization_cli_outputs_json(capsys) -> None:
     assert rc == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["status"] == "verified"
-    assert payload["theorem_count"] == 54
+    assert payload["theorem_count"] == 59

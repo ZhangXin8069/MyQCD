@@ -25,13 +25,14 @@
    算符的幂等、分解与正交性。
 6. **有限系综、有限群 Haar 平均、连续外推、高斯/蝌蚪/Feynman 参数积分与重组化
    矩阵元**：定义有限样本系综平均并证明常数、加法、减法与真空减除协方差恒等式；
-   证明有限群 `ZMod 3` 上 Haar 平均平移不变性与归一化；证明 `c₀ + c₁ a²` 在
-   `a → 0` 时的 `Tendsto` 极限；形式化重组化矩阵元 `M^R = Z M^bare` 与 3pt/2pt
-   比值的代数关系、一维 Euclidean 高斯积分 `∫ dx exp(-b x²) = √(π/b)`、一维标量
-   单圈蝌蚪积分 `∫ dp (p² + m²)⁻¹ = π/|m|`，以及实区间 Feynman 参数恒等式
-   `∫₀¹ dt (tA + (1-t)B)⁻² = 1/(AB)`。
+   证明 `ZMod 3` 与任意有限群上 Haar 平均的平移/左右乘不变性与归一化；证明
+   `c₀ + c₁ a²` 在 `a → 0` 时的 `Tendsto` 极限；形式化重组化矩阵元
+   `M^R = Z M^bare` 与 3pt/2pt 比值的代数关系、一维 Euclidean 高斯积分
+   `∫ dx exp(-b x²) = √(π/b)`、一维标量单圈蝌蚪积分 `∫ dp (p² + m²)⁻¹ = π/|m|`
+   及其有限截断 `∫_{-L}^{L} dp (p² + m²)⁻¹ = 2 arctan(L/m)/m` 与 `L→∞` 极限，
+   以及实区间 Feynman 参数恒等式 `∫₀¹ dt (tA + (1-t)B)⁻² = 1/(AB)`。
 
-证明共 6 阶段 54 条定理，全部通过 Lean `#latex_export` 同步导出到
+证明共 6 阶段 59 条定理，全部通过 Lean `#latex_export` 同步导出到
 `lattice_chain.tex`；`collectAxioms` 审计显示有限 `decide` 定理无额外公理，
 其余为标准公理 `propext`、`Classical.choice`、`Quot.sound`。
 
@@ -42,8 +43,9 @@
 
 - 关联函数 JSON 必须匹配 `myqcd-lattice-correlator-data-contract-v1`，包含
   `provenance`、`ensemble` 与 `channels`；校验有限值、四维格点形状、严格递增时间轴、
-  样本配置数、样本均值一致性、非负误差，计算样本 mean/jackknife 误差摘要与
-  `three_point/two_point` 比值派生量；文件入口支持 `--sha256 <hex>` 校验期望文件摘要；
+  样本配置数、样本均值一致性、非负误差，计算样本 mean/jackknife 误差摘要（含
+  `three_point/two_point` 比值样本摘要）与比值派生量；文件入口支持 `--sha256 <hex>`
+  校验期望文件摘要；
 - `provenance.data_origin` 必须标记为 `real_ensemble`、`synthetic_fixture` 或
   `derived`；合成样本会给出警告，契约不认证其物理来源；
 - `scope_contract()` 逐项列出有限形式化模型、仅契约项与未形式化边界；完整非微扰 QCD

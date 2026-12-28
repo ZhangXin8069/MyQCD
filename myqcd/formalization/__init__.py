@@ -170,10 +170,10 @@ STAGES: tuple[StageSpec, ...] = (
         title="有限系综、有限群 Haar 平均、连续外推、高斯/蝌蚪/Feynman 参数积分与重组化矩阵元",
         summary=(
             "定义有限样本系综平均并证明常数、加法、减法与真空减除协方差恒等式；"
-            "证明有限群 ZMod 3 上 Haar 平均的平移不变性与归一化；证明 O(a²) 连续"
-            "外推模型在 a→0 时收敛到连续值；并形式化重组化矩阵元与裸三点/两点"
-            "比值的代数关系、一维 Euclidean 高斯积分、一维标量单圈蝌蚪积分，以及"
-            "实区间 Feynman 参数恒等式。"
+            "证明 ZMod 3 与任意有限群上 Haar 平均的平移/左右乘不变性与归一化；"
+            "证明 O(a²) 连续外推模型在 a→0 时收敛到连续值；并形式化重组化矩阵元"
+            "与裸三点/两点比值的代数关系、一维 Euclidean 高斯积分、一维标量单圈"
+            "蝌蚪积分及其有限动量截断极限，以及实区间 Feynman 参数恒等式。"
         ),
         theorems=(
             "finiteEnsembleMean_const",
@@ -182,10 +182,15 @@ STAGES: tuple[StageSpec, ...] = (
             "finiteEnsembleCovariance_eq",
             "finiteHaarAverage_shift",
             "finiteHaarAverage_const",
+            "finiteGroupHaarAverage_left_mul",
+            "finiteGroupHaarAverage_right_mul",
+            "finiteGroupHaarAverage_const",
             "linearContinuumExtrapolation_tendsto",
             "renormalizedMatrixElement_from_ratio",
             "gaussianIntegral_one_dimensional",
             "oneLoopTadpole1D",
+            "oneLoopTadpoleFiniteCutoff",
+            "oneLoopTadpoleFiniteCutoff_tendsto",
             "feynmanParameterIdentity",
         ),
         source_refs=(

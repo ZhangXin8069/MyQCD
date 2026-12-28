@@ -67,6 +67,10 @@ def test_valid_correlator_contract_and_ratio() -> None:
     assert ratio["two_point_ref"] == "pion_2pt"
     assert ratio["two_point_at_t_sep"] == 0.5
     assert ratio["ratio"] == [1.2, 1.8]
+    ratio_summary = ratio["sample_summary"]
+    assert ratio_summary["n_configs"] == 2
+    assert abs(ratio_summary["jackknife_error"][0] - 0.04) < 1e-12
+    assert abs(ratio_summary["jackknife_error"][1] - 0.04) < 1e-12
     summaries = report["sample_summaries"]
     assert summaries["pion_2pt"]["n_configs"] == 2
     assert abs(summaries["pion_2pt"]["jackknife_error"][0] - 0.1) < 1e-12
@@ -169,6 +173,14 @@ def test_scope_contract_covers_formalized_and_open_boundaries() -> None:
         == "formalized_integral_proxy"
     )
     assert by_id["one_loop_tadpole_proxy"]["status"] == "formalized_integral_proxy"
+    assert (
+        "finiteGroupHaarAverage_left_mul"
+        in by_id["finite_group_haar_average"]["lean_theorems"]
+    )
+    assert (
+        "oneLoopTadpoleFiniteCutoff_tendsto"
+        in by_id["one_loop_tadpole_proxy"]["lean_theorems"]
+    )
     assert (
         by_id["feynman_parameter_identity"]["status"]
         == "formalized_integral_proxy"

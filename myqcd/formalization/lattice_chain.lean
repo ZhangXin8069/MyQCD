@@ -943,6 +943,47 @@ theorem finiteHaarAverage_const (c : ℂ) :
   rw [Finset.sum_const, Finset.card_univ, ZMod.card]
   ring
 
+section GeneralFiniteGroupHaar
+
+variable {G : Type*} [nonempty : Nonempty G] [fintype : Fintype G]
+
+/-- 任意有限群上的归一化 Haar 平均（有限群 Haar 测度代理）。 -/
+noncomputable def finiteGroupHaarAverage (f : G → ℂ) : ℂ :=
+  (1 / (Fintype.card G : ℂ)) * ∑ g : G, f g
+
+/-- 有限群 Haar 平均归一化：常数函数平均仍为原常数。 -/
+theorem finiteGroupHaarAverage_const (c : ℂ) :
+    finiteGroupHaarAverage (fun _x : G => c) = c := by
+  unfold finiteGroupHaarAverage
+  rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  have hcard : (Fintype.card G : ℂ) ≠ 0 := by
+    exact_mod_cast Fintype.card_ne_zero
+  field_simp [hcard]
+
+variable [group : Group G]
+
+omit nonempty in
+/-- 有限群 Haar 平均在左乘下不变。 -/
+theorem finiteGroupHaarAverage_left_mul (f : G → ℂ) (a : G) :
+    finiteGroupHaarAverage (fun x => f (a * x))
+      = finiteGroupHaarAverage f := by
+  unfold finiteGroupHaarAverage
+  congr 1
+  let e : G ≃ G := Equiv.mulLeft a
+  exact Fintype.sum_equiv e (fun x => f (a * x)) f (fun x => rfl)
+
+omit nonempty in
+/-- 有限群 Haar 平均在右乘下不变。 -/
+theorem finiteGroupHaarAverage_right_mul (f : G → ℂ) (a : G) :
+    finiteGroupHaarAverage (fun x => f (x * a))
+      = finiteGroupHaarAverage f := by
+  unfold finiteGroupHaarAverage
+  congr 1
+  let e : G ≃ G := Equiv.mulRight a
+  exact Fintype.sum_equiv e (fun x => f (x * a)) f (fun x => rfl)
+
+end GeneralFiniteGroupHaar
+
 /-- 一维 Euclidean 高斯积分（完整圈积分的高斯积分基础代理）：
 `∫ dx exp(-b x²) = sqrt(π / b)`。 -/
 theorem gaussianIntegral_one_dimensional (b : ℝ) :
@@ -969,6 +1010,37 @@ theorem oneLoopTadpole1D (m : ℝ) (hm : m ≠ 0) :
   rw [integral_univ_inv_one_add_sq]
   simp only [smul_eq_mul, abs_of_pos hmpos]
   field_simp [hmpos.ne']
+
+/-- 有限动量截断 `[-L,L]` 的一维标量蝌蚪积分：
+`∫_{-L}^{L} dp (p² + m²)⁻¹ = 2 arctan(L/m)/m`（`m>0`）。 -/
+theorem oneLoopTadpoleFiniteCutoff (m L : ℝ) (hm : 0 < m) :
+    (∫ p : ℝ in (-L)..L, (m ^ 2 + p ^ 2)⁻¹)
+      = 2 * Real.arctan (L / m) / m := by
+  have h := integral_inv_sq_add_sq (a := -L) (b := L) (c := m) hm.ne'
+  have harg : -L / m = -(L / m) := by ring
+  rw [h, harg, Real.arctan_neg]
+  field_simp [hm.ne']
+  ring
+
+/-- 截断 `L→∞` 时一维标量蝌蚪积分收敛到 `π/m`。 -/
+theorem oneLoopTadpoleFiniteCutoff_tendsto (m : ℝ) (hm : 0 < m) :
+    Filter.Tendsto (fun L : ℝ => ∫ p : ℝ in (-L)..L, (m ^ 2 + p ^ 2)⁻¹)
+      Filter.atTop (nhds (Real.pi / m)) := by
+  have hdiv : Filter.Tendsto (fun L : ℝ => L / m) Filter.atTop Filter.atTop := by
+    have h := Filter.Tendsto.atTop_div_const hm (Filter.tendsto_id)
+    simpa using h
+  have harctan : Filter.Tendsto (fun L : ℝ => Real.arctan (L / m))
+      Filter.atTop (nhds (Real.pi / 2)) := by
+    have h := Real.tendsto_arctan_atTop.mono_right nhdsWithin_le_nhds
+    exact h.comp hdiv
+  have hres : Filter.Tendsto (fun L : ℝ => 2 * Real.arctan (L / m) / m)
+      Filter.atTop (nhds (2 * (Real.pi / 2) / m)) := by
+    exact (tendsto_const_nhds.mul harctan).div_const m
+  have hsimp : 2 * (Real.pi / 2) / m = Real.pi / m := by
+    field_simp [hm.ne']
+  rw [← hsimp]
+  exact hres.congr' (Filter.Eventually.of_forall (fun L => by
+    simp only [oneLoopTadpoleFiniteCutoff m L hm]))
 
 /-- 实区间 Feynman 参数恒等式：对正数 `A,B`，
 `∫_0^1 dt / (tA + (1-t)B)² = 1/(AB)`（四维 Feynman 参数化的标量代理）。 -/
@@ -1151,6 +1223,7 @@ partial def latexConstName (n : Name) : String :=
   | "LatticeChain.finiteEnsembleMean" => "\\ensMean"
   | "LatticeChain.finiteEnsembleCovariance" => "\\ensCov"
   | "LatticeChain.finiteHaarAverage" => "\\haarAvg"
+  | "LatticeChain.finiteGroupHaarAverage" => "\\haarAvg"
   | "LatticeChain.linearContinuumExtrapolation" => "\\continuumExtrap"
   | "LatticeChain.renormalizedMatrixElement" => "\\renormME"
   | "Matrix.trace" => "\\tr"
@@ -1161,6 +1234,8 @@ partial def latexConstName (n : Name) : String :=
   | "Real.log" => "\\log"
   | "Real.sqrt" => "\\sqrt"
   | "Real.pi" => "\\pi"
+  | "Real.arctan" => "\\arctan"
+  | "Filter.atTop" => "+\\infty"
   | "Matrix" => "\\operatorname{Mat}"
   | "Fin" => "\\mathrm{Fin}"
   | "List" => "\\mathrm{List}"
@@ -1428,6 +1503,10 @@ partial def appToLatex (locals : List String) (e : Expr) : String :=
           if args.size >= 1 then
             "\\haarAvg(" ++ exprToLatex locals (arg 1) ++ ")"
           else latexConstName n
+      | "LatticeChain.finiteGroupHaarAverage" =>
+          if args.size >= 1 then
+            "\\haarAvg(" ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
       | "LatticeChain.linearContinuumExtrapolation" =>
           if args.size >= 3 then
             "\\continuumExtrap(" ++ exprToLatex locals (arg 3) ++ ","
@@ -1472,6 +1551,7 @@ partial def appToLatex (locals : List String) (e : Expr) : String :=
                   ++ exprToLatex (nS :: locals) body
             | f => "\\int_{" ++ a ++ "}^{" ++ b ++ "} " ++ exprToLatex locals f
           else latexConstName n
+      | "Filter.atTop" => "+\\infty"
       | "Int.cast" =>
           if args.size >= 1 then exprToLatex locals (arg 1)
           else "\\mathrm{Int.cast}"
@@ -1663,7 +1743,7 @@ partial def exprToLatex (locals : List String) (e : Expr) : String :=
             | "LatticeChain.Propagator", 0 => "S"
             | _, i => "proj" ++ toString i
           "(" ++ exprToLatex locals base ++ ").\\mathrm{" ++ field ++ "}"
-      | .sort _ => "\\mathrm{Sort}"
+      | .sort _ => "\\mathrm{Type}"
       | _ => "\\text{?}"
 end
 
@@ -1706,9 +1786,12 @@ elab "#latex_export" : command => do
       ("Finite ensemble, finite-group Haar average, continuum extrapolation, Gaussian integral, tadpole loop, Feynman parameter identity, and renormalized matrix elements",
        [`finiteEnsembleMean_const, `finiteEnsembleMean_add, `finiteEnsembleMean_sub,
         `finiteEnsembleCovariance_eq, `finiteHaarAverage_shift,
-        `finiteHaarAverage_const, `linearContinuumExtrapolation_tendsto,
+        `finiteHaarAverage_const, `finiteGroupHaarAverage_left_mul,
+        `finiteGroupHaarAverage_right_mul, `finiteGroupHaarAverage_const,
+        `linearContinuumExtrapolation_tendsto,
         `renormalizedMatrixElement_from_ratio,
         `gaussianIntegral_one_dimensional, `oneLoopTadpole1D,
+        `oneLoopTadpoleFiniteCutoff, `oneLoopTadpoleFiniteCutoff_tendsto,
         `feynmanParameterIdentity]) ]
   let mut body := ""
   for (sectionTitle, names) in sections do
