@@ -1,0 +1,93 @@
+[日志元数据]
+日志类型: final
+生成时间: 2026-12-28 09:23:19 +0800
+批次: lean-latex-output
+主任务: Lean 输出 LaTeX 能力
+触发原因: 任务完成
+摘要: Lean 核心无内建 LaTeX 导出；自定义命令实测可输出 LaTeX 字符串，ppExpr 需进一步翻译
+Git 根目录: /home/zhangxin/MyQCD
+
+## 关键日志
+### S1 — 核对 Lean LaTeX 输出能力
+- 目标: 回答 Lean 是否能输出 LaTeX 格式
+- 命令/操作: 检查 Lean 4.33.0 核心 API 名称并用本地工具链编译 `#to_latex` 最小自定义命令
+- 关键输出: 首次宏示例因未限定 `Lean.Elab.Term.elabTerm`/`Lean.Meta.ppExpr` 报 Unknown identifier；改用完整限定名后 exit=0，输出 `\[1 + 1\]`
+- 退出码: 0
+- 证据与判断: Lean 核心无内建 `.tex` 导出，但可在 Lean 语义层通过自定义命令输出 LaTeX 字符串/文件；ppExpr 输出的是 Lean pretty-print，标准 LaTeX 需自行转换
+
+## 验证与证据
+- 测试/检查: Lean 4.33.0 编译 `data/tmp/latex_test.lean`
+- 结果: exit=0，标准输出 `\[1 + 1\]`
+- 未验证项: 未写完整 `Expr → LaTeX` 翻译器或第三方文档工具后端；仅验证最小自定义命令可行
+
+## 变更与产物
+- 文件: 无代码/仓库文档改动；临时校验文件在 data/tmp；本任务日志写入 logs/
+- 产物: Lean LaTeX 输出能力简报
+- 未改动范围: myqcd/、docs/、skills/、refer/
+
+## 风险、限制与下一步
+- 风险: 复杂表达式与证明脚本到 LaTeX 的自动翻译需自定义语义规则；版本差异会影响元编程 API
+- 阻塞: 无
+- 下一步: 如需批量导出定理清单，可基于本命令扩展 Environment/Expr 遍历并配 LaTeX 模板
+
+## 用户输入指令
+lean是否能输出latex格式
+
+## Agent 全文报告
+--- report begin ---
+# Lean 能否输出 LaTeX 格式简报
+
+身份：{代码}。结论：**Lean 4 核心没有内置 `lean --latex` 或 `.lean → .tex`
+编译器，但可以用 Lean 的元编程/命令/IO 自定义输出 LaTeX；文档与生态工具也提供
+间接路径。LaTeX 输出属于展示层，不是证明检查的一部分。**
+
+## 1. 内建行为
+
+- `lean file.lean` 做类型检查/编译；`lake build` 生成 `.olean` 或可执行文件，
+  不生成 `.tex`。
+- `#check`、`#print`、`#eval` 默认输出 Lean 语法/Unicode 打印结果（可配置
+  `pp.*` 选项），不是 LaTeX 数学语法；`pp` 没有内建“LaTeX 模式”。
+- `sorry`/`#print axioms` 等审计信息是 Lean 输出，不转成 LaTeX 证明文档。
+
+## 2. 可用的实现路径
+
+1. **自定义 Lean 命令/宏（最直接）**：用 `Lean.Elab.Command`、
+   `Lean.Elab.Term.elabTerm`、`Lean.Meta.ppExpr`（或遍历 `Lean.Expr`）取得项/类型，
+   再用 `IO.println` 或 `IO.FS.writeFile` 输出 LaTeX 片段或完整 `.tex` 文件。
+   - 注意：`ppExpr` 得到的是 Lean 的 Unicode/语法 pretty-print，适合作为
+     占位或后续翻译输入；若需要标准 LaTeX（`\frac`、`\alpha`、`\to`、矩阵环境等），
+     要自己写 `Expr → String` 的递归转换与转义规则。
+   - 已验证的最小核心示例（Lean 4.33.0，exit=0，输出 `\[1 + 1\]`）：
+
+```lean
+import Lean
+
+open Lean Elab Command in
+elab "#to_latex " t:term : command => do
+  let e ← liftTermElabM (Lean.Elab.Term.elabTerm t none)
+  let fmt ← liftTermElabM (Lean.Meta.ppExpr e)
+  IO.println s!"\\[{fmt.pretty 80}\\]"
+
+#to_latex (1 + 1 : Nat)
+```
+
+2. **写脚本/文档生成器**：用 Lean 元编程遍历 `Environment` 中的声明
+   （定理类型、定义、归纳类型、docstring），抽取结构后生成 `.tex`；适合把一批
+   定理陈述导出为清单或附录，但证明脚本/证明项到可读 LaTeX 证明的翻译不是
+   自动的。
+3. **文档/生态工具**：
+   - Mathlib 文档采用文档生成工具产出 HTML（不是 LaTeX 源码）；
+   - Lean 官方参考手册使用 Lean 编写的 Verso 文档工具；如需要 `.tex` 输出，
+     应核对具体工具版本的 LaTeX 后端支持；
+   - 社区存在第三方导出工具/宏，但需按当前 Lean/Mathlib 版本验证，不可当作
+     核心内建能力。
+4. **实用性建议**：论文/报告中的公式与证明叙述通常仍以人工整理为主；Lean
+   适合用自定义命令导出定理名、类型、依赖和来源，再由 LaTeX 模板排版。
+
+## 3. 边界
+
+- 输出格式不影响内核检查；LaTeX 渲染错误不会改变证明正确性，反之 LaTeX
+  看起来正确也不代表 Lean 已验证。
+- 复杂证明的自动 LaTeX 排版（分步 tactic、归纳、情形分支）缺少统一的语义
+  标准，需要自行约定模板或标注。
+--- report end ---

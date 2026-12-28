@@ -1,0 +1,175 @@
+[日志元数据]
+日志类型: final
+生成时间: 2026-12-28 09:12:55 +0800
+批次: lean-syntax-brief
+主任务: 简报 Lean 4 语法
+触发原因: 任务完成
+摘要: Lean 4 语法速览：声明/项/归纳结构/类型类/作用域/tactic/导入与常见坑
+Git 根目录: /home/zhangxin/MyQCD
+
+## 关键日志
+### S1 — 整理 Lean 4 语法简报
+- 目标: 简报 Lean 语法
+- 命令/操作: 引用 skills/lean-docs 的 language.md 与 proofs-and-tactics.md；整理声明、项、归纳/结构/类型类、作用域、证明 tactic、导入与常见坑
+- 关键输出: 生成 Lean 4 语法简报；归纳 sumTo 片段沿用此前 Lean 4.33.0 + mathlib v4.33.0 已编译验证写法
+- 退出码: 0
+- 证据与判断: 本任务为知识性简报，未改动代码，未重新运行 Lean 编译
+
+## 验证与证据
+- 测试/检查: 文档引用核对与既有示例记录引用
+- 结果: 内容与本库 lean-docs 文档一致；未执行新的编译/测试
+- 未验证项: 本任务无新编译验证（语法片段为既有已验证示例的简化复述）
+
+## 变更与产物
+- 文件: 无代码改动；logs/ 下本任务 final 日志与 logs/AGENTS.md 索引条目
+- 产物: Lean 4 语法简报
+- 未改动范围: myqcd/、docs/、skills/、refer/
+
+## 风险、限制与下一步
+- 风险: Lean 版本差异（新语法/模块系统）需以本机 lean --version 为准
+- 阻塞: 无
+- 下一步: 如需按主题展开可读取 skills/lean-docs/references/ 或运行 examples/
+
+## 用户输入指令
+简报lean语法
+
+## Agent 全文报告
+--- report begin ---
+# Lean 4 语法简报
+
+身份：{代码}。以下为 Lean 4 常用语法速览，完整整理见
+`skills/lean-docs/references/language.md` 与 `proofs-and-tactics.md`。
+
+## 1. 核心观念
+
+- Lean 4 是依赖类型函数式语言 + 交互式定理证明器。
+- `Prop` 是命题的类型，`Type` 是数据/程序的类型；证明即 `Prop` 的项
+  （Curry–Howard：命题 = 类型，证明 = 项）。
+- 查询与求值：`#check e`、`#check @f`、`#print f`、`#eval e`（`#eval` 不能运行
+  `noncomputable` 定义）。
+
+## 2. 声明与函数
+
+```lean
+def double (n : Nat) : Nat := n + n
+
+theorem add_zero' (n : Nat) : n + 0 = n := Nat.add_zero n
+
+lemma helper (a b : Nat) : a + b = b + a := Nat.add_comm a b
+
+example : (1 : Nat) + 1 = 2 := by decide
+
+-- 隐式 / 实例参数；@f 关闭隐式自动插入
+def myId {α : Type} (x : α) : α := x
+#check @myId
+
+noncomputable def choose0 (α : Type) [Nonempty α] : α :=
+  Classical.choice ‹Nonempty α›
+```
+
+- `fun x => ...` 是 λ 抽象；`∀ x, P x` 是依赖函数类型；`→` 是非依赖简写。
+- `{x : α}` 隐式参数；`[inst : C α]` 类型类实例参数；`⦃x : α⦄` 严格隐式。
+- `let x := ...; ...` 局部求值；`have h : P := ...` 局部事实/证明。
+
+## 3. 归纳类型、结构与类型类
+
+```lean
+inductive Color where
+  | red
+  | green
+  | blue
+  deriving DecidableEq, Repr
+
+structure Point where
+  x : Int
+  y : Int
+  deriving Repr, DecidableEq
+
+class MyMonoid (α : Type) where
+  one : α
+  mul : α → α → α
+  one_mul : ∀ a, mul one a = a
+  mul_one : ∀ a, mul a one = a
+  mul_assoc : ∀ a b c, mul (mul a b) c = mul a (mul b c)
+
+instance : MyMonoid Nat where
+  one := 1
+  mul := Nat.mul
+  one_mul := Nat.one_mul
+  mul_one := Nat.mul_one
+  mul_assoc := Nat.mul_assoc
+```
+
+- 模式匹配：`match x with | .ctor a => ... | _ => ...` 或定义中的 `| ... =>`。
+- `deriving` 可生成 `Repr`、`DecidableEq`、`BEq`、`Inhabited` 等实例。
+- 结构可 `extends` 父结构；类型类用 `class`/`instance` 声明与实现。
+
+## 4. 命名空间与作用域
+
+```lean
+namespace Demo
+section
+variable (α : Type)
+def id' (x : α) : α := x
+end
+end Demo
+
+open Demo              -- 打开名字
+open scoped Matrix     -- 打开 scoped 记号（如矩阵记法）
+```
+
+- `namespace ... end` 给声明加前缀；`section` 只分组变量。
+- `variable` 引入的变量自动成为后续声明的隐式参数；点号 `x.foo` 是点号表示法。
+
+## 5. 证明语法
+
+- term mode：直接写证明项，如 `Nat.add_comm a b`。
+- tactic mode：`by` 后逐步变换目标；常用 tactic：
+  `intro`、`exact`、`apply`、`rw [h]`、`simp`、`simp only [...]`、`decide`、
+  `omega`、`linarith`、`ring`、`norm_num`、`rcases`、`cases`、`induction`、
+  `constructor`、`use`、`ext`、`funext`、`calc`。
+- 等式链：
+
+```lean
+example (a b c : ℕ) (h1 : a = b) (h2 : b = c) : a = c := by
+  calc
+    a = b := h1
+    _ = c := h2
+```
+
+- 归纳示例（此片段在 Lean 4.33.0 + mathlib v4.33.0 实测通过）：
+
+```lean
+import Mathlib
+
+def sumTo : ℕ → ℕ
+  | 0 => 0
+  | n + 1 => sumTo n + (n + 1)
+
+theorem sumTo_closed (n : ℕ) : 2 * sumTo n = n * (n + 1) := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+      simp only [sumTo]
+      rw [mul_add, ih]
+      ring
+```
+
+## 6. 导入与常见坑
+
+- 导入：`import Mathlib`、`import Mathlib.Tactic`（按需导入更快）；
+  `import Lean` 用于宏/元编程；版本需与 `lean-toolchain` 匹配。
+- 新模块系统（较新 Lean 版本）：文件首行 `module`，`public/private`、`public import`、
+  `import all`、`@[expose]` 控制可见性/展开；使用前核对本机版本。
+- `rfl` 只验证定义等价，不能代替一般等式证明；等号/强制转换不一致时用
+  `#check`、`set_option pp.all true`、`simp only` 或 `exact?`。
+- `simp` 可能循环或展开过度：优先 `simp only [...]` 定向化简。
+- `sorry` 会让文件编译通过但留下未完成证明；`#print axioms 定理名` 可查看公理依赖。
+- 证明中尽量显式标注类型（如 `(1 : ℚ)`），避免重载/隐式实例猜错。
+
+## 7. 参考
+
+- 本库完整文档：`skills/lean-docs/SKILL.md` 与 `references/`。
+- 可运行示例：`skills/lean-docs/examples/01_core_basics.lean`、
+  `02_tactics.lean`、`06_qcd_su2_example.lean` 等。
+--- report end ---

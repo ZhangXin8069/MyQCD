@@ -273,3 +273,19 @@
 - 关键内容: PyQCD 更新至 c3a788c（0.5.22）；181/181 吸收账本（adapt 6/reference-only 175）；新增 gluon_matching 与 bare-fit 统计规则；394 passed
 - 验证: path, size, required sections, conflict markers
 - 批次状态: complete
+## lean-syntax-brief - final - 2026-12-28 09:12:55 +0800
+- 主任务: 简报 Lean 4 语法
+- 日志文件: logs/v2026122809.txt
+- 文件大小: 5945 bytes
+- 触发原因: 任务完成
+- 关键内容: Lean 4 语法速览：声明/项/归纳结构/类型类/作用域/tactic/导入与常见坑
+- 验证: path, size, required sections, conflict markers
+- 批次状态: complete
+## lean-latex-output - final - 2026-12-28 09:23:19 +0800
+- 主任务: Lean 输出 LaTeX 能力
+- 日志文件: logs/v2026122809-2.txt
+- 文件大小: 4673 bytes
+- 触发原因: 任务完成
+- 关键内容: Lean 核心无内建 LaTeX 导出；自定义命令实测可输出 LaTeX 字符串，ppExpr 需进一步翻译
+- 验证: path, size, required sections, conflict markers
+- 批次状态: complete
