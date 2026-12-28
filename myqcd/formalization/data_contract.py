@@ -1,0 +1,530 @@
+"""真实数值关联函数数据的输入契约与物理边界声明。
+
+本模块只校验数值数据的结构、有限性与来源标注，不生成或替代真实系综数据，
+也不把有限维 Lean 模型或 SymPy 代理提升为非微扰 QCD 结论。
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+from pathlib import Path
+from typing import Any, Sequence
+
+DATA_SCHEMA = "myqcd-lattice-correlator-data-contract-v1"
+REPORT_SCHEMA = "myqcd-lattice-correlator-data-contract-report-v1"
+SCOPE_SCHEMA = "myqcd-lattice-physics-scope-contract-v1"
+SUPPORTED_DATA_ORIGINS = ("real_ensemble", "synthetic_fixture", "derived")
+
+_SCOPE_ITEMS: tuple[dict[str, Any], ...] = (
+    {
+        "id": "sequential_source",
+        "status": "formalized_finite_matrix_model",
+        "lean_theorems": (
+            "sequentialPropagator_left_dirac",
+            "sequentialPropagator_right_dirac",
+            "sequentialPropagator_unique",
+            "connectedThreePoint_eq_sequential",
+        ),
+        "note": "有限矩阵模型 Σ=SΓS 的辅助 Dirac 方程、唯一性与连通 3pt 迹等价；"
+        "不含实际动量相位和格点空间索引。",
+    },
+    {
+        "id": "baryon_nucleon_three_point",
+        "status": "formalized_finite_matrix_and_color_model",
+        "lean_theorems": (
+            "baryonThreePointDistillation_cyclic",
+            "baryonTwoPointWick_antisymm",
+            "epsilonColor_antisymm",
+            "epsilonColor_cyclic",
+            "epsilonColor_sum_sq",
+        ),
+        "note": "蒸馏迹公式、两个 u 夸克交换反对称性与三色 Levi-Civita 归一化；"
+        "不是完整三夸克自旋-颜色-时空收缩。",
+    },
+    {
+        "id": "finite_ensemble_average",
+        "status": "formalized_finite_sample_model",
+        "lean_theorems": (
+            "finiteEnsembleMean_const",
+            "finiteEnsembleMean_add",
+            "finiteEnsembleMean_sub",
+            "finiteEnsembleCovariance_eq",
+        ),
+        "note": "有限样本平均与真空减除协方差恒等式；不验证抽样误差、自相关或收敛性。",
+    },
+    {
+        "id": "finite_group_haar_average",
+        "status": "formalized_finite_group_proxy",
+        "lean_theorems": ("finiteHaarAverage_shift", "finiteHaarAverage_const"),
+        "note": "ZMod 3 有限群平移不变且归一化的平均，仅作为 Haar 平均的有限群代理；"
+        "不是 SU(3) Haar 测度路径积分。",
+    },
+    {
+        "id": "continuum_extrapolation",
+        "status": "formalized_quadratic_limit_proxy",
+        "lean_theorems": ("linearContinuumExtrapolation_tendsto",),
+        "note": "c0 + c1 a² 在 a→0 时的 Lean Tendsto 极限；不是 QCD 连续极限的构造性证明。",
+    },
+    {
+        "id": "one_dimensional_gaussian_integral",
+        "status": "formalized_integral_proxy",
+        "lean_theorems": ("gaussianIntegral_one_dimensional",),
+        "note": "通过 Mathlib 形式化一维 Euclidean 高斯积分；作为圈积分的基础积分代理，"
+        "不包含 QCD 圈图、维数正规化或多圈主积分。",
+    },
+    {
+        "id": "renormalized_matrix_element",
+        "status": "formalized_algebraic_proxy",
+        "lean_theorems": ("renormalizedMatrixElement_from_ratio",),
+        "note": "M^R=Z M^bare 与比值法组合的代数契约；Z 与裸矩阵元由外部输入。",
+    },
+    {
+        "id": "real_ensemble_data",
+        "status": "contract_only",
+        "lean_theorems": (),
+        "note": "validate_correlator_data 只校验 JSON 结构、有限值、数组形状与来源标注；"
+        "不证明数据来自真实格点系综或满足物理正定性。",
+    },
+    {
+        "id": "nonperturbative_matrix_element",
+        "status": "not_formalized",
+        "lean_theorems": (),
+        "note": "仅形式化比值法/重组化代数代理；非微扰 QCD 矩阵元本身未形式化。",
+    },
+    {
+        "id": "continuum_qcd_limit",
+        "status": "not_formalized",
+        "lean_theorems": (),
+        "note": "仅形式化 O(a²) 数值外推极限代理；完整 QCD 连续极限未形式化。",
+    },
+    {
+        "id": "full_loop_integrals",
+        "status": "not_formalized",
+        "lean_theorems": (),
+        "note": "仅形式化一维高斯积分基础代理；完整单圈/多圈积分、维数正规化与"
+        "重整化方案常数未形式化。",
+    },
+    {
+        "id": "su3_haar_path_integral",
+        "status": "not_formalized",
+        "lean_theorems": (),
+        "note": "SU(3) Haar 测度与动力学路径积分未形式化；仅有有限群平均代理。",
+    },
+)
+
+
+def _is_number(value: Any) -> bool:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    return math.isfinite(float(value))
+
+
+def _is_int(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _nonempty_str(value: Any) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _check_number_list(
+    errors: list[str],
+    value: Any,
+    field: str,
+    length: int | None = None,
+    *,
+    nonnegative: bool = False,
+) -> list[float] | None:
+    if not isinstance(value, list):
+        errors.append(f"{field}_must_be_list")
+        return None
+    if length is not None and len(value) != length:
+        errors.append(f"{field}_length_mismatch:{len(value)}!={length}")
+    if not all(_is_number(item) for item in value):
+        errors.append(f"{field}_contains_nonfinite_or_nonnumber")
+        return None
+    numbers = [float(item) for item in value]
+    if nonnegative and any(item < 0.0 for item in numbers):
+        errors.append(f"{field}_contains_negative_value")
+    return numbers
+
+
+def _validate_two_point(
+    errors: list[str],
+    channel: dict[str, Any],
+    name: str,
+    n_configs: int | None,
+) -> dict[str, Any] | None:
+    time = channel.get("time")
+    if (
+        not isinstance(time, list)
+        or len(time) < 2
+        or not all(_is_int(item) and item >= 0 for item in time)
+        or any(b <= a for a, b in zip(time, time[1:]))
+    ):
+        errors.append(f"{name}:time_must_be_strictly_increasing_nonnegative_ints_length_ge_2")
+        time = None
+    values = _check_number_list(
+        errors,
+        channel.get("values"),
+        f"{name}.values",
+        len(time) if isinstance(time, list) else None,
+    )
+    if "errors" in channel:
+        _check_number_list(
+            errors,
+            channel["errors"],
+            f"{name}.errors",
+            len(time) if isinstance(time, list) else None,
+            nonnegative=True,
+        )
+    if "samples" in channel:
+        samples = channel["samples"]
+        expected = n_configs
+        if not isinstance(samples, list):
+            errors.append(f"{name}.samples_must_be_list")
+        elif expected is not None and len(samples) != expected:
+            errors.append(f"{name}.samples_config_count_mismatch:{len(samples)}!={expected}")
+        elif isinstance(time, list):
+            for index, row in enumerate(samples):
+                _check_number_list(
+                    errors,
+                    row,
+                    f"{name}.samples[{index}]",
+                    len(time),
+                )
+    if isinstance(time, list) and values is not None and len(values) == len(time):
+        return {"time": list(time), "values": list(values)}
+    return None
+
+
+def _validate_three_point(
+    errors: list[str],
+    channel: dict[str, Any],
+    name: str,
+    n_configs: int | None,
+) -> dict[str, Any]:
+    t_sep = channel.get("t_sep")
+    if not _is_int(t_sep) or t_sep <= 0:
+        errors.append(f"{name}.t_sep_must_be_positive_int")
+    tau = channel.get("tau")
+    if (
+        not isinstance(tau, list)
+        or not tau
+        or not all(_is_int(item) and item >= 0 for item in tau)
+        or any(b <= a for a, b in zip(tau, tau[1:]))
+    ):
+        errors.append(f"{name}.tau_must_be_strictly_increasing_nonnegative_ints")
+        tau = None
+    elif _is_int(t_sep) and any(item >= t_sep for item in tau):
+        errors.append(f"{name}.tau_must_be_less_than_t_sep")
+    values = _check_number_list(
+        errors,
+        channel.get("values"),
+        f"{name}.values",
+        len(tau) if isinstance(tau, list) else None,
+    )
+    if "errors" in channel:
+        _check_number_list(
+            errors,
+            channel["errors"],
+            f"{name}.errors",
+            len(tau) if isinstance(tau, list) else None,
+            nonnegative=True,
+        )
+    if "samples" in channel:
+        samples = channel["samples"]
+        if not isinstance(samples, list):
+            errors.append(f"{name}.samples_must_be_list")
+        elif n_configs is not None and len(samples) != n_configs:
+            errors.append(f"{name}.samples_config_count_mismatch:{len(samples)}!={n_configs}")
+        elif isinstance(tau, list):
+            for index, row in enumerate(samples):
+                _check_number_list(
+                    errors,
+                    row,
+                    f"{name}.samples[{index}]",
+                    len(tau),
+                )
+    ref = channel.get("two_point_ref")
+    if ref is not None and not _nonempty_str(ref):
+        errors.append(f"{name}.two_point_ref_must_be_nonempty_string")
+        ref = None
+    return {
+        "t_sep": t_sep if _is_int(t_sep) else None,
+        "tau": list(tau) if isinstance(tau, list) else [],
+        "values": values if values is not None else [],
+        "two_point_ref": ref,
+    }
+
+
+def _validate_matrix_element(
+    errors: list[str],
+    channel: dict[str, Any],
+    name: str,
+    n_configs: int | None,
+) -> None:
+    if not _is_number(channel.get("value")):
+        errors.append(f"{name}.value_must_be_finite_number")
+    if "error" in channel:
+        if not _is_number(channel["error"]) or float(channel["error"]) < 0.0:
+            errors.append(f"{name}.error_must_be_nonnegative_finite_number")
+    if "z" in channel and (not _is_int(channel["z"]) or channel["z"] < 0):
+        errors.append(f"{name}.z_must_be_nonnegative_int")
+    if "t_sep_min" in channel and (
+        not _is_int(channel["t_sep_min"]) or channel["t_sep_min"] < 0
+    ):
+        errors.append(f"{name}.t_sep_min_must_be_nonnegative_int")
+    if "samples" in channel:
+        samples = channel["samples"]
+        if not isinstance(samples, list):
+            errors.append(f"{name}.samples_must_be_list")
+        elif n_configs is not None and len(samples) != n_configs:
+            errors.append(f"{name}.samples_config_count_mismatch:{len(samples)}!={n_configs}")
+        elif not all(_is_number(item) for item in samples):
+            errors.append(f"{name}.samples_contains_nonfinite_or_nonnumber")
+
+
+def validate_correlator_data(payload: Any) -> dict[str, Any]:
+    """校验关联函数 JSON 数据契约并返回机器可读报告。"""
+
+    errors: list[str] = []
+    warnings: list[str] = []
+    report: dict[str, Any] = {
+        "schema": REPORT_SCHEMA,
+        "status": "failed",
+        "errors": errors,
+        "warnings": warnings,
+        "ensemble": {},
+        "channel_count": 0,
+        "channel_names": [],
+        "derived_ratios": {},
+        "boundary": (
+            "schema and finite-value contract only; does not certify a real lattice "
+            "ensemble, nonperturbative QCD matrix element, continuum limit, loop "
+            "integral or Haar path-integral measure"
+        ),
+    }
+    if not isinstance(payload, dict):
+        errors.append("payload_must_be_object")
+        return report
+    if payload.get("schema") != DATA_SCHEMA:
+        errors.append(f"schema_mismatch:{payload.get('schema')!r}!={DATA_SCHEMA!r}")
+
+    provenance = payload.get("provenance")
+    data_origin = None
+    if not isinstance(provenance, dict):
+        errors.append("provenance_must_be_object")
+    else:
+        data_origin = provenance.get("data_origin")
+        if data_origin not in SUPPORTED_DATA_ORIGINS:
+            errors.append(f"provenance.data_origin_invalid:{data_origin!r}")
+        if not _nonempty_str(provenance.get("source")):
+            errors.append("provenance.source_must_be_nonempty_string")
+        if data_origin == "synthetic_fixture":
+            warnings.append("synthetic_fixture_is_not_real_ensemble_data")
+
+    ensemble = payload.get("ensemble")
+    n_configs: int | None = None
+    ensemble_summary: dict[str, Any] = {}
+    if not isinstance(ensemble, dict):
+        errors.append("ensemble_must_be_object")
+    else:
+        if not _nonempty_str(ensemble.get("id")):
+            errors.append("ensemble.id_must_be_nonempty_string")
+        n_configs = ensemble.get("n_configs")
+        if not _is_int(n_configs) or n_configs < 1:
+            errors.append("ensemble.n_configs_must_be_positive_int")
+            n_configs = None
+        spacing = ensemble.get("lattice_spacing_fm")
+        if not _is_number(spacing) or float(spacing) <= 0.0:
+            errors.append("ensemble.lattice_spacing_fm_must_be_positive_finite_number")
+        shape = ensemble.get("lattice_shape")
+        if (
+            not isinstance(shape, list)
+            or len(shape) != 4
+            or not all(_is_int(item) and item > 0 for item in shape)
+        ):
+            errors.append("ensemble.lattice_shape_must_be_4_positive_ints")
+        if "pion_mass_mev" in ensemble and (
+            not _is_number(ensemble["pion_mass_mev"])
+            or float(ensemble["pion_mass_mev"]) <= 0.0
+        ):
+            errors.append("ensemble.pion_mass_mev_must_be_positive_finite_number")
+        ensemble_summary = {
+            "id": ensemble.get("id"),
+            "n_configs": ensemble.get("n_configs"),
+            "lattice_spacing_fm": ensemble.get("lattice_spacing_fm"),
+            "lattice_shape": shape,
+            "data_origin": data_origin,
+            "source": provenance.get("source") if isinstance(provenance, dict) else None,
+        }
+
+    channels = payload.get("channels")
+    two_points: dict[str, dict[str, Any]] = {}
+    three_points: list[tuple[str, dict[str, Any]]] = []
+    channel_names: list[str] = []
+    if not isinstance(channels, list) or not channels:
+        errors.append("channels_must_be_nonempty_list")
+    else:
+        for index, channel in enumerate(channels):
+            if not isinstance(channel, dict):
+                errors.append(f"channels[{index}]_must_be_object")
+                continue
+            name = channel.get("name")
+            if not _nonempty_str(name):
+                errors.append(f"channels[{index}].name_must_be_nonempty_string")
+                continue
+            name = str(name)
+            if name in channel_names:
+                errors.append(f"channels[{index}].name_duplicate:{name}")
+                continue
+            channel_names.append(name)
+            kind = channel.get("kind")
+            if kind == "two_point":
+                parsed = _validate_two_point(errors, channel, name, n_configs)
+                if parsed is not None:
+                    two_points[name] = parsed
+            elif kind == "three_point":
+                parsed = _validate_three_point(errors, channel, name, n_configs)
+                three_points.append((name, parsed))
+            elif kind == "matrix_element":
+                _validate_matrix_element(errors, channel, name, n_configs)
+            else:
+                errors.append(f"{name}.kind_invalid:{kind!r}")
+
+    derived_ratios: dict[str, Any] = {}
+    for name, three in three_points:
+        ref = three["two_point_ref"]
+        t_sep = three["t_sep"]
+        if ref is None:
+            continue
+        if ref not in two_points:
+            errors.append(f"{name}.two_point_ref_missing:{ref}")
+            continue
+        two = two_points[ref]
+        if t_sep not in two["time"]:
+            errors.append(f"{name}.two_point_ref_missing_t_sep:{t_sep}")
+            continue
+        at_t_sep = two["values"][two["time"].index(t_sep)]
+        if at_t_sep == 0.0:
+            errors.append(f"{name}.two_point_denominator_zero_at_t_sep:{t_sep}")
+            continue
+        if len(three["values"]) != len(three["tau"]):
+            continue
+        derived_ratios[name] = {
+            "two_point_ref": ref,
+            "t_sep": t_sep,
+            "tau": list(three["tau"]),
+            "two_point_at_t_sep": at_t_sep,
+            "ratio": [value / at_t_sep for value in three["values"]],
+        }
+
+    report["ensemble"] = ensemble_summary
+    report["channel_count"] = len(channel_names)
+    report["channel_names"] = channel_names
+    report["derived_ratios"] = derived_ratios
+    report["status"] = "verified" if not errors else "failed"
+    return report
+
+
+def validate_correlator_file(path: str | Path) -> dict[str, Any]:
+    """读取 JSON 文件并执行关联函数数据契约校验。"""
+
+    file_path = Path(path)
+    try:
+        payload = json.loads(file_path.read_text(encoding="utf-8"))
+    except OSError as exc:
+        return {
+            "schema": REPORT_SCHEMA,
+            "status": "failed",
+            "errors": [f"input_read_error:{exc}"],
+            "warnings": [],
+            "ensemble": {},
+            "channel_count": 0,
+            "channel_names": [],
+            "derived_ratios": {},
+            "boundary": "schema and finite-value contract only",
+        }
+    except json.JSONDecodeError as exc:
+        return {
+            "schema": REPORT_SCHEMA,
+            "status": "failed",
+            "errors": [f"input_json_error:{exc}"],
+            "warnings": [],
+            "ensemble": {},
+            "channel_count": 0,
+            "channel_names": [],
+            "derived_ratios": {},
+            "boundary": "schema and finite-value contract only",
+        }
+    return validate_correlator_data(payload)
+
+
+def scope_contract() -> dict[str, Any]:
+    """返回有限形式化范围与未形式化物理边界的机器可读声明。"""
+
+    return {
+        "schema": SCOPE_SCHEMA,
+        "status": "verified",
+        "items": [dict(item) for item in _SCOPE_ITEMS],
+    }
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument(
+        "--input",
+        type=Path,
+        help="待校验的关联函数 JSON 数据文件",
+    )
+    group.add_argument(
+        "--scope",
+        action="store_true",
+        help="输出物理范围契约（有限模型与未形式化边界）",
+    )
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help="输出完整 JSON 报告",
+    )
+    args = parser.parse_args(argv)
+    if args.scope:
+        print(json.dumps(scope_contract(), ensure_ascii=False, indent=2))
+        return 0
+    report = validate_correlator_file(args.input)
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    else:
+        print(
+            json.dumps(
+                {
+                    "status": report["status"],
+                    "errors": len(report["errors"]),
+                    "warnings": len(report["warnings"]),
+                    "channel_count": report["channel_count"],
+                    "derived_ratio_count": len(report["derived_ratios"]),
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+    return 0 if report["status"] == "verified" else 1
+
+
+__all__ = [
+    "DATA_SCHEMA",
+    "REPORT_SCHEMA",
+    "SCOPE_SCHEMA",
+    "SUPPORTED_DATA_ORIGINS",
+    "main",
+    "scope_contract",
+    "validate_correlator_data",
+    "validate_correlator_file",
+]
+
+if __name__ == "__main__":  # pragma: no cover - CLI entry
+    raise SystemExit(main())

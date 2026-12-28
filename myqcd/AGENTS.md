@@ -10,6 +10,7 @@ python -m myqcd
 python -m myqcd.operator_audit --root .
 python -m myqcd.pyqcd_theory_audit --root .
 python -m myqcd.formalization --root .
+python -m myqcd.formalization.data_contract --scope
 python -m pytest myqcd/testing/myqcd
 python -m compileall -q myqcd
 ```
@@ -25,4 +26,5 @@ python -m compileall -q myqcd
 - 新增测试放在约定测试树；不要在此目录创建临时脚本、运行数据或复制上游源码。
 - `myqcd/formalization/` 的 Lean 源文件与 Lean 自动生成的 `.tex` 是正式资产；修改
   Lean 定理后须用 Lean 4.33.0 + mathlib v4.33.0 重新编译/导出并使 `python -m
-  myqcd.formalization --root .` 保持 `verified`。
+  myqcd.formalization --root .` 保持 `verified`。`data_contract.py` 只校验真实数值
+  数据的 JSON 结构、有限值与来源标注，不得把契约通过表述为真实系综或完整 QCD 验证。

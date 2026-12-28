@@ -14,9 +14,11 @@ The major direction of this library is to use strict Lean derivations to
 formalize and verify lattice QCD and the formal logic of broader theoretical
 physics. `myqcd.formalization` now provides the executable Lean 4 derivation
 chain (configuration → field strength/propagator → two-point → effective mass →
-three-point connected/disconnected → bare matrix elements) with Lean-generated
-LaTeX; the SymPy audits below remain the broader baseline, and claims beyond
-the finite-dimensional/spectral scope remain open.
+three-point connected/disconnected → bare matrix elements → sequential source /
+baryon three-point → finite ensemble and physical-limit proxies) with
+Lean-generated LaTeX and a JSON contract for numerical correlator data; the
+SymPy audits below remain the broader baseline, and claims beyond the
+finite-dimensional/spectral scope remain open.
 
 ## Install
 
@@ -130,7 +132,7 @@ TikZ/DOT/SVG export are in
 | `myqcd.symmetry` | Vertex automorphisms and parallel-edge exchange counts |
 | `myqcd.lattice` | Lattice momenta, Fourier phases and dispersion relations |
 | `myqcd.statistics` | Jackknife, bootstrap and effective-mass estimators |
-| `myqcd.formalization` | Lean 4 derivation chain, Lean-generated LaTeX `.tex` and audit CLI |
+| `myqcd.formalization` | Lean 4 derivation chain, Lean-generated LaTeX `.tex`, data contract and audit CLI |
 | `myqcd.feynman` | Diagram structures, QCD rule catalog, Wick pairing graphs and loop counting |
 | `myqcd.topology` | Graph invariants, isomorphism, topology enumeration and builders |
 | `myqcd.diagram_export` | Zero-dependency JSON, Mermaid, LaTeX, TikZ, DOT and SVG export |

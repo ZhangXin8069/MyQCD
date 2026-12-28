@@ -11,7 +11,16 @@
    $m_{\mathrm{eff}}(t)=E$；
 4. **3pt（连通图与非连通图）→裸矩阵元**：介子连通/非连通三点函数的 Wick 收缩
    与总分解、非连通因子化与环迹为零消失、比值法裸矩阵元提取、公共因子相消、
-   单态与两态基态精确提取、双态拟合跃迁项以及真空减除恒等式。
+   单态与两态基态精确提取、双态拟合跃迁项以及真空减除恒等式；
+5. **顺序源构造与重子/核子 3pt**：有限矩阵顺序传播子 `Σ = S Γ S` 的左右辅助
+   Dirac 方程、解唯一性与连通 3pt 的顺序迹等价；蒸馏 perambulator/广义
+   perambulator 定义、重子 3pt 蒸馏迹循环不变性、重子 2pt 两个 `u` 夸克交换
+   反对称性，以及三色 Levi-Civita 张量的反对称、循环与平方归一化；
+6. **有限系综、有限群 Haar 平均、连续外推、高斯积分与重组化矩阵元**：有限样本
+   系综平均的线性性与真空减除协方差恒等式，`ZMod 3` 有限群 Haar 平均平移不变性
+   与归一化，`O(a²)` 连续外推模型在 `a → 0` 时的 `Tendsto` 极限，`M^R = Z M^bare`
+   与 3pt/2pt 比值的代数关系，以及一维 Euclidean 高斯积分
+   $\int dx\,e^{-b x^2}=\sqrt{\pi/b}$。
 
 ## 复现
 
@@ -20,15 +29,56 @@ from myqcd import formalization
 
 report = formalization.audit_formalization()
 assert report["status"] == "verified"
-assert report["stage_count"] == 4
-assert report["theorem_count"] == 26
+assert report["stage_count"] == 6
+assert report["theorem_count"] == 44
 assert {stage.stage_id for stage in formalization.chain()} == {
     "configuration_to_field_strength",
     "configuration_to_propagator",
     "two_point_and_effective_mass",
     "three_point_and_bare_matrix_elements",
+    "sequential_source_and_baryon_three_point",
+    "finite_ensemble_and_physical_limits",
 }
 print(report["theorem_count"])
+```
+
+## 真实数值数据契约
+
+`data_contract` 校验数值关联函数 JSON 的 schema、来源标注、有限值、数组形状、
+样本维度与三点/两点比值派生量；它不认证数据来自真实格点系综。`scope_contract()`
+逐项声明有限形式化模型与尚未形式化的完整 QCD 边界。
+
+```python
+from myqcd.formalization import data_contract
+
+payload = {
+    "schema": data_contract.DATA_SCHEMA,
+    "provenance": {
+        "data_origin": "synthetic_fixture",
+        "source": "documentation contract example",
+    },
+    "ensemble": {
+        "id": "demo",
+        "n_configs": 2,
+        "lattice_spacing_fm": 0.1,
+        "lattice_shape": [24, 24, 24, 48],
+    },
+    "channels": [
+        {
+            "name": "two_point",
+            "kind": "two_point",
+            "time": [0, 1],
+            "values": [1.0, 0.5],
+            "samples": [[1.0, 0.5], [1.0, 0.5]],
+        }
+    ],
+}
+contract = data_contract.validate_correlator_data(payload)
+assert contract["status"] == "verified"
+assert "synthetic_fixture_is_not_real_ensemble_data" in contract["warnings"]
+scope = data_contract.scope_contract()
+assert any(item["id"] == "full_loop_integrals" for item in scope["items"])
+print(contract["channel_count"])
 ```
 
 ## 产物与 Lean 生成的 LaTeX
@@ -36,22 +86,36 @@ print(report["theorem_count"])
 - Lean 源文件：`myqcd/formalization/lattice_chain.lean`；
 - Lean 通过 `#latex_export` 命令自动写出 `myqcd/formalization/lattice_chain.tex`，
   定理陈述与 `collectAxioms` 公理审计直接读取 Lean 环境，不人工转写；
+  有限 `decide` 定理无额外公理，其余为标准公理 `propext, Classical.choice, Quot.sound`；
 - 随包 `.tex` 使用 `fontspec` 与 DejaVu Serif / Droid Sans Fallback 字体，
   经 XeLaTeX 编译通过；
-- 命令行审计：`python -m myqcd.formalization --root . --json`。
+- 命令行审计：`python -m myqcd.formalization --root . --json`；
+- 数据契约入口：`python -m myqcd.formalization.data_contract --input data.json --json`；
+- 物理范围契约：`python -m myqcd.formalization.data_contract --scope`。
 
 ## 边界
 
-Lean 证明是有限维矩阵代数与谱模型层面的精确命题，不验证真实系综、
-非微扰矩阵元、连续极限、完整圈积分或 Haar 测度路径积分。
+Lean 证明是有限维矩阵代数、谱模型、有限样本/有限群代理与 `O(a²)` 外推模型层面
+的精确命题；`data_contract` 只校验数值 JSON 结构与有限性，不认证真实系综数据，也
+不验证完整非微扰 QCD 矩阵元、QCD 连续极限、完整圈积分或 SU(3) Haar 测度路径积分。
 
 ## 来源引用
 
 - `refer/git-rep/PyQCD/refer/docs/格点QCD中的场强张量.tex:99-165`
 - `refer/git-rep/PyQCD/refer/docs/格点QCD中的Wilson线.tex:161-184`
 - `refer/git-rep/PyQCD/refer/docs/格点QCD中的传播子求解.tex:57-111`
-- `refer/git-rep/PyQCD/refer/docs/格点QCD中的关联函数.tex:45-90,107-135`
-- `refer/git-rep/PyQCD/refer/docs/格点QCD中的3pt构造.tex:164-249,380-417`
+- `refer/git-rep/PyQCD/refer/docs/格点QCD中的关联函数.tex:45-90`
+- `refer/git-rep/PyQCD/refer/docs/格点QCD中的关联函数.tex:107-135`
+- `refer/git-rep/PyQCD/refer/docs/格点QCD中的关联函数.tex:373-400`
+- `refer/git-rep/PyQCD/refer/docs/格点QCD中的3pt构造.tex:164-249`
+- `refer/git-rep/PyQCD/refer/docs/格点QCD中的3pt构造.tex:225-240`
+- `refer/git-rep/PyQCD/refer/docs/格点QCD中的3pt构造.tex:266-315`
+- `refer/git-rep/PyQCD/refer/docs/格点QCD中的3pt构造.tex:322-365`
+- `refer/git-rep/PyQCD/refer/docs/格点QCD中的3pt构造.tex:380-417`
 - `refer/git-rep/PyQCD/refer/docs/格点QCD中的连通图与非连通图.tex:161-225`
+- `refer/git-rep/PyQCD/refer/docs/格点QCD蒸馏方法解析.tex:154-228`
+- `refer/git-rep/PyQCD/refer/docs/格点QCD中的维克收缩与傅里叶变换.tex:74-94`
+- `refer/git-rep/PyQCD/refer/docs/胶子PDF连续极限.tex:204-211`
 - `refer/git-rep/PyQCD/pyqcd/operator/_gluon_ope.py:929-1035`
+- `refer/git-rep/PyQCD/pyqcd/analysis/_analyse.py:91-162`
 - `refer/git-rep/PyQCD/pyqcd/analysis/_analyse.py:797-858`

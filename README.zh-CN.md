@@ -10,7 +10,8 @@ Git 子模块引入；GPL-3.0 或无许可证的上游内容一律不复制。
 
 本库的大方向是使用严格的 Lean 推导加验证格点 QCD 或更多理论物理领域的形式化逻辑。
 `myqcd.formalization` 已提供可执行的 Lean 4 推导链（组态→场强/传播子→两点函数→
-有效质量→3pt 连通图/非连通图→裸矩阵元）及 Lean 自动生成的 LaTeX；下方 SymPy 审计仍是更广范围的基线，超出有限维/
+有效质量→3pt 连通图/非连通图→裸矩阵元→顺序源/重子 3pt→有限系综与物理极限代理）
+及 Lean 自动生成的 LaTeX，并提供真实数值关联函数数据的 JSON 契约；下方 SymPy 审计仍是更广范围的基线，超出有限维/
 谱模型范围的物理结论仍保持开放。
 
 ## 安装
@@ -123,7 +124,7 @@ LaTeX 渲染同一组公式。
 | `myqcd.symmetry` | 顶点自同构与平行边交换计数 |
 | `myqcd.lattice` | 格点动量、Fourier 相位与色散关系 |
 | `myqcd.statistics` | Jackknife、bootstrap 与有效质量估计 |
-| `myqcd.formalization` | Lean 4 格点 QCD 推导链、Lean 生成 LaTeX `.tex` 与审计 CLI |
+| `myqcd.formalization` | Lean 4 格点 QCD 推导链、Lean 生成 LaTeX `.tex`、数值数据契约与审计 CLI |
 | `myqcd.feynman` | 图结构、QCD 规则清单、Wick 配对图与圈数 |
 | `myqcd.topology` | 图不变量、同构、拓扑枚举与构造器 |
 | `myqcd.diagram_export` | 零依赖 JSON、Mermaid、LaTeX、TikZ、DOT 与 SVG 导出 |
@@ -136,6 +137,7 @@ python -m myqcd
 python -m myqcd.operator_audit --root .
 python -m myqcd.pyqcd_theory_audit --root .
 python -m myqcd.formalization --root .
+python -m myqcd.formalization.data_contract --scope
 ```
 
 `python -m myqcd.operator_audit` 在当前目录写出

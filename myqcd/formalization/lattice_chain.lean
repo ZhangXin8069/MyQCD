@@ -5,6 +5,7 @@ import Mathlib.Data.Complex.Basic
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Abel
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
 open Matrix
 open scoped Matrix
@@ -567,6 +568,255 @@ theorem vacuumSubtractedProduct_expand (O C Omean Cmean : ℝ) :
 
 end ThreePoint
 
+
+section SequentialAndBaryon
+
+variable {N : ℕ}
+
+/-- 顺序传播子（文档 eq:sequential_def 的有限矩阵代理）：`Σ = S Γ S`。
+动量投影相位在有限矩阵模型中并入 `S` 或 `Γ`；这里保留矩阵结构。 -/
+noncomputable def sequentialPropagator
+    (S Γ : Matrix (Fin N) (Fin N) ℂ) : Matrix (Fin N) (Fin N) ℂ :=
+  S * Γ * S
+
+/-- 顺序传播子满足左辅助 Dirac 方程 `D Σ = Γ S`（文档 eq:sequential_dirac）。 -/
+theorem sequentialPropagator_left_dirac {D : Matrix (Fin N) (Fin N) ℂ}
+    (P : Propagator D) (Γ : Matrix (Fin N) (Fin N) ℂ) :
+    D * sequentialPropagator P.S Γ = Γ * P.S := by
+  unfold sequentialPropagator
+  calc
+    D * (P.S * Γ * P.S) = (D * P.S) * Γ * P.S := by
+      simp only [Matrix.mul_assoc]
+    _ = (1 : Matrix (Fin N) (Fin N) ℂ) * Γ * P.S := by rw [P.right_inv]
+    _ = Γ * P.S := by rw [Matrix.one_mul]
+
+/-- 顺序传播子满足右辅助 Dirac 方程 `Σ D = S Γ`。 -/
+theorem sequentialPropagator_right_dirac {D : Matrix (Fin N) (Fin N) ℂ}
+    (P : Propagator D) (Γ : Matrix (Fin N) (Fin N) ℂ) :
+    sequentialPropagator P.S Γ * D = P.S * Γ := by
+  unfold sequentialPropagator
+  calc
+    (P.S * Γ * P.S) * D = P.S * Γ * (P.S * D) := by
+      simp only [Matrix.mul_assoc]
+    _ = P.S * Γ * 1 := by rw [P.left_inv]
+    _ = P.S * Γ := by rw [Matrix.mul_one]
+
+/-- 辅助 Dirac 方程 `D Σ = Γ S` 的解唯一，即顺序源只需一次辅助求逆。 -/
+theorem sequentialPropagator_unique {D : Matrix (Fin N) (Fin N) ℂ}
+    (P : Propagator D) (Γ Seq : Matrix (Fin N) (Fin N) ℂ)
+    (h : D * Seq = Γ * P.S) :
+    Seq = sequentialPropagator P.S Γ := by
+  calc
+    Seq = 1 * Seq := by rw [Matrix.one_mul]
+    _ = (P.S * D) * Seq := by rw [P.left_inv]
+    _ = P.S * (D * Seq) := by rw [Matrix.mul_assoc]
+    _ = P.S * (Γ * P.S) := by rw [h]
+    _ = sequentialPropagator P.S Γ := by
+      unfold sequentialPropagator
+      rw [Matrix.mul_assoc]
+
+/-- 当三个传播子切片由同一 `S` 表示时，连通三点函数可写成顺序传播子形式。 -/
+theorem connectedThreePoint_eq_sequential
+    (Γsrc ΓJ Γsnk : Matrix (Fin N) (Fin N) ℂ)
+    (S : Matrix (Fin N) (Fin N) ℂ) :
+    connectedThreePoint Γsrc ΓJ Γsnk S S S
+      = -(Γsnk * sequentialPropagator S ΓJ * Γsrc * S).trace := by
+  unfold connectedThreePoint sequentialPropagator
+  simp only [Matrix.mul_assoc]
+
+/-- 蒸馏 perambulator `V† S V'`（文档 eq:perambulator）。 -/
+noncomputable def distillationPerambulator
+    (V V' S : Matrix (Fin N) (Fin N) ℂ) : Matrix (Fin N) (Fin N) ℂ :=
+  Matrix.conjTranspose V * S * V'
+
+/-- 广义 perambulator `V_f† S_f Γ S_i V_i`（文档 def:gen_perambulator）。 -/
+noncomputable def generalizedPerambulator
+    (Vf Vi Sf Γ Si : Matrix (Fin N) (Fin N) ℂ) : Matrix (Fin N) (Fin N) ℂ :=
+  Matrix.conjTranspose Vf * (Sf * Γ * Si) * Vi
+
+/-- 重子/核子三点函数的蒸馏迹公式（文档 eq:baryon_3pt_distillation）。 -/
+noncomputable def baryonThreePointDistillation
+    (ΦB J ΦA γ5 τ : Matrix (Fin N) (Fin N) ℂ) : ℂ :=
+  (ΦB * J * ΦA * γ5 * Matrix.conjTranspose τ * γ5).trace
+
+/-- 重子三点函数迹在循环置换下不变。 -/
+theorem baryonThreePointDistillation_cyclic
+    (ΦB J ΦA γ5 τ : Matrix (Fin N) (Fin N) ℂ) :
+    baryonThreePointDistillation ΦB J ΦA γ5 τ
+      = (J * ΦA * γ5 * Matrix.conjTranspose τ * γ5 * ΦB).trace := by
+  unfold baryonThreePointDistillation
+  calc
+    (ΦB * J * ΦA * γ5 * Matrix.conjTranspose τ * γ5).trace
+        = (ΦB * (J * ΦA * γ5 * Matrix.conjTranspose τ * γ5)).trace := by
+          simp only [Matrix.mul_assoc]
+    _ = ((J * ΦA * γ5 * Matrix.conjTranspose τ * γ5) * ΦB).trace := by
+          rw [Matrix.trace_mul_comm]
+    _ = (J * ΦA * γ5 * Matrix.conjTranspose τ * γ5 * ΦB).trace := by
+          simp only [Matrix.mul_assoc]
+
+/-- 重子两点函数直接收缩项（文档 eq:baryon_wick 第一项）。 -/
+noncomputable def baryonTwoPointDirect
+    (ΦB ΦA τd τu1 τu2 : Matrix (Fin N) (Fin N) ℂ) : ℂ :=
+  (ΦB * τd * τu1 * τu2 * ΦA).trace
+
+/-- 重子两点函数交换两个 `u` 夸克的收缩项（文档 eq:baryon_wick 第二项）。 -/
+noncomputable def baryonTwoPointExchange
+    (ΦB ΦA τd τu1 τu2 : Matrix (Fin N) (Fin N) ℂ) : ℂ :=
+  (ΦB * τd * τu2 * τu1 * ΦA).trace
+
+/-- 重子两点 Wick 组合 `直接项 - 交换项`。 -/
+noncomputable def baryonTwoPointWick
+    (ΦB ΦA τd τu1 τu2 : Matrix (Fin N) (Fin N) ℂ) : ℂ :=
+  baryonTwoPointDirect ΦB ΦA τd τu1 τu2
+    - baryonTwoPointExchange ΦB ΦA τd τu1 τu2
+
+/-- 交换两个 `u` 夸克使重子两点 Wick 组合反号（费米子交换反对称性）。 -/
+theorem baryonTwoPointWick_antisymm
+    (ΦB ΦA τd τu1 τu2 : Matrix (Fin N) (Fin N) ℂ) :
+    baryonTwoPointWick ΦB ΦA τd τu1 τu2
+      = - baryonTwoPointWick ΦB ΦA τd τu2 τu1 := by
+  unfold baryonTwoPointWick baryonTwoPointDirect baryonTwoPointExchange
+  ring
+
+/-- 三色 Levi-Civita 张量 `ε_{abc}` 的显式分量模型。 -/
+def epsilonColor (a b c : Fin 3) : ℤ :=
+  if (a.val = 0 ∧ b.val = 1 ∧ c.val = 2) ∨
+      (a.val = 1 ∧ b.val = 2 ∧ c.val = 0) ∨
+      (a.val = 2 ∧ b.val = 0 ∧ c.val = 1) then 1
+  else if (a.val = 0 ∧ b.val = 2 ∧ c.val = 1) ∨
+      (a.val = 1 ∧ b.val = 0 ∧ c.val = 2) ∨
+      (a.val = 2 ∧ b.val = 1 ∧ c.val = 0) then -1
+  else 0
+
+/-- 三色 Levi-Civita 张量前两个指标反对称。 -/
+theorem epsilonColor_antisymm (a b c : Fin 3) :
+    epsilonColor a b c = - epsilonColor b a c := by
+  revert a b c
+  decide
+
+/-- 三色 Levi-Civita 张量循环不变。 -/
+theorem epsilonColor_cyclic (a b c : Fin 3) :
+    epsilonColor a b c = epsilonColor b c a := by
+  revert a b c
+  decide
+
+/-- 三色 Levi-Civita 张量归一化 `∑_{abc} ε_{abc}² = 3! = 6`。 -/
+theorem epsilonColor_sum_sq :
+    (∑ a : Fin 3, ∑ b : Fin 3, ∑ c : Fin 3, epsilonColor a b c ^ 2) = 6 := by
+  decide
+
+end SequentialAndBaryon
+
+section EnsembleAndLimits
+
+/-- 有限系综平均 `E[f] = (1/n) ∑ f_i`（真实数值系综的有限样本契约代理）。 -/
+noncomputable def finiteEnsembleMean {n : ℕ} (f : Fin n → ℂ) : ℂ :=
+  (∑ i : Fin n, f i) / (n : ℂ)
+
+theorem finiteEnsembleMean_const {n : ℕ} (c : ℂ) (hn : n ≠ 0) :
+    finiteEnsembleMean (fun _i : Fin n => c) = c := by
+  unfold finiteEnsembleMean
+  rw [Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
+  have hn' : (n : ℂ) ≠ 0 := by exact_mod_cast hn
+  field_simp [hn']
+
+theorem finiteEnsembleMean_add {n : ℕ} (f g : Fin n → ℂ) :
+    finiteEnsembleMean (fun i => f i + g i)
+      = finiteEnsembleMean f + finiteEnsembleMean g := by
+  unfold finiteEnsembleMean
+  rw [Finset.sum_add_distrib]
+  ring
+
+theorem finiteEnsembleMean_sub {n : ℕ} (f g : Fin n → ℂ) :
+    finiteEnsembleMean (fun i => f i - g i)
+      = finiteEnsembleMean f - finiteEnsembleMean g := by
+  unfold finiteEnsembleMean
+  rw [Finset.sum_sub_distrib]
+  ring
+
+/-- 有限系综中的真空减除协方差。 -/
+noncomputable def finiteEnsembleCovariance {n : ℕ} (f g : Fin n → ℂ) : ℂ :=
+  finiteEnsembleMean (fun i =>
+    (f i - finiteEnsembleMean f) * (g i - finiteEnsembleMean g))
+
+/-- 有限系综协方差恒等式 `E[(f-Ef)(g-Eg)] = E[fg] - Ef·Eg`（真空减除）。 -/
+theorem finiteEnsembleCovariance_eq {n : ℕ} (f g : Fin n → ℂ) (hn : n ≠ 0) :
+    finiteEnsembleCovariance f g
+      = finiteEnsembleMean (fun i => f i * g i)
+        - finiteEnsembleMean f * finiteEnsembleMean g := by
+  have hn' : (n : ℂ) ≠ 0 := by exact_mod_cast hn
+  unfold finiteEnsembleCovariance finiteEnsembleMean
+  set Sf : ℂ := ∑ i : Fin n, f i
+  set Sg : ℂ := ∑ i : Fin n, g i
+  set Sfg : ℂ := ∑ i : Fin n, f i * g i
+  have hpoint : (fun i : Fin n => (f i - Sf / (n : ℂ)) * (g i - Sg / (n : ℂ)))
+      = fun i => f i * g i - (Sf / (n : ℂ)) * g i
+          - f i * (Sg / (n : ℂ)) + (Sf / (n : ℂ)) * (Sg / (n : ℂ)) := by
+    funext i
+    ring
+  rw [hpoint]
+  rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_sub_distrib]
+  rw [Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
+  rw [← Finset.mul_sum, ← Finset.sum_mul]
+  change (Sfg - (Sf / (n : ℂ)) * Sg - Sf * (Sg / (n : ℂ))
+        + (n : ℂ) * ((Sf / (n : ℂ)) * (Sg / (n : ℂ)))) / (n : ℂ)
+      = Sfg / (n : ℂ) - Sf / (n : ℂ) * (Sg / (n : ℂ))
+  field_simp [hn']
+  ring
+
+/-- 有限群 `ZMod 3` 上的 Haar 平均（Haar 路径积分测度的有限群代理）。 -/
+noncomputable def finiteHaarAverage (f : ZMod 3 → ℂ) : ℂ :=
+  (1 / (3 : ℂ)) * ∑ g : ZMod 3, f g
+
+/-- 有限群 Haar 平均在平移下不变（Haar 测度不变性的有限群版本）。 -/
+theorem finiteHaarAverage_shift (f : ZMod 3 → ℂ) (a : ZMod 3) :
+    finiteHaarAverage (fun x => f (x + a)) = finiteHaarAverage f := by
+  unfold finiteHaarAverage
+  congr 1
+  let e : ZMod 3 ≃ ZMod 3 := Equiv.addRight a
+  exact Fintype.sum_equiv e (fun x => f (x + a)) f (fun x => rfl)
+
+/-- 离散格距 `a` 下的 `O(a²)` 连续外推模型（连续极限的数值外推代理）。 -/
+noncomputable def linearContinuumExtrapolation (c₀ c₁ a : ℝ) : ℝ :=
+  c₀ + c₁ * a ^ 2
+
+/-- 当格距 `a → 0` 时，`c₀ + c₁ a²` 收敛到连续值 `c₀`。 -/
+theorem linearContinuumExtrapolation_tendsto (c₀ c₁ : ℝ) :
+    Filter.Tendsto (fun a : ℝ => linearContinuumExtrapolation c₀ c₁ a)
+      (nhds 0) (nhds c₀) := by
+  have hcont : Continuous (fun a : ℝ => linearContinuumExtrapolation c₀ c₁ a) := by
+    unfold linearContinuumExtrapolation
+    exact continuous_const.add (continuous_const.mul (continuous_id.pow 2))
+  have h := hcont.tendsto 0
+  simpa [linearContinuumExtrapolation] using h
+
+/-- 重组化后的非微扰矩阵元 `M^R = Z M^bare`（非微扰矩阵元契约的代数代理）。 -/
+noncomputable def renormalizedMatrixElement (Z bare : ℂ) : ℂ :=
+  Z * bare
+
+/-- 由三点/两点比值得到重组化矩阵元。 -/
+theorem renormalizedMatrixElement_from_ratio
+    (Z C3pt C2pt : ℂ) (hC2pt : C2pt ≠ 0) :
+    renormalizedMatrixElement Z (bareMatrixElement C3pt C2pt)
+      = Z * C3pt / C2pt := by
+  unfold renormalizedMatrixElement bareMatrixElement threePointRatio
+  field_simp [hC2pt]
+
+/-- 有限群 Haar 平均的归一化：常数函数平均仍为原常数。 -/
+theorem finiteHaarAverage_const (c : ℂ) :
+    finiteHaarAverage (fun _x : ZMod 3 => c) = c := by
+  unfold finiteHaarAverage
+  rw [Finset.sum_const, Finset.card_univ, ZMod.card]
+  ring
+
+/-- 一维 Euclidean 高斯积分（完整圈积分的高斯积分基础代理）：
+`∫ dx exp(-b x²) = sqrt(π / b)`。 -/
+theorem gaussianIntegral_one_dimensional (b : ℝ) :
+    ∫ x : ℝ, Real.exp (-b * x ^ 2) = Real.sqrt (Real.pi / b) := by
+  exact integral_gaussian b
+
+end EnsembleAndLimits
+
 end LatticeChain
 
 /-! ## Lean 内部 LaTeX 导出（与形式化定理陈述同步） -/
@@ -610,6 +860,14 @@ partial def latexVar (n : Name) : String :=
   | "M0sep" => "S_{0,t_{\\mathrm{sep}}}"
   | "Omean" => "O_{\\mathrm{mean}}"
   | "Cmean" => "C_{\\mathrm{mean}}"
+  | "_i" => "\\_"
+  | "_x" => "\\_"
+  | "Seq" => "\\Sigma"
+  | "ΦB" => "\\Phi_B"
+  | "ΦA" => "\\Phi_A"
+  | "τd" => "\\tau_d"
+  | "τu1" => "\\tau_{u_1}"
+  | "τu2" => "\\tau_{u_2}"
   | s =>
       if n.isAnonymous then "\\_"
       else "\\mathrm{" ++ (s.replace "_" "\\_") ++ "}"
@@ -649,9 +907,26 @@ partial def latexConstName (n : Name) : String :=
   | "LatticeChain.twoPointTwoState" => "\\twoPointTwoState"
   | "LatticeChain.twoStateRatio" => "\\twoStateRatio"
   | "LatticeChain.vacuumSubtractedProduct" => "\\vacuumSubtractedProduct"
+  | "LatticeChain.sequentialPropagator" => "\\seqProp"
+  | "LatticeChain.distillationPerambulator" => "\\distPeramb"
+  | "LatticeChain.generalizedPerambulator" => "\\genPeramb"
+  | "LatticeChain.baryonThreePointDistillation" => "\\baryonThreePoint"
+  | "LatticeChain.baryonTwoPointDirect" => "\\baryonTwoPointDirect"
+  | "LatticeChain.baryonTwoPointExchange" => "\\baryonTwoPointExchange"
+  | "LatticeChain.baryonTwoPointWick" => "\\baryonTwoPointWick"
+  | "LatticeChain.epsilonColor" => "\\epsilonColor"
+  | "LatticeChain.finiteEnsembleMean" => "\\ensMean"
+  | "LatticeChain.finiteEnsembleCovariance" => "\\ensCov"
+  | "LatticeChain.finiteHaarAverage" => "\\haarAvg"
+  | "LatticeChain.linearContinuumExtrapolation" => "\\continuumExtrap"
+  | "LatticeChain.renormalizedMatrixElement" => "\\renormME"
   | "Matrix.trace" => "\\tr"
+  | "Int" => "\\mathbb{Z}"
+  | "Finset.univ" => "\\mathrm{univ}"
   | "Real.exp" => "\\exp"
   | "Real.log" => "\\log"
+  | "Real.sqrt" => "\\sqrt"
+  | "Real.pi" => "\\pi"
   | "Matrix" => "\\operatorname{Mat}"
   | "Fin" => "\\mathrm{Fin}"
   | "List" => "\\mathrm{List}"
@@ -861,6 +1136,106 @@ partial def appToLatex (locals : List String) (e : Expr) : String :=
               ++ exprToLatex locals (arg 3) ++ "," ++ exprToLatex locals (arg 2)
               ++ "," ++ exprToLatex locals (arg 1) ++ ")"
           else latexConstName n
+      | "LatticeChain.sequentialPropagator" =>
+          if args.size >= 2 then
+            "\\seqProp(" ++ exprToLatex locals (arg 2) ++ ","
+              ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.distillationPerambulator" =>
+          if args.size >= 3 then
+            "\\distPeramb(" ++ exprToLatex locals (arg 3) ++ ","
+              ++ exprToLatex locals (arg 2) ++ "," ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.generalizedPerambulator" =>
+          if args.size >= 5 then
+            "\\genPeramb(" ++ exprToLatex locals (arg 5) ++ ","
+              ++ exprToLatex locals (arg 4) ++ "," ++ exprToLatex locals (arg 3)
+              ++ "," ++ exprToLatex locals (arg 2) ++ "," ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.baryonThreePointDistillation" =>
+          if args.size >= 5 then
+            "\\baryonThreePoint(" ++ exprToLatex locals (arg 5) ++ ","
+              ++ exprToLatex locals (arg 4) ++ "," ++ exprToLatex locals (arg 3)
+              ++ "," ++ exprToLatex locals (arg 2) ++ "," ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.baryonTwoPointDirect" =>
+          if args.size >= 5 then
+            "\\baryonTwoPointDirect(" ++ exprToLatex locals (arg 5) ++ ","
+              ++ exprToLatex locals (arg 4) ++ "," ++ exprToLatex locals (arg 3)
+              ++ "," ++ exprToLatex locals (arg 2) ++ "," ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.baryonTwoPointExchange" =>
+          if args.size >= 5 then
+            "\\baryonTwoPointExchange(" ++ exprToLatex locals (arg 5) ++ ","
+              ++ exprToLatex locals (arg 4) ++ "," ++ exprToLatex locals (arg 3)
+              ++ "," ++ exprToLatex locals (arg 2) ++ "," ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.baryonTwoPointWick" =>
+          if args.size >= 5 then
+            "\\baryonTwoPointWick(" ++ exprToLatex locals (arg 5) ++ ","
+              ++ exprToLatex locals (arg 4) ++ "," ++ exprToLatex locals (arg 3)
+              ++ "," ++ exprToLatex locals (arg 2) ++ "," ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.epsilonColor" =>
+          if args.size >= 3 then
+            "\\epsilonColor(" ++ exprToLatex locals (arg 3) ++ ","
+              ++ exprToLatex locals (arg 2) ++ "," ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.finiteEnsembleMean" =>
+          if args.size >= 1 then
+            "\\ensMean(" ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.finiteEnsembleCovariance" =>
+          if args.size >= 2 then
+            "\\ensCov(" ++ exprToLatex locals (arg 2) ++ ","
+              ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.finiteHaarAverage" =>
+          if args.size >= 1 then
+            "\\haarAvg(" ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.linearContinuumExtrapolation" =>
+          if args.size >= 3 then
+            "\\continuumExtrap(" ++ exprToLatex locals (arg 3) ++ ","
+              ++ exprToLatex locals (arg 2) ++ "," ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.renormalizedMatrixElement" =>
+          if args.size >= 2 then
+            "\\renormME(" ++ exprToLatex locals (arg 2) ++ ","
+              ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "Finset.univ" => "\\mathrm{univ}"
+      | "Finset.sum" =>
+          if args.size >= 2 then
+            let set := exprToLatex locals (arg 2)
+            match arg 1 with
+            | .lam n ty body _ =>
+                let nS := latexVar n
+                if set == "\\mathrm{univ}" then
+                  "\\sum_{" ++ nS ++ " : " ++ exprToLatex locals ty ++ "} "
+                    ++ exprToLatex (nS :: locals) body
+                else
+                  "\\sum_{" ++ nS ++ " \\in " ++ set ++ "} "
+                    ++ exprToLatex (nS :: locals) body
+            | body => "\\sum_{x \\in " ++ set ++ "} " ++ exprToLatex locals body
+          else latexConstName n
+      | "HPow.hPow" =>
+          if args.size >= 2 then
+            "(" ++ exprToLatex locals (arg 2) ++ ")^{" ++ exprToLatex locals (arg 1) ++ "}"
+          else "^"
+      | "Filter.Tendsto" =>
+          if args.size >= 3 then
+            "\\operatorname{Tendsto}(" ++ exprToLatex locals (arg 3) ++ ","
+              ++ exprToLatex locals (arg 2) ++ "," ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "nhds" =>
+          if args.size >= 1 then
+            "\\operatorname{nhds}(" ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "ZMod" =>
+          if args.size >= 1 then
+            "\\mathbb{Z}/" ++ exprToLatex locals (arg 1) ++ "\\mathbb{Z}"
+          else "\\mathbb{Z}/n\\mathbb{Z}"
       | "Matrix.trace" =>
           if args.size >= 1 then "\\tr(" ++ exprToLatex locals (arg 1) ++ ")"
           else "\\tr"
@@ -922,6 +1297,18 @@ partial def appToLatex (locals : List String) (e : Expr) : String :=
           if args.size >= 1 then
             "\\mathrm{Fin}(" ++ exprToLatex locals (arg 1) ++ ")"
           else "\\mathrm{Fin}"
+      | "MeasureTheory.integral" =>
+          if args.size >= 2 then
+            match arg 1 with
+            | .lam n ty body _ =>
+                let nS := latexVar n
+                "\\int_{" ++ nS ++ " : " ++ exprToLatex locals ty ++ "} "
+                  ++ exprToLatex (nS :: locals) body
+            | body => "\\int " ++ exprToLatex locals body
+          else latexConstName n
+      | "Real.sqrt" =>
+          if args.size >= 1 then "\\sqrt{" ++ exprToLatex locals (arg 1) ++ "}"
+          else "\\sqrt"
       | "Real.exp" =>
           if args.size >= 1 then "\\exp(" ++ exprToLatex locals (arg 1) ++ ")"
           else "\\exp"
@@ -987,6 +1374,7 @@ open LatticeLatex in
 elab "#latex_export" : command => do
   let env ← getEnv
   let fileName ← getFileName
+  let displayName := (fileName.splitOn "/").getLast?.getD fileName
   let outPath := fileName.replace ".lean" ".tex"
   let sections : List (String × List Name) :=
     [ ("Configuration to field strength",
@@ -1005,7 +1393,18 @@ elab "#latex_export" : command => do
         `disconnectedThreePoint_zero_of_loop_zero, `bareMatrixElement_scale,
         `bareMatrixElement_factorized, `bareMatrixElement_spectral_single,
         `bareMatrixElement_twoState_ground, `twoStateRatio_no_excited,
-        `vacuumSubtractedProduct_expand]) ]
+        `vacuumSubtractedProduct_expand]),
+      ("Sequential source, baryon/nucleon three-point, and finite color antisymmetry",
+       [`sequentialPropagator_left_dirac, `sequentialPropagator_right_dirac,
+        `sequentialPropagator_unique, `connectedThreePoint_eq_sequential,
+        `baryonThreePointDistillation_cyclic, `baryonTwoPointWick_antisymm,
+        `epsilonColor_antisymm, `epsilonColor_cyclic, `epsilonColor_sum_sq]),
+      ("Finite ensemble, finite-group Haar average, continuum extrapolation, Gaussian integral, and renormalized matrix elements",
+       [`finiteEnsembleMean_const, `finiteEnsembleMean_add, `finiteEnsembleMean_sub,
+        `finiteEnsembleCovariance_eq, `finiteHaarAverage_shift,
+        `finiteHaarAverage_const, `linearContinuumExtrapolation_tendsto,
+        `renormalizedMatrixElement_from_ratio,
+        `gaussianIntegral_one_dimensional]) ]
   let mut body := ""
   for (sectionTitle, names) in sections do
     body := body ++ "\\section*{" ++ sectionTitle ++ "}\n"
@@ -1015,12 +1414,15 @@ elab "#latex_export" : command => do
       let statement := exprToLatex [] ci.type
       let axioms ← liftCoreM (Lean.collectAxioms (`LatticeChain ++ name))
       let axiomText := String.intercalate ", " (axioms.toList.map Name.toString)
+      let axiomDisplay :=
+        if axiomText.isEmpty then "\\text{(none)}"
+        else "\\texttt{" ++ axiomText.replace "_" "\\_" ++ "}"
       body := body
         ++ "\\begin{theorem}[\\texttt{" ++ name.toString.replace "_" "\\_" ++ "}]\n"
         ++ "\\[\n  " ++ statement ++ "\n\\]\n"
         ++ "\\end{theorem}\n"
         ++ "\\noindent \\zh{公理审计（}Lean \\texttt{collectAxioms}\\zh{）：}"
-        ++ "\\texttt{" ++ axiomText.replace "_" "\\_" ++ "} \\zh{。}\n\n"
+        ++ axiomDisplay ++ " \\zh{。}\n\n"
   let doc :=
     "\\documentclass{article}\n"
     ++ "\\usepackage{fontspec}\n"
@@ -1062,11 +1464,24 @@ elab "#latex_export" : command => do
     ++ "\\newcommand{\\twoPointTwoState}{C^{(2)}_{2\\mathrm{st}}}\n"
     ++ "\\newcommand{\\twoStateRatio}{R_{2\\mathrm{st}}}\n"
     ++ "\\newcommand{\\vacuumSubtractedProduct}{\\operatorname{Vac}}\n"
+    ++ "\\newcommand{\\seqProp}{\\operatorname{Seq}}\n"
+    ++ "\\newcommand{\\distPeramb}{\\tau}\n"
+    ++ "\\newcommand{\\genPeramb}{\\mathcal{J}}\n"
+    ++ "\\newcommand{\\baryonThreePoint}{C^{(3)}_{\\mathrm{baryon}}}\n"
+    ++ "\\newcommand{\\baryonTwoPointDirect}{C^{(2),\\mathrm{dir}}_{\\mathrm{baryon}}}\n"
+    ++ "\\newcommand{\\baryonTwoPointExchange}{C^{(2),\\mathrm{ex}}_{\\mathrm{baryon}}}\n"
+    ++ "\\newcommand{\\baryonTwoPointWick}{C^{(2)}_{\\mathrm{baryon}}}\n"
+    ++ "\\newcommand{\\epsilonColor}{\\varepsilon}\n"
+    ++ "\\newcommand{\\ensMean}{\\operatorname{E}}\n"
+    ++ "\\newcommand{\\ensCov}{\\operatorname{Cov}}\n"
+    ++ "\\newcommand{\\haarAvg}{\\operatorname{Haar}}\n"
+    ++ "\\newcommand{\\continuumExtrap}{\\operatorname{Cont}}\n"
+    ++ "\\newcommand{\\renormME}{M^{R}}\n"
     ++ "\\newcommand{\\tr}{\\operatorname{tr}}\n"
     ++ "\\title{Lattice QCD Derivation Chain: Lean 4 Formalization}\n"
-    ++ "\\date{Generated by Lean from \\texttt{" ++ fileName.replace "_" "\\_" ++ "}}\n"
+    ++ "\\date{Generated by Lean from \\texttt{" ++ displayName.replace "_" "\\_" ++ "}}\n"
     ++ "\\begin{document}\n\\maketitle\n"
-    ++ "\\noindent \\zh{本文件由} Lean \\zh{文件} \\texttt{" ++ fileName.replace "_" "\\_" ++ "} "
+    ++ "\\noindent \\zh{本文件由} Lean \\zh{文件} \\texttt{" ++ displayName.replace "_" "\\_" ++ "} "
     ++ "\\zh{中的} \\texttt{\\#latex\\_export} \\zh{命令自动导出；所有定理陈述与公理审计均直接取自} Lean \\zh{环境。}\n\n"
     ++ "\\noindent \\zh{文献依据：格点} QCD \\zh{场强张量、传播子、} Wilson \\zh{线与关联函数文档，以及} PyQCD Smear/OPE \\zh{实现；来源路径见} MyQCD \\zh{的} \\texttt{myqcd.formalization} \\zh{模块。}\n\n"
     ++ body

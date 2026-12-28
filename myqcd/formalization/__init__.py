@@ -1,12 +1,13 @@
-"""Lean 4 格点 QCD 推导链：组态→场强张量/传播子→2pt→有效质量→3pt→裸矩阵元。
+"""Lean 4 格点 QCD 推导链：组态→场强/传播子→2pt→有效质量→3pt→顺序源/重子→有限系综/极限。
 
 本子包把 ``lattice_chain.lean`` 中的 Lean 4 形式化作为 MyQCD 的正式功能暴露：
 - 每个阶段给出定理名称、来源文档位置与边界；
 - ``audit_formalization`` 校验 Lean/LaTeX 资产同步、定理声明与来源可追溯；
+- ``data_contract`` 提供真实数值关联函数数据的 JSON 契约与物理边界声明；
 - ``python -m myqcd.formalization`` 输出机器可读审计报告。
 
-证明只覆盖有限维矩阵代数、Wick 收缩迹公式与单态/两态谱模型代理，不替代非微扰
-格点数据或完整圈积分。
+证明覆盖有限维矩阵代数、Wick 收缩迹公式、谱模型、有限系综/有限群代理与
+O(a²) 连续外推极限模型；不替代非微扰 QCD 矩阵元、完整圈积分或 SU(3) Haar 路径积分。
 """
 
 from __future__ import annotations
@@ -124,6 +125,62 @@ STAGES: tuple[StageSpec, ...] = (
             "refer/git-rep/PyQCD/refer/docs/格点QCD中的3pt构造.tex:380-417",
             "refer/git-rep/PyQCD/refer/docs/格点QCD中的连通图与非连通图.tex:161-225",
             "refer/git-rep/PyQCD/pyqcd/analysis/_analyse.py:797-858",
+        ),
+    ),
+    StageSpec(
+        stage_id="sequential_source_and_baryon_three_point",
+        title="顺序源构造与重子/核子 3pt",
+        summary=(
+            "定义顺序传播子 Σ=SΓS，证明辅助 Dirac 方程左右形式、解唯一性及"
+            "连通三点函数的顺序传播子迹等价；定义蒸馏 perambulator 与广义"
+            "perambulator，形式化重子三点函数蒸馏迹、两点函数两个 u 夸克交换"
+            "反对称性，以及三色 Levi-Civita 张量的反对称、循环与平方归一化。"
+        ),
+        theorems=(
+            "sequentialPropagator_left_dirac",
+            "sequentialPropagator_right_dirac",
+            "sequentialPropagator_unique",
+            "connectedThreePoint_eq_sequential",
+            "baryonThreePointDistillation_cyclic",
+            "baryonTwoPointWick_antisymm",
+            "epsilonColor_antisymm",
+            "epsilonColor_cyclic",
+            "epsilonColor_sum_sq",
+        ),
+        source_refs=(
+            "refer/git-rep/PyQCD/refer/docs/格点QCD中的3pt构造.tex:266-315",
+            "refer/git-rep/PyQCD/refer/docs/格点QCD中的3pt构造.tex:225-240",
+            "refer/git-rep/PyQCD/refer/docs/格点QCD中的3pt构造.tex:322-365",
+            "refer/git-rep/PyQCD/refer/docs/格点QCD蒸馏方法解析.tex:154-228",
+            "refer/git-rep/PyQCD/refer/docs/格点QCD中的维克收缩与傅里叶变换.tex:74-94",
+        ),
+    ),
+    StageSpec(
+        stage_id="finite_ensemble_and_physical_limits",
+        title="有限系综、有限群 Haar 平均、连续外推、高斯积分与重组化矩阵元",
+        summary=(
+            "定义有限样本系综平均并证明常数、加法、减法与真空减除协方差恒等式；"
+            "证明有限群 ZMod 3 上 Haar 平均的平移不变性与归一化；证明 O(a²) 连续"
+            "外推模型在 a→0 时收敛到连续值；并形式化重组化矩阵元与裸三点/两点"
+            "比值的代数关系，以及一维 Euclidean 高斯积分公式。"
+        ),
+        theorems=(
+            "finiteEnsembleMean_const",
+            "finiteEnsembleMean_add",
+            "finiteEnsembleMean_sub",
+            "finiteEnsembleCovariance_eq",
+            "finiteHaarAverage_shift",
+            "finiteHaarAverage_const",
+            "linearContinuumExtrapolation_tendsto",
+            "renormalizedMatrixElement_from_ratio",
+            "gaussianIntegral_one_dimensional",
+        ),
+        source_refs=(
+            "refer/git-rep/PyQCD/refer/docs/格点QCD中的3pt构造.tex:242-264",
+            "refer/git-rep/PyQCD/refer/docs/格点QCD中的关联函数.tex:373-400",
+            "refer/git-rep/PyQCD/refer/docs/胶子PDF连续极限.tex:204-211",
+            "refer/git-rep/PyQCD/refer/docs/格点QCD中的3pt构造.tex:380-417",
+            "refer/git-rep/PyQCD/pyqcd/analysis/_analyse.py:91-162",
         ),
     ),
 )
