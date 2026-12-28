@@ -377,3 +377,11 @@
 - 关键内容: 定位 jsDelivr 上 MathJax 4 CHTML 动态资源失效；切换至 cdnjs 单文件 MathJax 3 SVG 并验证线上中英文全部页面
 - 验证: path, size, required sections, conflict markers
 - 批次状态: complete
+## formalization-rigor-audit - final - 2026-12-28 22:30:16 +0800
+- 主任务: Lean 形式化严格化整改：传播子存在性、有限维谱分解与空洞定理清理
+- 日志文件: logs/v2026122822.txt
+- 文件大小: 8611 bytes
+- 触发原因: 任务完成
+- 关键内容: 删除 4 个 rfl/平凡定理，新增 10 条真实证明（传播子 det 刻画、有限维矩阵谱分解、两态矩阵实现）；65 定理，407 passed
+- 验证: path, size, required sections, conflict markers
+- 批次状态: complete
