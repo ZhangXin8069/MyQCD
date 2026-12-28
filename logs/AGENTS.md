@@ -329,3 +329,11 @@
 - 关键内容: 新增 9 条 3pt 连通/非连通与裸矩阵元 Lean 定理并同步 LaTeX、元数据、测试和双语文档；全量 400 passed
 - 验证: path, size, required sections, conflict markers
 - 批次状态: complete
+## formalization-baryon-data-contract - final - 2026-12-28 15:23:23 +0800
+- 主任务: 顺序源/重子3pt与真实数值数据契约形式化
+- 日志文件: logs/v2026122815.txt
+- 文件大小: 8586 bytes
+- 触发原因: 任务完成
+- 关键内容: 新增 18 条 Lean 定理（顺序源、重子3pt、有限系综/Haar/连续外推/高斯积分/重组化矩阵元）与数值数据契约；44 定理，全量 406 passed
+- 验证: path, size, required sections, conflict markers
+- 批次状态: complete

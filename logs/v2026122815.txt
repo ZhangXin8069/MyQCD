@@ -1,0 +1,80 @@
+[日志元数据]
+日志类型: final
+生成时间: 2026-12-28 15:23:23 +0800
+批次: formalization-baryon-data-contract
+主任务: 顺序源/重子3pt与真实数值数据契约形式化
+触发原因: 任务完成
+摘要: 新增 18 条 Lean 定理（顺序源、重子3pt、有限系综/Haar/连续外推/高斯积分/重组化矩阵元）与数值数据契约；44 定理，全量 406 passed
+Git 根目录: /home/zhangxin/MyQCD
+
+## 关键日志
+### S1 — Lean 顺序源、重子/核子 3pt 与有限系综/极限形式化
+- 目标: 在既有 26 条 Lean 定理基础上加入顺序源构造、重子/核子 3pt、有限系综/有限群 Haar 代理、连续外推、高斯积分与重组化矩阵元。
+- 命令/操作: 在 `lattice_chain.lean` 新增 `SequentialAndBaryon` 与 `EnsembleAndLimits` 段；定义 `sequentialPropagator`、`distillationPerambulator`、`generalizedPerambulator`、`baryonThreePointDistillation`、`baryonTwoPointDirect/Exchange/Wick`、`epsilonColor`、`finiteEnsembleMean/Covariance`、`finiteHaarAverage`、`linearContinuumExtrapolation`、`renormalizedMatrixElement`；导入 Mathlib `GaussianIntegral` 并新增一维高斯积分定理；共新增 18 条定理。
+- 关键输出: 44 条 theorem 的 `lattice_chain.tex`；`epsilonColor_antisymm`/`epsilonColor_cyclic` 由 `decide` 证明且公理审计为空，其余 42 条为 `propext, Classical.choice, Quot.sound`；导出器修复文件名确定性并支持 Finset 求和、Tendsto、积分、sqrt/π 等表达式。
+- 退出码: 0
+- 证据与判断: 顺序源/重子/有限系综等仍限定在有限矩阵、有限样本、有限群 `ZMod 3` 与 `O(a²)` 模型代理；完整 QCD 边界写入 scope contract。
+
+### S2 — 数值数据契约与边界声明
+- 命令/操作: 新增 `myqcd/formalization/data_contract.py`，实现 `validate_correlator_data()`、`validate_correlator_file()`、`scope_contract()` 与 CLI；校验 schema、provenance、ensemble、channels、有限值、数组形状、样本数与 3pt/2pt 比值派生；同步 `myqcd/formalization/__init__.py`、README、双语文档与测试。
+- 关键输出: `DATA_SCHEMA=myqcd-lattice-correlator-data-contract-v1`；scope 覆盖 sequential/source、baryon 3pt、finite ensemble、finite-group Haar、continuum extrapolation、Gaussian integral、renormalized ME、real data contract 与 not_formalized 边界；`python -m myqcd.formalization --root .` verified（6 阶段 / 44 定理）。
+- 退出码: 0
+- 证据与判断: 契约只验证 JSON 结构与有限性，合成样本给出警告；非微扰 QCD 矩阵元、QCD 连续极限、完整圈积分、SU(3) Haar 路径积分显式标记为 `not_formalized`。
+
+### S3 — 回归与交付
+- 命令/操作: 运行 Lean 4.33.0 + mathlib v4.33.0 直接编译、XeLaTeX、全量 pytest、compileall、三入口审计、wheel 构建、form-audit、数据/大文件/diff 检查；提交 `9c05e26`。
+- 关键输出: 全量 pytest 406 passed in 249.23s；targeted 94 passed；operator_audit 54/54；theory audit 10 项结构审计 overall_passed=true、missing_sources=0；wheel 含 `data_contract.py` 与全部 formalization 资产；XeLaTeX exit=0，无 Missing character；form-audit 仅 8 条既有 `docs/*` DOC_EXTENSION warnings（errors=0）。
+- 退出码: 0（form-audit strict 因既有 docs 构建入口 warnings 返回 1；无新增告警）
+- 证据与判断: 功能、文档、测试与打包闭环；日志归档后普通推送 main，未创建新 tag。
+
+## 验证与证据
+- 测试/检查: Lean 编译与 `#latex_export`；XeLaTeX；formalization/data_contract audit；定向与全量 pytest；compileall；三入口审计；wheel；form-audit；数据/大文件/diff 检查。
+- 结果: Lean/LaTeX exit=0；44 条定理无 sorry/admit；406 passed；审计全部通过；wheel 含全部资产；无新增格式错误。
+- 未验证项: 完整非微扰 QCD 矩阵元、QCD 连续极限、完整圈积分、SU(3) Haar 测度路径积分与真实系综数据认证仍未形式化（scope contract 明确标注）。
+
+## 变更与产物
+- 文件: `myqcd/formalization/{lattice_chain.lean,lattice_chain.tex,__init__.py,data_contract.py,README.md}`；`myqcd/testing/myqcd/{test_myqcd_formalization.py,test_myqcd_formalization_data_contract.py}`；`docs/{en,zh}/formalization.md`；`README.md`、`README.zh-CN.md`、`myqcd/README.md`、`myqcd/AGENTS.md`。
+- 产物: 提交 `9c05e26`；`logs/v2026122815.txt`（本日志）；XeLaTeX PDF 与 wheel 校验产物在 `data/tmp/`（忽略）。
+- 未改动范围: `refer/` 子模块、既有 SymPy 推导/算符实现。
+
+## 风险、限制与下一步
+- 风险: 有限矩阵/有限群/有限样本/O(a²) 代理不能替代真实 QCD 证明或真实数值数据认证。
+- 阻塞: 无。
+- 下一步: 普通推送 main；后续可继续形式化完整三夸克自旋-颜色收缩、真实系综数据读取、SU(3) Haar 积分或完整圈积分方案。
+
+## 用户输入指令
+继续形式化重子/核子
+    3pt、顺序源构造，或为真实数值数据建立契约；
+  - 真实系综、非微扰矩阵元、连续极限、完整圈积分与 Haar
+    测度路径积分
+
+## Agent 全文报告
+--- report begin ---
+**终态：finished**
+
+### 改动内容
+- Lean 4 形式化扩为 6 阶段 44 条定理（新增 18 条）：
+  - 顺序源：`sequentialPropagator`（`Σ=SΓS`）及左右辅助 Dirac 方程、唯一性、与连通 3pt 的迹等价；
+  - 重子/核子：`distillationPerambulator`、`generalizedPerambulator`、`baryonThreePointDistillation`、两点 Wick 项交换反对称性，以及 `epsilonColor` 反对称、循环、`∑ ε² = 6` 归一化；
+  - 有限系综与极限：`finiteEnsembleMean` 线性性、真空减除协方差恒等式、`ZMod 3` 有限群 Haar 平均平移不变与归一化、`O(a²)` 连续外推 `Tendsto` 极限、重组化矩阵元关系，以及一维 Euclidean 高斯积分。
+- 新增 `myqcd/formalization/data_contract.py`：`validate_correlator_data()` / `validate_correlator_file()` 校验关联函数 JSON schema、来源标注、有限值、数组形状、样本数与 3pt/2pt 比值派生；`scope_contract()` 逐项声明有限模型与未形式化边界；提供 `--input`、`--scope` CLI。
+- 修复 Lean LaTeX 导出器确定性文件名、空公理显示及 Finset 求和/Tendsto/积分/sqrt/π 渲染；重新生成 44 个 theorem 环境。
+- 同步 `STAGES`、测试（含新增数据契约测试）、双语文档、README 与 `myqcd/AGENTS.md`。
+
+### 推理依据
+- 顺序源与重子 3pt 公式依据 `格点QCD中的3pt构造.tex:225-240,266-315,322-365`、`格点QCD蒸馏方法解析.tex:154-228`、`格点QCD中的维克收缩与傅里叶变换.tex:74-94`。
+- 有限系综/统计参考 `格点QCD中的关联函数.tex:373-400` 与 PyQCD `analysis/_analyse.py:91-162`；连续外推参考 `胶子PDF连续极限.tex:204-211`；重组化矩阵元参考 `格点QCD中的3pt构造.tex:380-417`。
+- 边界：有限群 `ZMod 3` 平均、有限样本平均、`O(a²)` 模型与一维高斯积分只是显式代理；完整非微扰 QCD 矩阵元、QCD 连续极限、完整圈积分与 SU(3) Haar 测度路径积分仍标记为 `not_formalized`。
+
+### 验证结果
+- Lean 4.33.0 + mathlib v4.33.0 从正式路径直接编译：exit=0，44 个 theorem，无 `sorry`/`admit`；42 条使用 `propext, Classical.choice, Quot.sound`，2 条有限 `decide` 定理无公理。
+- XeLaTeX：exit=0，5 页 PDF，0 条 Missing character；仅 `No \author given`、字体替换与长公式 overfull hbox 提示。
+- `python -m myqcd.formalization --root .`：status=verified，stage_count=6，theorem_count=44，failed_checks=0，missing_sources=0；`data_contract --scope` verified。
+- 全量 `python -m pytest -q`：406 passed in 249.23s；定向 formalization/data_contract/docs 测试 94 passed；`compileall` exit=0。
+- 三入口审计均通过；wheel 含 `data_contract.py` 与全部 formalization 资产；`form-audit --strict` errors=0，仅 8 条既有 docs DOC_EXTENSION warnings（退出码 1）；数据跟踪、大文件、`git diff --check` exit=0。
+- 提交 `9c05e26`（`feat(formalization): add sequential source, baryon 3pt and data contract`），日志归档后普通推送 main；未创建新 tag。
+
+### 后续步骤
+- 可继续形式化完整三夸克自旋-颜色-时空收缩、真实系综数据读取/认证、SU(3) Haar 积分与完整圈积分方案；
+- 现有 `data_contract` 与 scope contract 已明确列出哪些只是有限代理、哪些仍未形式化，避免把代理夸大为完整 QCD 结论。
+--- report end ---
