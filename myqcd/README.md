@@ -21,6 +21,7 @@
 | `diagram_export.py` | 零依赖导出 TikZ-Feynman、Graphviz DOT 与 SVG |
 | `gluon_matching.py` | 胶子短距 OPE、ratio 核、选定的 gg/gq 一圈匹配核、LO splitting 与 T-S RGR/LRR 的独立 SymPy 审计（吸收 PyQCD 0.5.22） |
 | `statistics.py` | jackknife/bootstrap/有效质量与 fit_bare 拟合窗口、AIC、锚点、两态模型规则 |
+| `formalization/` | Lean 4 格点 QCD 推导链（组态→场强/传播子→2pt→有效质量）与 Lean 生成的同步 LaTeX 文档 |
 | `operator_audit.py` | 算符/图构建的一键审计入口 |
 | `audit.py` | 命令行入口：核心公式检查、论文公式索引和可选 JSON 输出 |
 
@@ -30,6 +31,7 @@
 python -m myqcd
 python -m myqcd.operator_audit --root .
 python -m myqcd.pyqcd_theory_audit --root .
+python -m myqcd.formalization --root .
 python -m pytest myqcd/testing/myqcd
 ```
 

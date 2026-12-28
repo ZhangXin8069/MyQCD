@@ -9,6 +9,7 @@
 python -m myqcd
 python -m myqcd.operator_audit --root .
 python -m myqcd.pyqcd_theory_audit --root .
+python -m myqcd.formalization --root .
 python -m pytest myqcd/testing/myqcd
 python -m compileall -q myqcd
 ```
@@ -22,3 +23,6 @@ python -m compileall -q myqcd
 - `verified` 只覆盖代码实际检查的代数、组合、量纲或有限维代理，不扩展到非微扰矩阵元、
   真实系综、GPU、连续极限或未执行的物理推导。
 - 新增测试放在约定测试树；不要在此目录创建临时脚本、运行数据或复制上游源码。
+- `myqcd/formalization/` 的 Lean 源文件与 Lean 自动生成的 `.tex` 是正式资产；修改
+  Lean 定理后须用 Lean 4.33.0 + mathlib v4.33.0 重新编译/导出并使 `python -m
+  myqcd.formalization --root .` 保持 `verified`。

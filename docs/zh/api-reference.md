@@ -124,6 +124,22 @@ gamma5 traces and chiral projector traces。
 - `singlet_rgr_evolution`
 - `t_minus_s_rgr_reference`
 
+## `myqcd.formalization`
+
+Lean 4 格点 QCD 推导链与 Lean 生成 LaTeX 审计。
+
+- `FORMALIZATION_DIR`
+- `LATEX_DOCUMENT`
+- `LEAN_SOURCE`
+- `README`
+- `STAGES`
+- `StageSpec`
+- `audit_formalization`
+- `chain`
+- `main`
+- `source_references`
+- `theorem_names`
+
 ## `myqcd.operators`
 
 Dirac bilinears and PyQCD index mapping。

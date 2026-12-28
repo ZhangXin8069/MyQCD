@@ -51,6 +51,7 @@ verification for lattice QCD and broader theoretical physics.
    conventions
    comparison
    validation
+   formalization
    migration
    limitations
    roadmap

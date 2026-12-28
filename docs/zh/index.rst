@@ -50,6 +50,7 @@ myqcd
    conventions
    comparison
    validation
+   formalization
    migration
    limitations
    roadmap

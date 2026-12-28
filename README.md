@@ -12,8 +12,10 @@ never copied.
 
 The major direction of this library is to use strict Lean derivations to
 formalize and verify lattice QCD and the formal logic of broader theoretical
-physics. The SymPy audits below are the current executable baseline; Lean
-formalization is a declared direction, not a completed verification claim.
+physics. `myqcd.formalization` now provides the executable Lean 4 derivation
+chain (configuration → field strength/propagator → two-point → effective mass)
+with Lean-generated LaTeX; the SymPy audits below remain the broader baseline,
+and claims beyond the finite-dimensional/spectral scope remain open.
 
 ## Install
 
@@ -127,6 +129,7 @@ TikZ/DOT/SVG export are in
 | `myqcd.symmetry` | Vertex automorphisms and parallel-edge exchange counts |
 | `myqcd.lattice` | Lattice momenta, Fourier phases and dispersion relations |
 | `myqcd.statistics` | Jackknife, bootstrap and effective-mass estimators |
+| `myqcd.formalization` | Lean 4 derivation chain, Lean-generated LaTeX `.tex` and audit CLI |
 | `myqcd.feynman` | Diagram structures, QCD rule catalog, Wick pairing graphs and loop counting |
 | `myqcd.topology` | Graph invariants, isomorphism, topology enumeration and builders |
 | `myqcd.diagram_export` | Zero-dependency JSON, Mermaid, LaTeX, TikZ, DOT and SVG export |
@@ -138,6 +141,7 @@ TikZ/DOT/SVG export are in
 python -m myqcd
 python -m myqcd.operator_audit --root .
 python -m myqcd.pyqcd_theory_audit --root .
+python -m myqcd.formalization --root .
 ```
 
 `python -m myqcd.operator_audit` writes
@@ -150,6 +154,9 @@ directory and exits non-zero if any check fails.
   combinatorial identities that are actually checked.
 - No claim is made for loop integrals, nonperturbative matrix elements, real
   ensembles, GPU numerics, soft/rapidity closure or the continuum limit.
+- `myqcd.formalization` proves finite-dimensional matrix-algebra and spectral
+  statements in Lean 4 (with Lean-generated LaTeX); its scope is recorded in
+  `formalization/README.md`, not upgraded to nonperturbative QCD claims.
 - `myqcd.color` uses the Hermitian normalization `Tr[T^aT^b] = +delta^{ab}/2`;
   the historical SU(3) derivations in `myqcd.derivations` use the anti-Hermitian
   `-delta^{ab}/2`. The two conventions must not be mixed.

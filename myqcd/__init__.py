@@ -18,6 +18,7 @@ from . import (
     evolution,
     feynman,
     fierz,
+    formalization,
     gamma,
     gamma_traces,
     gluon_matching,

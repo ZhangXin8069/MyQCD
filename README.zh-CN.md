@@ -9,8 +9,9 @@ Git 子模块引入；GPL-3.0 或无许可证的上游内容一律不复制。
 ## 大方向
 
 本库的大方向是使用严格的 Lean 推导加验证格点 QCD 或更多理论物理领域的形式化逻辑。
-下方 SymPy 审计是当前可执行基线；Lean 形式化是已声明的发展方向，不构成已完成
-形式化验证的声明。
+`myqcd.formalization` 已提供可执行的 Lean 4 推导链（组态→场强/传播子→两点函数→
+有效质量）及 Lean 自动生成的 LaTeX；下方 SymPy 审计仍是更广范围的基线，超出有限维/
+谱模型范围的物理结论仍保持开放。
 
 ## 安装
 
@@ -122,6 +123,7 @@ LaTeX 渲染同一组公式。
 | `myqcd.symmetry` | 顶点自同构与平行边交换计数 |
 | `myqcd.lattice` | 格点动量、Fourier 相位与色散关系 |
 | `myqcd.statistics` | Jackknife、bootstrap 与有效质量估计 |
+| `myqcd.formalization` | Lean 4 格点 QCD 推导链、Lean 生成 LaTeX `.tex` 与审计 CLI |
 | `myqcd.feynman` | 图结构、QCD 规则清单、Wick 配对图与圈数 |
 | `myqcd.topology` | 图不变量、同构、拓扑枚举与构造器 |
 | `myqcd.diagram_export` | 零依赖 JSON、Mermaid、LaTeX、TikZ、DOT 与 SVG 导出 |
@@ -133,6 +135,7 @@ LaTeX 渲染同一组公式。
 python -m myqcd
 python -m myqcd.operator_audit --root .
 python -m myqcd.pyqcd_theory_audit --root .
+python -m myqcd.formalization --root .
 ```
 
 `python -m myqcd.operator_audit` 在当前目录写出
@@ -144,6 +147,8 @@ python -m myqcd.pyqcd_theory_audit --root .
 - `verified` 只覆盖实际检查过的代数、量纲、有限维代理与组合恒等式。
 - 不声称完成圈积分、非微扰矩阵元、真实系综、GPU 数值、soft/rapidity 闭环
   或连续极限。
+- `myqcd.formalization` 的 Lean 4 证明限定在有限维矩阵代数与谱模型命题（附 Lean
+  自动生成的 LaTeX），范围见 `formalization/README.md` 与正式文档，不提升为非微扰 QCD 结论。
 - `myqcd.color` 使用厄米归一化 `Tr[T^aT^b] = +delta^{ab}/2`；`myqcd.derivations`
   中的历史 SU(3) 推导使用反厄米 `-delta^{ab}/2`。两套约定不可混用。
 - 费曼图导出只保证组合结构与字符串格式，不证明具体图的对称因子或圈积分结果。

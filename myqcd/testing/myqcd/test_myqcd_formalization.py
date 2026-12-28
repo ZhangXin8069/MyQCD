@@ -1,0 +1,74 @@
+"""Lean 4 格点 QCD 推导链正式功能的资产与审计测试。"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from myqcd import formalization
+
+ROOT = Path(__file__).resolve().parents[3]
+
+
+def test_formalization_assets_and_audit_pass() -> None:
+    report = formalization.audit_formalization(ROOT)
+    assert report["status"] == "verified"
+    assert report["stage_count"] == 3
+    assert report["theorem_count"] == 17
+    assert report["failed_checks"] == []
+    assert report["missing_sources"] == []
+    assert all(report["checks"].values())
+
+    assert formalization.LEAN_SOURCE.is_file()
+    assert formalization.LATEX_DOCUMENT.is_file()
+    assert report["lean_sha256"] and report["latex_sha256"]
+
+    latex_text = formalization.LATEX_DOCUMENT.read_text(encoding="utf-8")
+    assert latex_text.count("\\begin{theorem}") == report["theorem_count"]
+    assert "\\end{document}" in latex_text
+    lean_text = formalization.LEAN_SOURCE.read_text(encoding="utf-8")
+    assert "#latex_export" in lean_text
+    assert "sorry" not in lean_text and "admit" not in lean_text
+
+
+def test_formalization_chain_metadata_and_sources() -> None:
+    stages = formalization.chain()
+    assert [stage.stage_id for stage in stages] == [
+        "configuration_to_field_strength",
+        "configuration_to_propagator",
+        "two_point_and_effective_mass",
+    ]
+    assert formalization.theorem_names()[:2] == ("pathProd_gauge", "plaquette_gauge")
+    assert "fieldStrength_antisymm" in formalization.theorem_names()
+    assert "propagator_gamma5_hermiticity" in formalization.theorem_names()
+    assert "effectiveMass_spectral" in formalization.theorem_names()
+    refs = formalization.source_references()
+    assert any("格点QCD中的场强张量.tex" in ref for ref in refs)
+    assert any("格点QCD中的Wilson线.tex" in ref for ref in refs)
+    assert any("格点QCD中的传播子求解.tex" in ref for ref in refs)
+    assert any("格点QCD中的关联函数.tex" in ref for ref in refs)
+
+
+def test_formalization_audit_detects_missing_theorem(
+    tmp_path: Path, monkeypatch
+) -> None:
+    lean = tmp_path / "lattice_chain.lean"
+    latex = tmp_path / "lattice_chain.tex"
+    lean.write_text("#latex_export\n", encoding="utf-8")
+    latex.write_text("\\begin{document}\\end{document}\n", encoding="utf-8")
+    monkeypatch.setattr(formalization, "LEAN_SOURCE", lean)
+    monkeypatch.setattr(formalization, "LATEX_DOCUMENT", latex)
+    report = formalization.audit_formalization()
+    assert report["status"] == "failed"
+    assert any(
+        entry.startswith("missing_lean_declaration:")
+        for entry in report["failed_checks"]
+    )
+
+
+def test_formalization_cli_outputs_json(capsys) -> None:
+    rc = formalization.main(["--root", str(ROOT), "--json"])
+    assert rc == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["status"] == "verified"
+    assert payload["theorem_count"] == 17

@@ -1,0 +1,292 @@
+"""Lean 4 格点 QCD 推导链：组态→场强张量/传播子→2pt→有效质量。
+
+本子包把 ``lattice_chain.lean`` 中的 Lean 4 形式化作为 MyQCD 的正式功能暴露：
+- 每个阶段给出定理名称、来源文档位置与边界；
+- ``audit_formalization`` 校验 Lean/LaTeX 资产同步、定理声明与来源可追溯；
+- ``python -m myqcd.formalization`` 输出机器可读审计报告。
+
+证明只覆盖有限维矩阵代数与单态/两态谱模型代理，不替代非微扰格点数据或完整圈积分。
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any, Sequence
+
+FORMALIZATION_DIR = Path(__file__).resolve().parent
+LEAN_SOURCE = FORMALIZATION_DIR / "lattice_chain.lean"
+LATEX_DOCUMENT = FORMALIZATION_DIR / "lattice_chain.tex"
+README = FORMALIZATION_DIR / "README.md"
+
+
+@dataclass(frozen=True)
+class StageSpec:
+    """形式化推导链的一个阶段。"""
+
+    stage_id: str
+    title: str
+    summary: str
+    theorems: tuple[str, ...]
+    source_refs: tuple[str, ...]
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+STAGES: tuple[StageSpec, ...] = (
+    StageSpec(
+        stage_id="configuration_to_field_strength",
+        title="组态→场强张量",
+        summary=(
+            "从规范链接路径乘积定义 plaquette、Clover 项与反对称场强张量，"
+            "证明路径端点变换、规范协变、反对称性与迹不变。"
+        ),
+        theorems=(
+            "pathProd_gauge",
+            "plaquette_gauge",
+            "cloverTerm_gauge",
+            "fieldStrength_gauge",
+            "fieldStrength_antisymm",
+            "fieldStrength_trace_gauge_invariant",
+            "closedPath_trace_gauge_invariant",
+            "wilsonLoop_trace_gauge_invariant",
+        ),
+        source_refs=(
+            "refer/git-rep/PyQCD/refer/docs/格点QCD中的场强张量.tex:99-165",
+            "refer/git-rep/PyQCD/refer/docs/格点QCD中的Wilson线.tex:161-184",
+            "refer/git-rep/PyQCD/pyqcd/operator/_gluon_ope.py:929-1035",
+        ),
+    ),
+    StageSpec(
+        stage_id="configuration_to_propagator",
+        title="组态→传播子",
+        summary=(
+            "将夸克传播子形式化为 Dirac 算符的双侧逆，证明双侧逆唯一性、"
+            "源方程求解、γ5-Hermiticity 与传播子两点函数定义无关性。"
+        ),
+        theorems=(
+            "propagator_unique",
+            "propagator_solves_dirac_equation",
+            "propagator_gamma5_hermiticity",
+            "propagatorTwoPointTrace_unique",
+        ),
+        source_refs=(
+            "refer/git-rep/PyQCD/refer/docs/格点QCD中的传播子求解.tex:57-111",
+        ),
+    ),
+    StageSpec(
+        stage_id="two_point_and_effective_mass",
+        title="中间量→2pt→有效质量",
+        summary=(
+            "以单态/两态谱表示定义夸克与 Wilson 圈两点函数，证明振幅缩放不变、"
+            "单态有效质量精确等于能量，以及激发态振幅为零时回到基态能量。"
+        ),
+        theorems=(
+            "effectiveMass_const_mul",
+            "effectiveMass_spectral",
+            "effectiveMass_twoState_ground",
+            "quarkTwoPoint_effectiveMass",
+            "wilsonLoop_effectiveMass",
+        ),
+        source_refs=(
+            "refer/git-rep/PyQCD/refer/docs/格点QCD中的关联函数.tex:45-90",
+            "refer/git-rep/PyQCD/refer/docs/格点QCD中的关联函数.tex:107-135",
+        ),
+    ),
+)
+
+_DECL_RE = re.compile(
+    r"^\s*(?:theorem|lemma)\s+([A-Za-z_][A-Za-z0-9_']*)\b",
+    re.MULTILINE,
+)
+_REF_LINES_RE = re.compile(r":(\d+)(?:-(\d+))?$")
+
+
+def chain() -> tuple[StageSpec, ...]:
+    """返回形式化推导链的阶段定义。"""
+
+    return STAGES
+
+
+def theorem_names() -> tuple[str, ...]:
+    """按阶段顺序返回全部形式化定理名。"""
+
+    return tuple(name for stage in STAGES for name in stage.theorems)
+
+
+def source_references() -> tuple[str, ...]:
+    """返回全部来源引用（去重并保持顺序）。"""
+
+    refs: list[str] = []
+    for stage in STAGES:
+        for ref in stage.source_refs:
+            if ref not in refs:
+                refs.append(ref)
+    return tuple(refs)
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
+def _check_source_refs(root: Path) -> tuple[list[str], list[str]]:
+    """校验来源路径存在且行号范围不超过文件行数。"""
+
+    failed: list[str] = []
+    missing: list[str] = []
+    for ref in source_references():
+        match = _REF_LINES_RE.search(ref)
+        rel = ref[: match.start()] if match else ref
+        path = root / rel
+        if not path.is_file():
+            missing.append(ref)
+            continue
+        if match:
+            start = int(match.group(1))
+            end = int(match.group(2) or start)
+            line_count = sum(1 for _ in path.open(encoding="utf-8"))
+            if start < 1 or end < start or end > line_count:
+                failed.append(f"source_ref_line_range:{ref} (lines={line_count})")
+    return failed, missing
+
+
+def audit_formalization(root: Path | str | None = None) -> dict[str, Any]:
+    """校验 Lean 形式化资产、定理覆盖、LaTeX 同步与来源引用。"""
+
+    checks: dict[str, bool] = {}
+    failed: list[str] = []
+    missing_sources: list[str] = []
+
+    files_ok = LEAN_SOURCE.is_file() and LATEX_DOCUMENT.is_file()
+    checks["assets_present"] = files_ok
+    if not files_ok:
+        failed.append("assets_missing")
+        lean_text = ""
+        latex_text = ""
+    else:
+        lean_text = LEAN_SOURCE.read_text(encoding="utf-8")
+        latex_text = LATEX_DOCUMENT.read_text(encoding="utf-8")
+
+    declared = set(_DECL_RE.findall(lean_text))
+    required = theorem_names()
+    missing_decls = [name for name in required if name not in declared]
+    checks["lean_theorems_declared"] = not missing_decls
+    if missing_decls:
+        failed.extend(f"missing_lean_declaration:{name}" for name in missing_decls)
+
+    no_admit = not re.search(r"\b(?:sorry|admit)\b", lean_text)
+    checks["lean_has_no_sorry_or_admit"] = no_admit
+    if not no_admit:
+        failed.append("lean_contains_sorry_or_admit")
+
+    checks["latex_exporter_present"] = "#latex_export" in lean_text
+    if not checks["latex_exporter_present"]:
+        failed.append("latex_exporter_missing")
+
+    latex_theorem_count = latex_text.count("\\begin{theorem}")
+    checks["latex_theorem_count_matches"] = latex_theorem_count == len(required)
+    if not checks["latex_theorem_count_matches"]:
+        failed.append(
+            f"latex_theorem_count_mismatch:{latex_theorem_count}!={len(required)}"
+        )
+    missing_latex = [
+        name
+        for name in required
+        if f"\\texttt{{{name.replace('_', chr(92) + '_')}}}" not in latex_text
+    ]
+    checks["latex_contains_all_theorem_names"] = not missing_latex
+    if missing_latex:
+        failed.extend(f"missing_latex_theorem:{name}" for name in missing_latex)
+    latex_closed = "\\begin{document}" in latex_text and "\\end{document}" in latex_text
+    checks["latex_document_complete"] = latex_closed
+    if not latex_closed:
+        failed.append("latex_document_incomplete")
+
+    source_checked = root is not None
+    if root is not None:
+        ref_failed, missing_sources = _check_source_refs(Path(root).resolve())
+        failed.extend(ref_failed)
+        checks["source_references_resolve"] = (
+            not missing_sources
+            and not any(entry.startswith("source_ref_") for entry in failed)
+        )
+
+    status = "verified" if not failed else "failed"
+    return {
+        "schema": "myqcd-lean-formalization-v1",
+        "status": status,
+        "stage_count": len(STAGES),
+        "theorem_count": len(required),
+        "stages": [stage.to_dict() for stage in STAGES],
+        "lean_source": str(LEAN_SOURCE),
+        "latex_document": str(LATEX_DOCUMENT),
+        "lean_sha256": _sha256(LEAN_SOURCE) if LEAN_SOURCE.is_file() else None,
+        "latex_sha256": _sha256(LATEX_DOCUMENT) if LATEX_DOCUMENT.is_file() else None,
+        "checks": checks,
+        "failed_checks": failed,
+        "missing_sources": missing_sources,
+        "source_inventory_checked": source_checked,
+        "source_references": list(source_references()),
+    }
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--root",
+        type=Path,
+        default=None,
+        help="MyQCD 仓库根目录（提供时校验 refer 来源路径）",
+    )
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help="输出完整 JSON 报告",
+    )
+    args = parser.parse_args(argv)
+    report = audit_formalization(args.root)
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    else:
+        print(
+            json.dumps(
+                {
+                    "status": report["status"],
+                    "stage_count": report["stage_count"],
+                    "theorem_count": report["theorem_count"],
+                    "failed_checks": len(report["failed_checks"]),
+                    "missing_sources": len(report["missing_sources"]),
+                    "lean_source": report["lean_source"],
+                    "latex_document": report["latex_document"],
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+    ok = report["status"] == "verified" and not report["missing_sources"]
+    return 0 if ok else 1
+
+
+__all__ = [
+    "FORMALIZATION_DIR",
+    "LATEX_DOCUMENT",
+    "LEAN_SOURCE",
+    "README",
+    "STAGES",
+    "StageSpec",
+    "audit_formalization",
+    "chain",
+    "main",
+    "source_references",
+    "theorem_names",
+]
+
+if __name__ == "__main__":  # pragma: no cover - CLI entry
+    raise SystemExit(main())
