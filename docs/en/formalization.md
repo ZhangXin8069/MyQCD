@@ -13,6 +13,12 @@ derivation chain:
    two-state spectral forms for quark and Wilson-loop correlators, amplitude
    scaling invariance and exact single-state effective mass
    $m_{\mathrm{eff}}(t)=E$.
+4. **Three-point functions (connected and disconnected diagrams) → bare
+   matrix elements**: meson connected/disconnected Wick contractions and their
+   total decomposition, disconnected factorization and vanishing for a zero
+   quark-loop trace, ratio-method bare matrix element extraction, common-factor
+   cancellation, exact single- and two-state ground-state extraction, the
+   two-state fit transition term and the vacuum-subtraction identity.
 
 ## Reproduce
 
@@ -21,12 +27,13 @@ from myqcd import formalization
 
 report = formalization.audit_formalization()
 assert report["status"] == "verified"
-assert report["stage_count"] == 3
-assert report["theorem_count"] == 17
+assert report["stage_count"] == 4
+assert report["theorem_count"] == 26
 assert {stage.stage_id for stage in formalization.chain()} == {
     "configuration_to_field_strength",
     "configuration_to_propagator",
     "two_point_and_effective_mass",
+    "three_point_and_bare_matrix_elements",
 }
 print(report["theorem_count"])
 ```
@@ -53,4 +60,7 @@ continuum limits, full loop integrals or Haar-measure path integrals.
 - `refer/git-rep/PyQCD/refer/docs/格点QCD中的Wilson线.tex:161-184`
 - `refer/git-rep/PyQCD/refer/docs/格点QCD中的传播子求解.tex:57-111`
 - `refer/git-rep/PyQCD/refer/docs/格点QCD中的关联函数.tex:45-90,107-135`
+- `refer/git-rep/PyQCD/refer/docs/格点QCD中的3pt构造.tex:164-249,380-417`
+- `refer/git-rep/PyQCD/refer/docs/格点QCD中的连通图与非连通图.tex:161-225`
 - `refer/git-rep/PyQCD/pyqcd/operator/_gluon_ope.py:929-1035`
+- `refer/git-rep/PyQCD/pyqcd/analysis/_analyse.py:797-858`

@@ -1,11 +1,12 @@
-"""Lean 4 格点 QCD 推导链：组态→场强张量/传播子→2pt→有效质量。
+"""Lean 4 格点 QCD 推导链：组态→场强张量/传播子→2pt→有效质量→3pt→裸矩阵元。
 
 本子包把 ``lattice_chain.lean`` 中的 Lean 4 形式化作为 MyQCD 的正式功能暴露：
 - 每个阶段给出定理名称、来源文档位置与边界；
 - ``audit_formalization`` 校验 Lean/LaTeX 资产同步、定理声明与来源可追溯；
 - ``python -m myqcd.formalization`` 输出机器可读审计报告。
 
-证明只覆盖有限维矩阵代数与单态/两态谱模型代理，不替代非微扰格点数据或完整圈积分。
+证明只覆盖有限维矩阵代数、Wick 收缩迹公式与单态/两态谱模型代理，不替代非微扰
+格点数据或完整圈积分。
 """
 
 from __future__ import annotations
@@ -96,6 +97,33 @@ STAGES: tuple[StageSpec, ...] = (
         source_refs=(
             "refer/git-rep/PyQCD/refer/docs/格点QCD中的关联函数.tex:45-90",
             "refer/git-rep/PyQCD/refer/docs/格点QCD中的关联函数.tex:107-135",
+        ),
+    ),
+    StageSpec(
+        stage_id="three_point_and_bare_matrix_elements",
+        title="3pt（连通图与非连通图）→裸矩阵元",
+        summary=(
+            "定义介子连通/非连通三点函数的 Wick 收缩与总分解，证明非连通项"
+            "因子化为闭合夸克环迹乘两点迹、环迹为零时非连通项消失；以比值法"
+            "定义裸矩阵元，证明公共因子相消、单态谱表示与两态基态极限下精确"
+            "提取裸矩阵元，并形式化双态拟合跃迁项与胶子非连通真空减除恒等式。"
+        ),
+        theorems=(
+            "disconnectedThreePoint_factorized",
+            "threePoint_total_decomposition",
+            "disconnectedThreePoint_zero_of_loop_zero",
+            "bareMatrixElement_scale",
+            "bareMatrixElement_factorized",
+            "bareMatrixElement_spectral_single",
+            "bareMatrixElement_twoState_ground",
+            "twoStateRatio_no_excited",
+            "vacuumSubtractedProduct_expand",
+        ),
+        source_refs=(
+            "refer/git-rep/PyQCD/refer/docs/格点QCD中的3pt构造.tex:164-249",
+            "refer/git-rep/PyQCD/refer/docs/格点QCD中的3pt构造.tex:380-417",
+            "refer/git-rep/PyQCD/refer/docs/格点QCD中的连通图与非连通图.tex:161-225",
+            "refer/git-rep/PyQCD/pyqcd/analysis/_analyse.py:797-858",
         ),
     ),
 )

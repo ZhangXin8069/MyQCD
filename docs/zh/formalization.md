@@ -8,7 +8,10 @@
    源方程、γ5-Hermiticity 与传播子两点迹的定义无关性；
 3. **中间量→两点函数→有效质量**：夸克与 Wilson 圈关联函数的单态/两态谱表示、
    振幅缩放不变性，以及单态有效质量精确等于能量
-   $m_{\mathrm{eff}}(t)=E$。
+   $m_{\mathrm{eff}}(t)=E$；
+4. **3pt（连通图与非连通图）→裸矩阵元**：介子连通/非连通三点函数的 Wick 收缩
+   与总分解、非连通因子化与环迹为零消失、比值法裸矩阵元提取、公共因子相消、
+   单态与两态基态精确提取、双态拟合跃迁项以及真空减除恒等式。
 
 ## 复现
 
@@ -17,12 +20,13 @@ from myqcd import formalization
 
 report = formalization.audit_formalization()
 assert report["status"] == "verified"
-assert report["stage_count"] == 3
-assert report["theorem_count"] == 17
+assert report["stage_count"] == 4
+assert report["theorem_count"] == 26
 assert {stage.stage_id for stage in formalization.chain()} == {
     "configuration_to_field_strength",
     "configuration_to_propagator",
     "two_point_and_effective_mass",
+    "three_point_and_bare_matrix_elements",
 }
 print(report["theorem_count"])
 ```
@@ -47,4 +51,7 @@ Lean 证明是有限维矩阵代数与谱模型层面的精确命题，不验证
 - `refer/git-rep/PyQCD/refer/docs/格点QCD中的Wilson线.tex:161-184`
 - `refer/git-rep/PyQCD/refer/docs/格点QCD中的传播子求解.tex:57-111`
 - `refer/git-rep/PyQCD/refer/docs/格点QCD中的关联函数.tex:45-90,107-135`
+- `refer/git-rep/PyQCD/refer/docs/格点QCD中的3pt构造.tex:164-249,380-417`
+- `refer/git-rep/PyQCD/refer/docs/格点QCD中的连通图与非连通图.tex:161-225`
 - `refer/git-rep/PyQCD/pyqcd/operator/_gluon_ope.py:929-1035`
+- `refer/git-rep/PyQCD/pyqcd/analysis/_analyse.py:797-858`

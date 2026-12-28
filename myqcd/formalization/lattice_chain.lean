@@ -10,7 +10,7 @@ open Matrix
 open scoped Matrix
 
 /-!
-# 格点 QCD 推导链：组态 → 场强张量 / 传播子 → 2pt → 有效质量
+# 格点 QCD 推导链：组态 → 场强张量 / 传播子 → 2pt → 有效质量 → 3pt → 裸矩阵元
 
 本文件是 MyQCD 的 Lean 4 正式形式化入口（由 `myqcd.formalization` 暴露）：
 
@@ -22,13 +22,20 @@ open scoped Matrix
 3. **中间量 → 2pt → 有效质量**：单态/两态谱表示、夸克与 Wilson 圈两点函数，
    有效质量 `m_eff(t) = -(1/δt) log(C(t+δt)/C(t))`；证明单态精确等于能量、
    振幅缩放不变与两态激发态振幅为零的基态恢复。
+4. **3pt（连通图与非连通图）→ 裸矩阵元**：定义介子连通/非连通三点函数的 Wick
+   收缩与总分解，证明非连通项因子化为闭合夸克环迹乘两点迹、环迹为零时非连通项
+   消失；以比值法定义裸矩阵元，证明公共因子相消、单态谱表示与两态基态极限下
+   精确提取裸矩阵元，并形式化双态拟合跃迁项与胶子非连通真空减除恒等式。
 
 来源（`refer/` 本地只读文档与 PyQCD 代码，详见 `myqcd/formalization/README.md`）：
 - `refer/git-rep/PyQCD/refer/docs/格点QCD中的场强张量.tex:99-165`
 - `refer/git-rep/PyQCD/refer/docs/格点QCD中的Wilson线.tex:161-184`
 - `refer/git-rep/PyQCD/refer/docs/格点QCD中的传播子求解.tex:57-111`
 - `refer/git-rep/PyQCD/refer/docs/格点QCD中的关联函数.tex:45-90,107-135`
+- `refer/git-rep/PyQCD/refer/docs/格点QCD中的3pt构造.tex:164-249,380-417`
+- `refer/git-rep/PyQCD/refer/docs/格点QCD中的连通图与非连通图.tex:161-225`
 - `refer/git-rep/PyQCD/pyqcd/operator/_gluon_ope.py:929-1035`
+- `refer/git-rep/PyQCD/pyqcd/analysis/_analyse.py:797-858`
 
 边界：这是有限维复矩阵代数与谱模型层面的精确证明，不替代真实系综、非微扰
 矩阵元、连续极限或完整圈积分验证。文件末尾的 `#latex_export` 会读取 Lean 环境
@@ -417,6 +424,149 @@ theorem wilsonLoop_effectiveMass (W₀ V : ℝ) (hW₀ : 0 < W₀)
     effectiveMass (wilsonLoopTwoPoint W₀ V) t δ = V :=
   effectiveMass_spectral W₀ V hW₀ t δ hδ
 
+
+section ThreePoint
+
+variable {N : ℕ}
+
+/-- 介子连通三点函数的 Wick 收缩（文档 eq:meson_wick）：全局负号来自
+费米子环；三个传播子切片与源/流/汇插入矩阵按迹连接。 -/
+noncomputable def connectedThreePoint
+    (Γsrc ΓJ Γsnk Msnkτ Mτ0 M0snk : Matrix (Fin N) (Fin N) ℂ) : ℂ :=
+  -(Γsnk * Msnkτ * ΓJ * Mτ0 * Γsrc * M0snk).trace
+
+/-- 闭合夸克环迹 `Tr[Γ_J M^{-1}(τ,τ)]`。 -/
+noncomputable def quarkLoopTrace
+    (ΓJ Mττ : Matrix (Fin N) (Fin N) ℂ) : ℂ :=
+  (ΓJ * Mττ).trace
+
+/-- 两点函数迹因子 `Tr[Γ_snk M^{-1}(t_sep,0) Γ_src M^{-1}(0,t_sep)]`。 -/
+noncomputable def threePointTwoPointTrace
+    (Γsrc Γsnk Msep0 M0sep : Matrix (Fin N) (Fin N) ℂ) : ℂ :=
+  (Γsnk * Msep0 * Γsrc * M0sep).trace
+
+/-- 介子非连通三点函数（文档 eq:meson_disc）：闭合夸克环 × 两点迹。 -/
+noncomputable def disconnectedThreePoint
+    (Γsrc ΓJ Γsnk Mττ Msep0 M0sep : Matrix (Fin N) (Fin N) ℂ) : ℂ :=
+  quarkLoopTrace ΓJ Mττ * threePointTwoPointTrace Γsrc Γsnk Msep0 M0sep
+
+theorem disconnectedThreePoint_factorized
+    (Γsrc ΓJ Γsnk Mττ Msep0 M0sep : Matrix (Fin N) (Fin N) ℂ) :
+    disconnectedThreePoint Γsrc ΓJ Γsnk Mττ Msep0 M0sep
+      = quarkLoopTrace ΓJ Mττ * threePointTwoPointTrace Γsrc Γsnk Msep0 M0sep := rfl
+
+/-- 连通 + 非连通总三点函数。 -/
+noncomputable def threePointTotal
+    (Γsrc ΓJ Γsnk Msnkτ Mτ0 M0snk Mττ Msep0 M0sep : Matrix (Fin N) (Fin N) ℂ) : ℂ :=
+  connectedThreePoint Γsrc ΓJ Γsnk Msnkτ Mτ0 M0snk
+    + disconnectedThreePoint Γsrc ΓJ Γsnk Mττ Msep0 M0sep
+
+theorem threePoint_total_decomposition
+    (Γsrc ΓJ Γsnk Msnkτ Mτ0 M0snk Mττ Msep0 M0sep : Matrix (Fin N) (Fin N) ℂ) :
+    threePointTotal Γsrc ΓJ Γsnk Msnkτ Mτ0 M0snk Mττ Msep0 M0sep
+      = connectedThreePoint Γsrc ΓJ Γsnk Msnkτ Mτ0 M0snk
+        + disconnectedThreePoint Γsrc ΓJ Γsnk Mττ Msep0 M0sep := rfl
+
+/-- 同位旋单态/矢量对称性下，若闭合夸克环迹为零，则非连通贡献为零。 -/
+theorem disconnectedThreePoint_zero_of_loop_zero
+    (Γsrc ΓJ Γsnk Mττ Msep0 M0sep : Matrix (Fin N) (Fin N) ℂ)
+    (hloop : quarkLoopTrace ΓJ Mττ = 0) :
+    disconnectedThreePoint Γsrc ΓJ Γsnk Mττ Msep0 M0sep = 0 := by
+  simp [disconnectedThreePoint, hloop]
+
+/-- 三点/两点比值法（文档 eq:ratio_method），复矩阵元版本。 -/
+noncomputable def threePointRatio (C3pt C2pt : ℂ) : ℂ :=
+  C3pt / C2pt
+
+/-- 裸矩阵元：复比值法定义（文档 eq:ratio_limit 的代数定义）。 -/
+noncomputable def bareMatrixElement (C3pt C2pt : ℂ) : ℂ :=
+  threePointRatio C3pt C2pt
+
+/-- 实数谱表示使用的裸矩阵元比值。 -/
+noncomputable def bareMatrixElementReal (C3pt C2pt : ℝ) : ℝ :=
+  C3pt / C2pt
+
+/-- 公共非零因子（如重叠因子的平方/指数衰减）在比值中相消。 -/
+theorem bareMatrixElement_scale (C3pt C2pt c : ℂ)
+    (hc : c ≠ 0) (hC2pt : C2pt ≠ 0) :
+    bareMatrixElement (c * C3pt) (c * C2pt) = bareMatrixElement C3pt C2pt := by
+  unfold bareMatrixElement threePointRatio
+  field_simp [hc, hC2pt]
+
+/-- 单态因子分解 `C3pt = A M` 与 `C2pt = A` 时，比值精确给出裸矩阵元。 -/
+theorem bareMatrixElement_factorized (A M : ℂ) (hA : A ≠ 0) :
+    bareMatrixElement (A * M) A = M := by
+  unfold bareMatrixElement threePointRatio
+  field_simp [hA]
+
+/-- 单态谱表示的夸克三点函数 `C3pt(t)=A M e^{-E t}`。 -/
+noncomputable def threePointSpectralSingle (A M E : ℝ) (t_sep : ℕ) : ℝ :=
+  A * M * Real.exp (-E * (t_sep : ℝ))
+
+/-- 单态谱表示下，三点/两点比值精确等于裸矩阵元 `M`（文档 eq:ratio_limit）。 -/
+theorem bareMatrixElement_spectral_single (A M E : ℝ) (hA : 0 < A) (t_sep : ℕ) :
+    bareMatrixElementReal (threePointSpectralSingle A M E t_sep)
+      (spectralCorrelator A E t_sep) = M := by
+  have hAne : A ≠ 0 := ne_of_gt hA
+  unfold bareMatrixElementReal threePointSpectralSingle spectralCorrelator
+  field_simp [hAne, Real.exp_ne_zero]
+
+/-- 四态谱分解的三点关联函数（文档 eq:spectral_decomp）：
+基态-基态、激发态-激发态与两个跃迁项。 -/
+noncomputable def threePointTwoState
+    (A₀ A₁ E₀ E₁ M₀₀ M₁₁ M₁₀ M₀₁ : ℝ) (t_sep τ : ℕ) : ℝ :=
+  A₀ ^ 2 * M₀₀ * Real.exp (-E₀ * (t_sep : ℝ))
+    + A₁ ^ 2 * M₁₁ * Real.exp (-E₁ * (t_sep : ℝ))
+    + A₁ * A₀ * M₁₀
+        * (Real.exp (-E₁ * ((t_sep - τ : ℕ) : ℝ)) * Real.exp (-E₀ * (τ : ℝ)))
+    + A₀ * A₁ * M₀₁
+        * (Real.exp (-E₀ * ((t_sep - τ : ℕ) : ℝ)) * Real.exp (-E₁ * (τ : ℝ)))
+
+/-- 两态谱表示的两点函数。 -/
+noncomputable def twoPointTwoState (A₀ A₁ E₀ E₁ : ℝ) (t : ℕ) : ℝ :=
+  A₀ ^ 2 * Real.exp (-E₀ * (t : ℝ)) + A₁ ^ 2 * Real.exp (-E₁ * (t : ℝ))
+
+/-- 激发态振幅为零时，三点/两点比值精确给出基态裸矩阵元 `M₀₀`。 -/
+theorem bareMatrixElement_twoState_ground
+    (A₀ E₀ E₁ M₀₀ M₁₁ M₁₀ M₀₁ : ℝ) (hA₀ : 0 < A₀)
+    (t_sep τ : ℕ) :
+    bareMatrixElementReal
+      (threePointTwoState A₀ 0 E₀ E₁ M₀₀ M₁₁ M₁₀ M₀₁ t_sep τ)
+      (twoPointTwoState A₀ 0 E₀ E₁ t_sep) = M₀₀ := by
+  have hAne : A₀ ≠ 0 := ne_of_gt hA₀
+  have h3 : threePointTwoState A₀ 0 E₀ E₁ M₀₀ M₁₁ M₁₀ M₀₁ t_sep τ
+      = A₀ ^ 2 * M₀₀ * Real.exp (-E₀ * (t_sep : ℝ)) := by
+    simp [threePointTwoState]
+  have h2 : twoPointTwoState A₀ 0 E₀ E₁ t_sep
+      = A₀ ^ 2 * Real.exp (-E₀ * (t_sep : ℝ)) := by
+    simp [twoPointTwoState]
+  rw [h3, h2]
+  have hA2 : A₀ ^ 2 ≠ 0 := pow_ne_zero 2 hAne
+  unfold bareMatrixElementReal
+  field_simp [hA2, Real.exp_ne_zero]
+
+/-- 双态拟合的跃迁项解析形式（文档 eq:two_state_simple）。 -/
+noncomputable def twoStateRatio (c₀ c₁ ΔE : ℝ) (t_sep τ : ℕ) : ℝ :=
+  c₀ + c₁ * (Real.exp (-ΔE * ((t_sep - τ : ℕ) : ℝ)) + Real.exp (-ΔE * (τ : ℝ)))
+
+/-- 无激发态污染（`c₁ = 0`）时，双态拟合比值退化为裸矩阵元 `c₀`。 -/
+theorem twoStateRatio_no_excited (c₀ ΔE : ℝ) (t_sep τ : ℕ) :
+    twoStateRatio c₀ 0 ΔE t_sep τ = c₀ := by
+  simp [twoStateRatio]
+
+/-- 胶子非连通三点函数的单组态真空减除（文档 eq:gluon_disconnected）。 -/
+noncomputable def vacuumSubtractedProduct (O C Omean Cmean : ℝ) : ℝ :=
+  (O - Omean) * (C - Cmean)
+
+/-- 真空减除乘积展开：扣除流与两点函数各自真空期望值后的交叉项。 -/
+theorem vacuumSubtractedProduct_expand (O C Omean Cmean : ℝ) :
+    vacuumSubtractedProduct O C Omean Cmean
+      = O * C - O * Cmean - Omean * C + Omean * Cmean := by
+  unfold vacuumSubtractedProduct
+  ring
+
+end ThreePoint
+
 end LatticeChain
 
 /-! ## Lean 内部 LaTeX 导出（与形式化定理陈述同步） -/
@@ -440,6 +590,26 @@ partial def latexVar (n : Name) : String :=
   | "γ5" => "\\gamma_5"
   | "Γ" => "\\Gamma"
   | "δ" => "\\delta"
+  | "τ" => "\\tau"
+  | "ΔE" => "\\Delta E"
+  | "c₀" => "c_0"
+  | "c₁" => "c_1"
+  | "M₀₀" => "M_{00}"
+  | "M₁₁" => "M_{11}"
+  | "M₁₀" => "M_{10}"
+  | "M₀₁" => "M_{01}"
+  | "t_sep" => "t_{\\mathrm{sep}}"
+  | "Γsrc" => "\\Gamma_{\\mathrm{src}}"
+  | "ΓJ" => "\\Gamma_J"
+  | "Γsnk" => "\\Gamma_{\\mathrm{snk}}"
+  | "Msnkτ" => "S_{\\mathrm{snk},\\tau}"
+  | "Mτ0" => "S_{\\tau,0}"
+  | "M0snk" => "S_{0,\\mathrm{snk}}"
+  | "Mττ" => "S_{\\tau,\\tau}"
+  | "Msep0" => "S_{t_{\\mathrm{sep}},0}"
+  | "M0sep" => "S_{0,t_{\\mathrm{sep}}}"
+  | "Omean" => "O_{\\mathrm{mean}}"
+  | "Cmean" => "C_{\\mathrm{mean}}"
   | s =>
       if n.isAnonymous then "\\_"
       else "\\mathrm{" ++ (s.replace "_" "\\_") ++ "}"
@@ -466,6 +636,19 @@ partial def latexConstName (n : Name) : String :=
   | "LatticeChain.twoStateCorrelator" => "\\twoStateCorr"
   | "LatticeChain.quarkTwoPoint" => "\\quarkTwoPoint"
   | "LatticeChain.wilsonLoopTwoPoint" => "\\wilsonTwoPoint"
+  | "LatticeChain.connectedThreePoint" => "\\connectedThreePoint"
+  | "LatticeChain.quarkLoopTrace" => "\\quarkLoopTrace"
+  | "LatticeChain.threePointTwoPointTrace" => "\\threePointTwoPointTrace"
+  | "LatticeChain.disconnectedThreePoint" => "\\disconnectedThreePoint"
+  | "LatticeChain.threePointTotal" => "\\threePointTotal"
+  | "LatticeChain.threePointRatio" => "\\threePointRatio"
+  | "LatticeChain.bareMatrixElement" => "\\bareMatrixElement"
+  | "LatticeChain.bareMatrixElementReal" => "\\bareMatrixElementReal"
+  | "LatticeChain.threePointSpectralSingle" => "\\threePointSpectralSingle"
+  | "LatticeChain.threePointTwoState" => "\\threePointTwoState"
+  | "LatticeChain.twoPointTwoState" => "\\twoPointTwoState"
+  | "LatticeChain.twoStateRatio" => "\\twoStateRatio"
+  | "LatticeChain.vacuumSubtractedProduct" => "\\vacuumSubtractedProduct"
   | "Matrix.trace" => "\\tr"
   | "Real.exp" => "\\exp"
   | "Real.log" => "\\log"
@@ -577,25 +760,106 @@ partial def appToLatex (locals : List String) (e : Expr) : String :=
               ++ exprToLatex locals (arg 2) ++ "," ++ exprToLatex locals (arg 1) ++ ")"
           else latexConstName n
       | "LatticeChain.spectralCorrelator" =>
-          if args.size >= 2 then
-            "\\specCorr(" ++ exprToLatex locals (arg 2) ++ ","
-              ++ exprToLatex locals (arg 1) ++ ")"
+          if args.size >= 3 then
+            "\\specCorr(" ++ exprToLatex locals (arg 3) ++ ","
+              ++ exprToLatex locals (arg 2) ++ "," ++ exprToLatex locals (arg 1) ++ ")"
           else latexConstName n
       | "LatticeChain.twoStateCorrelator" =>
+          if args.size >= 5 then
+            "\\twoStateCorr(" ++ exprToLatex locals (arg 5) ++ ","
+              ++ exprToLatex locals (arg 4) ++ "," ++ exprToLatex locals (arg 3)
+              ++ "," ++ exprToLatex locals (arg 2) ++ "," ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.quarkTwoPoint" =>
+          if args.size >= 3 then
+            "\\quarkTwoPoint(" ++ exprToLatex locals (arg 3) ++ ","
+              ++ exprToLatex locals (arg 2) ++ "," ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.wilsonLoopTwoPoint" =>
+          if args.size >= 3 then
+            "\\wilsonTwoPoint(" ++ exprToLatex locals (arg 3) ++ ","
+              ++ exprToLatex locals (arg 2) ++ "," ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.connectedThreePoint" =>
+          if args.size >= 6 then
+            "\\connectedThreePoint(" ++ exprToLatex locals (arg 6) ++ ","
+              ++ exprToLatex locals (arg 5) ++ "," ++ exprToLatex locals (arg 4)
+              ++ "," ++ exprToLatex locals (arg 3) ++ "," ++ exprToLatex locals (arg 2)
+              ++ "," ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.quarkLoopTrace" =>
+          if args.size >= 2 then
+            "\\quarkLoopTrace(" ++ exprToLatex locals (arg 2) ++ ","
+              ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.threePointTwoPointTrace" =>
           if args.size >= 4 then
-            "\\twoStateCorr(" ++ exprToLatex locals (arg 4) ++ ","
+            "\\threePointTwoPointTrace(" ++ exprToLatex locals (arg 4) ++ ","
               ++ exprToLatex locals (arg 3) ++ "," ++ exprToLatex locals (arg 2)
               ++ "," ++ exprToLatex locals (arg 1) ++ ")"
           else latexConstName n
-      | "LatticeChain.quarkTwoPoint" =>
+      | "LatticeChain.disconnectedThreePoint" =>
+          if args.size >= 6 then
+            "\\disconnectedThreePoint(" ++ exprToLatex locals (arg 6) ++ ","
+              ++ exprToLatex locals (arg 5) ++ "," ++ exprToLatex locals (arg 4)
+              ++ "," ++ exprToLatex locals (arg 3) ++ "," ++ exprToLatex locals (arg 2)
+              ++ "," ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.threePointTotal" =>
+          if args.size >= 9 then
+            "\\threePointTotal(" ++ exprToLatex locals (arg 9) ++ ","
+              ++ exprToLatex locals (arg 8) ++ "," ++ exprToLatex locals (arg 7)
+              ++ "," ++ exprToLatex locals (arg 6) ++ "," ++ exprToLatex locals (arg 5)
+              ++ "," ++ exprToLatex locals (arg 4) ++ "," ++ exprToLatex locals (arg 3)
+              ++ "," ++ exprToLatex locals (arg 2) ++ "," ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.threePointRatio" =>
           if args.size >= 2 then
-            "\\quarkTwoPoint(" ++ exprToLatex locals (arg 2) ++ ","
+            "\\threePointRatio(" ++ exprToLatex locals (arg 2) ++ ","
               ++ exprToLatex locals (arg 1) ++ ")"
           else latexConstName n
-      | "LatticeChain.wilsonLoopTwoPoint" =>
+      | "LatticeChain.bareMatrixElement" =>
           if args.size >= 2 then
-            "\\wilsonTwoPoint(" ++ exprToLatex locals (arg 2) ++ ","
+            "\\bareMatrixElement(" ++ exprToLatex locals (arg 2) ++ ","
               ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.bareMatrixElementReal" =>
+          if args.size >= 2 then
+            "\\bareMatrixElementReal(" ++ exprToLatex locals (arg 2) ++ ","
+              ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.threePointSpectralSingle" =>
+          if args.size >= 4 then
+            "\\threePointSpectralSingle(" ++ exprToLatex locals (arg 4) ++ ","
+              ++ exprToLatex locals (arg 3) ++ "," ++ exprToLatex locals (arg 2)
+              ++ "," ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.threePointTwoState" =>
+          if args.size >= 10 then
+            "\\threePointTwoState(" ++ exprToLatex locals (arg 10) ++ ","
+              ++ exprToLatex locals (arg 9) ++ "," ++ exprToLatex locals (arg 8)
+              ++ "," ++ exprToLatex locals (arg 7) ++ "," ++ exprToLatex locals (arg 6)
+              ++ "," ++ exprToLatex locals (arg 5) ++ "," ++ exprToLatex locals (arg 4)
+              ++ "," ++ exprToLatex locals (arg 3) ++ "," ++ exprToLatex locals (arg 2)
+              ++ "," ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.twoPointTwoState" =>
+          if args.size >= 5 then
+            "\\twoPointTwoState(" ++ exprToLatex locals (arg 5) ++ ","
+              ++ exprToLatex locals (arg 4) ++ "," ++ exprToLatex locals (arg 3)
+              ++ "," ++ exprToLatex locals (arg 2) ++ "," ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.twoStateRatio" =>
+          if args.size >= 5 then
+            "\\twoStateRatio(" ++ exprToLatex locals (arg 5) ++ ","
+              ++ exprToLatex locals (arg 4) ++ "," ++ exprToLatex locals (arg 3)
+              ++ "," ++ exprToLatex locals (arg 2) ++ "," ++ exprToLatex locals (arg 1) ++ ")"
+          else latexConstName n
+      | "LatticeChain.vacuumSubtractedProduct" =>
+          if args.size >= 4 then
+            "\\vacuumSubtractedProduct(" ++ exprToLatex locals (arg 4) ++ ","
+              ++ exprToLatex locals (arg 3) ++ "," ++ exprToLatex locals (arg 2)
+              ++ "," ++ exprToLatex locals (arg 1) ++ ")"
           else latexConstName n
       | "Matrix.trace" =>
           if args.size >= 1 then "\\tr(" ++ exprToLatex locals (arg 1) ++ ")"
@@ -735,7 +999,13 @@ elab "#latex_export" : command => do
       ("Two-point correlators and effective mass",
        [`effectiveMass_const_mul, `effectiveMass_spectral,
         `effectiveMass_twoState_ground, `quarkTwoPoint_effectiveMass,
-        `wilsonLoop_effectiveMass]) ]
+        `wilsonLoop_effectiveMass]),
+      ("Three-point functions, connected and disconnected diagrams, and bare matrix elements",
+       [`disconnectedThreePoint_factorized, `threePoint_total_decomposition,
+        `disconnectedThreePoint_zero_of_loop_zero, `bareMatrixElement_scale,
+        `bareMatrixElement_factorized, `bareMatrixElement_spectral_single,
+        `bareMatrixElement_twoState_ground, `twoStateRatio_no_excited,
+        `vacuumSubtractedProduct_expand]) ]
   let mut body := ""
   for (sectionTitle, names) in sections do
     body := body ++ "\\section*{" ++ sectionTitle ++ "}\n"
@@ -779,6 +1049,19 @@ elab "#latex_export" : command => do
     ++ "\\newcommand{\\twoStateCorr}{C^{(2)}}\n"
     ++ "\\newcommand{\\quarkTwoPoint}{C_q}\n"
     ++ "\\newcommand{\\wilsonTwoPoint}{C_W}\n"
+    ++ "\\newcommand{\\connectedThreePoint}{C^{(3)}_{\\mathrm{conn}}}\n"
+    ++ "\\newcommand{\\disconnectedThreePoint}{C^{(3)}_{\\mathrm{disc}}}\n"
+    ++ "\\newcommand{\\threePointTotal}{C^{(3)}}\n"
+    ++ "\\newcommand{\\quarkLoopTrace}{\\operatorname{L}}\n"
+    ++ "\\newcommand{\\threePointTwoPointTrace}{\\operatorname{T}^{(2)}}\n"
+    ++ "\\newcommand{\\threePointRatio}{R_{3\\mathrm{pt}}}\n"
+    ++ "\\newcommand{\\bareMatrixElement}{\\mathcal{M}}\n"
+    ++ "\\newcommand{\\bareMatrixElementReal}{\\mathcal{M}}\n"
+    ++ "\\newcommand{\\threePointSpectralSingle}{C^{(3)}_{\\mathrm{spec}}}\n"
+    ++ "\\newcommand{\\threePointTwoState}{C^{(3)}_{2\\mathrm{st}}}\n"
+    ++ "\\newcommand{\\twoPointTwoState}{C^{(2)}_{2\\mathrm{st}}}\n"
+    ++ "\\newcommand{\\twoStateRatio}{R_{2\\mathrm{st}}}\n"
+    ++ "\\newcommand{\\vacuumSubtractedProduct}{\\operatorname{Vac}}\n"
     ++ "\\newcommand{\\tr}{\\operatorname{tr}}\n"
     ++ "\\title{Lattice QCD Derivation Chain: Lean 4 Formalization}\n"
     ++ "\\date{Generated by Lean from \\texttt{" ++ fileName.replace "_" "\\_" ++ "}}\n"

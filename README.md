@@ -13,9 +13,10 @@ never copied.
 The major direction of this library is to use strict Lean derivations to
 formalize and verify lattice QCD and the formal logic of broader theoretical
 physics. `myqcd.formalization` now provides the executable Lean 4 derivation
-chain (configuration → field strength/propagator → two-point → effective mass)
-with Lean-generated LaTeX; the SymPy audits below remain the broader baseline,
-and claims beyond the finite-dimensional/spectral scope remain open.
+chain (configuration → field strength/propagator → two-point → effective mass →
+three-point connected/disconnected → bare matrix elements) with Lean-generated
+LaTeX; the SymPy audits below remain the broader baseline, and claims beyond
+the finite-dimensional/spectral scope remain open.
 
 ## Install
 
