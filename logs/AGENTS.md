@@ -449,3 +449,11 @@
 - 关键内容: form-audit 0/0/0；agents-sync/snapshot/data/large/diff 全通过；归档日志并创建 stab13
 - 验证: path, size, required sections, conflict markers
 - 批次状态: complete
+## form-v2-scope-coverage-push-tag - final - 2026-12-29 14:16:04 +0800
+- 主任务: 新版 form：12 维作用域覆盖审计与 follow 标签规则
+- 日志文件: logs/v2026122914.txt
+- 文件大小: 8137 bytes
+- 触发原因: 任务完成
+- 关键内容: 完成 12 维覆盖审计与证据留档；补齐根规则/技能/任务报告；407/95 基线；创建 follow stab13 的 stab14，历史 5 标签缺 follow 受硬闸门未改写
+- 验证: path, size, required sections, conflict markers
+- 批次状态: complete

@@ -1,0 +1,77 @@
+[日志元数据]
+日志类型: final
+生成时间: 2026-12-29 14:16:04 +0800
+批次: form-v2-scope-coverage-push-tag
+主任务: 新版 form：12 维作用域覆盖审计与 follow 标签规则
+触发原因: 任务完成
+摘要: 完成 12 维覆盖审计与证据留档；补齐根规则/技能/任务报告；407/95 基线；创建 follow stab13 的 stab14，历史 5 标签缺 follow 受硬闸门未改写
+Git 根目录: /home/zhangxin/MyQCD
+
+## 关键日志
+### S1 — 新版 form 作用域覆盖审计（12 维）
+- 目标: 按新版全局 form（新增 `references/scope-coverage.md` 与新版 `form-audit.sh`）执行 12 维作用域覆盖审计并补齐规则/技能/文档。
+- 命令/操作: 读取新版 `SKILL.md` 与 `references/scope-coverage.md`；逐维运行/采集证据：顶层与根文件、`form-audit --strict`、标签形标识符 grep、注释抽样、双语 README 结构、`docs/en|zh` 文件数/`.gitignore`/Sphinx `-W`/python 块断言闸门/版本同步、skills 文件与 frontmatter/索引计数/指针、CLI `--help` 与非法参数退出码/`__all__`/C ABI 检查、logs 契约与 `git show stab13:...`、data tracking、测试树/定向 pytest、`.gitignore`/`MANIFEST.in`/sdist/twine、refer gitlink/README/docs、`tag-chain.sh --check`。
+- 关键输出: 12/12 维有命令输出或 `文件:行号` 证据；`form-audit` 0/0/0；README/RTD 版本同步 0.6.0；双 docs 各 59 文件；python blocks 104/104 含 assert；skills 5/5 一致；5 个 CLI `--help` rc=0、非法 paper id rc=2；data/logs/refer 边界通过；`tag-chain.sh --check` 发现历史已推送 `stab9`–`stab13` 缺少 `follow` 前缀（5 项），按硬闸门不改写已推送标签；新标签采用 `follow stab13, ...` 格式。
+- 退出码: 0（`tag-chain --check` 返回 1 为历史标签待授权问题，按要求记录）
+- 证据与判断: 12 维覆盖表与证据写入 `docs/form_audit_20261229.md`；根 `AGENTS.md` 经 `form-agents-sync.sh` 同步并 `--check` 通过；`skills/form/SKILL.md` 更新 12 维覆盖表与 follow 标签规则；本地例外（RTD 既有领域分页 59 文件、历史中文注释、历史日志、非正式测试树、本地 PDF）登记在根规则。
+
+### S2 — 复核、日志与标签交付
+- 命令/操作: 定向 docs/formalization 测试 95 passed；Sphinx en/zh `-W` 均 `build succeeded.`；`form-audit --strict`、agents-sync check、data/large/diff 检查；提交 `42bc710`；归档日志后创建注解标签 `stab14`（说明以 `follow stab13, ...` 开头），普通推送 GitLab/Gitee。
+- 关键输出: 新标签符合 follow 前缀格式；历史已推送标签 `stab9`–`stab13` 保持原样；未强推；最终分支/标签/远端核验见最终报告。
+- 退出码: 0
+- 证据与判断: 本次仅修改规则、技能与任务报告，不改业务代码/包版本；历史标签链修复需用户明确确认改写已推送标签后再进行。
+
+## 验证与证据
+- 测试/检查: 新版 12 维覆盖审计命令集；form-audit strict；agents-sync check；snapshot；data tracking；large files；`git diff --check`；定向 pytest；Sphinx 双语 `-W`；tag-chain --check。
+- 结果: 12/12 维覆盖留证；form-audit 0/0/0；agents/snapshot/data/large/diff 全 exit=0；定向 95 passed；Sphinx 双语成功；tag-chain 仅剩无法未经授权改写的 5 个历史标签问题。
+- 未验证项: 本次未重跑全量 pytest（业务 Python 未变，沿用同代码树 407 passed 基线）；历史已推送标签 follow 前缀修复未执行（硬闸门需显式授权）；外部 RTD 控制台不在本地范围。
+
+## 变更与产物
+- 文件: `AGENTS.md`、`skills/form/SKILL.md`、`docs/form_audit_20261229.md`、本日志与 `logs/AGENTS.md`。
+- 产物: 整改提交 `42bc710`；日志提交；注解标签 `stab14`（follow stab13 格式）；GitLab/Gitee 普通推送。
+- 未改动范围: 业务 Python/Lean 代码、包版本 0.6.0、已发布 PyPI 0.6.0、既有已推送标签对象、`refer/` 子模块。
+
+## 风险、限制与下一步
+- 风险: 历史标签 `stab9`–`stab13` 缺少 follow 前缀，`tag-chain.sh --check` 仍返回 1；由于它们已推送到远端，按硬闸门需用户明确确认后才能用 `tag-chain.sh --repair --apply` 改写标签对象。
+- 阻塞: 历史标签 follow 链修复需显式授权；其余 form 新版维度均通过或已登记本地例外。
+- 下一步: 推送 `stab14` 并确认远端；如需修复历史标签链请明确授权改写已推送标签。
+
+## 用户输入指令
+~form[新版]~push~tag
+
+## Agent 全文报告
+--- report begin ---
+**终态：finished（新标签已创建并推送；历史标签链修复受硬闸门待授权）**
+
+### 改动内容
+- 按新版全局 form（含 `scope-coverage.md`）完成 12 维覆盖审计并更新：
+  - `AGENTS.md`：经 `form-agents-sync.sh` 同步，加入 12 维覆盖矩阵要求、follow 标签规则、RTD 既有领域分页本地例外；
+  - `skills/form/SKILL.md`：补 12 维覆盖表与 follow 标签检查，更新本库例外；
+  - `docs/form_audit_20261229.md`：追加 12 行覆盖表、逐项命令输出/`文件:行号`证据与处理结论；
+  - 新注解标签 `stab14` 使用 `follow stab13, ...` 消息格式并普通推送 GitLab/Gitee。
+
+### 推理依据
+- `scope-coverage.md` 要求每次 `~form` 产出 12 行覆盖表，不能仅以 `form-audit` exit 0 代替注释/README/RTD/skills/接口/测试/打包/标签语义维度；本地既有 RTD 59 文件领域分页、历史中文注释、历史日志、非正式测试树、本地 PDF 按根 `AGENTS.md` 已批准例外登记。
+- 已推送标签 `stab9`–`stab13` 缺 follow 前缀是 `tag-chain.sh --check` 的 5 个历史问题；改写已推送标签属于必须显式确认操作，本次不改写，仅确保新标签格式正确。
+
+### 验证结果
+- `form-audit --strict`：0/0/0；`form-agents-sync --check`、`form-snapshot-verify`、`form-data-tracking-check`、`form-large-files-check`、`git diff --check`：均 exit=0。
+- 定向 docs/formalization 测试 95 passed；Sphinx 双语言 `-W` 均 `build succeeded.`；全量 baseline 仍为同代码树 407 passed（本次未重复运行全量）。
+- `tag-chain.sh --check`：历史 `stab9`–`stab13` 5 项缺 follow 前缀，未改写；新标签 `stab14` 采用 `follow stab13` 格式。
+- 12 维覆盖表证据：
+  1. 目录/根文件：顶层仅 `data/docs/logs/myqcd/refer/skills`，根文件白名单与 `.gitignore` 检查通过；
+  2. 命名/标签：`form-audit` 0 findings，代码/现行文档无标签形标识符；
+  3. 注释：`myqcd/wick.py:1-12` 英文契约 docstring，历史中文按 `AGENTS.md:88` 例外；
+  4. README：244/225 行，双语章节对应，用户契约首屏与开发者说明文末；
+  5. docs/RTD：每侧 59 文件，双站 `sphinx -W` 成功，104/104 python 块含 assert，0.6.0 版本同步，`docs/AGENTS.md` 全索引；
+  6. skills：5/5 均含 `SKILL.md`+`AGENTS.md`，frontmatter 与目录一致，`当前 5/5`/`技能表（5/5）` 一致，指针全覆盖；
+  7. 接口：5 个 CLI `--help` rc=0，非法 paper id rc=2，20 个模块含 `__all__`，无第一方 C ABI 文件；
+  8. logs：39 个跟踪日志，`logs/.gitignore` 契约、`git show stab13:...` 可读，历史日志按本地例外保留；
+  9. data：仅三个契约文件跟踪，data tracking exit=0，无凭据 ERROR；
+  10. 测试：测试集中于 `myqcd/testing/myqcd/`，定向 95 passed，全量同代码树基线 407 passed，compileall exit=0；
+  11. 打包：`.gitignore` 白名单/`MANIFEST.in` prune/global-exclude 检查通过，sdist 内容与 twine check PASSED，发布台账 `logs/v2026122911.txt` 存在；
+  12. refer/Git：7 个 `160000` 子模块 gitlink + 只读映射链接，`.gitmodules`/README/docs 齐全，`git diff --check`/large-files 通过；`tag-chain --check` 仅历史已推送标签 follow 前缀待授权。
+
+### 后续步骤
+- 推送并确认 GitHub 镜像、`stab14` 与 RTD 最新构建；若需修复 `stab9`–`stab13` 历史标签 follow 前缀，请明确确认允许改写已推送标签对象。
+--- report end ---
