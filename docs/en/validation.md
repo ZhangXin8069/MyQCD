@@ -33,6 +33,9 @@ regression.
   when `refer/papers/INDEX.md` is absent.
 - Sphinx `-W` both languages; bilingual code blocks identical.
 - Double push to GitLab and Gitee; GitHub follows the Gitee mirror.
+- Lean formalization audit `python -m myqcd.formalization --root .` reports
+  `verified` (7 stages, 107 exported theorems), and XeLaTeX builds the
+  Lean-generated `.tex` without missing characters.
 
 ## Not claimed
 

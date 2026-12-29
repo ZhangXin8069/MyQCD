@@ -4,7 +4,7 @@
 
 - [ ] `pyproject.toml` 与 `myqcd/__init__.py` 版本一致。
 - [ ] `git ls-files pyproject.toml MANIFEST.in myqcd/py.typed` 非空。
-- [ ] `python -m myqcd.formalization --root .` 报告 `verified`、7 阶段、104 条定理。
+- [ ] `python -m myqcd.formalization --root .` 报告 `verified`、7 阶段、107 条定理。
 - [ ] `python -m pytest` 通过（当前基线：407 passed）。
 - [ ] `python -m myqcd.operator_audit` 返回 54/54。
 - [ ] `python -m sphinx -b html -W docs/en ...` 与 `docs/zh` 成功。

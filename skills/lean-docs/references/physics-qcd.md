@@ -20,7 +20,7 @@
 | SU(N) 生成元 / Lie 代数 | 抽象 `LieAlgebra` 或用矩阵模型定义 `Tᵃ`、结构常数 `fᵃᵇᶜ`，两者用引理连接 | 本文 §3 |
 | 规范变换与 Wilson loop | 矩阵乘法定义链路与闭路，证明迹在共轭下不变 | `../examples/06_qcd_su2_example.lean` |
 | 格点规范场 | 有限格点 `Site` + 方向 `Dir` + 矩阵值链路场；plaquette 与作用量是有限和 | 本文 §4 |
-| 费米子/Grassmann | Mathlib `ExteriorAlgebra` 构造有限维外代数；`myqcd.formalization` 已含 4 变量高斯 Wick 模型（104 条导出定理之一） | `myqcd/formalization/lattice_chain.lean` Stage 7 |
+| 费米子/Grassmann | Mathlib `ExteriorAlgebra` 构造有限维外代数；`myqcd.formalization` 已含任意配对高斯归一化与 4 变量高斯 Wick 模型（107 条导出定理之一） | `myqcd/formalization/lattice_chain.lean` Stage 7 |
 | 梯度流 | 有限维常微分方程/矩阵流；Mathlib 有 ODE 与微分几何基础，但完整实现工程量大 | 本文 §5 |
 | 重正化/匹配关系 | 先把 Z 因子、方案转换写成有限维代数关系；解析/分布内容后置 | 本文 §6 |
 | 格点数值结果 | 不属于 Lean 证明：数值程序 + 误差分析 + 机器证据日志 | 与 `myqcd` 审计链结合 |
@@ -128,8 +128,8 @@ def gaugeTransform (g : Site L → LinkMatrix N)
     非微扰参数化；Mathlib 虽覆盖分析、测度、分布、复分析等理论，但物理专用形式化
     仍需自行定义大量对象并核对文献约定。
 - 与 MyQCD 现有审计链的关系：`python -m myqcd` 与 operator/PN 审计用符号公式核对
-  物理恒等式；`myqcd.formalization` 提供 7 阶段 104 条 Lean 导出定理（含有限外代数
-  四变量高斯 Wick 模型），两者互补，不用 Lean 声称替代数值格点验证或真实系综结果。
+  物理恒等式；`myqcd.formalization` 提供 7 阶段 107 条 Lean 导出定理（含有限外代数
+  任意配对高斯归一化与四变量高斯 Wick 模型），两者互补，不用 Lean 声称替代数值格点验证或真实系综结果。
 
 ## 6. 分阶段计划与验收标准
 

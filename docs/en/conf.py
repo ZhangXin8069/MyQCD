@@ -8,8 +8,8 @@ project = "myqcd"
 copyright = "2026, ZhangXin8069"
 author = "ZhangXin8069"
 
-version = "0.5"
-release = "0.5.0"
+version = "0.6"
+release = "0.6.0"
 
 extensions = ["myst_parser", "sphinx.ext.mathjax"]
 myst_enable_extensions = ["dollarmath", "amsmath"]

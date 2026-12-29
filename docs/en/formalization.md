@@ -74,8 +74,12 @@ derivation chain:
    Grassmann variables (two canonical pairs) and proving $\omega(1)=1$,
    vanishing of one- and three-point moments, the two-point symplectic
    covariance for arbitrary linear forms, and the four-point Pfaffian Wick
-   expansion. This is an explicit finite-dimensional exterior-algebra theorem,
-   not a general $2n$-point infinite-dimensional path-integral theorem.
+   expansion; it also proves vanishing of non-top-degree generator-list
+   products, top-coefficient $1$ for the canonical top monomial, and
+   normalization $\omega(1)=1$ for the canonical-pair Gaussian weight with
+   arbitrary $n$ pairs. This is an explicit finite-dimensional
+   exterior-algebra theorem, not a general $2n$-point infinite-dimensional
+   path-integral theorem.
 
 ## Proof strength and boundaries
 
@@ -87,7 +91,8 @@ derivation chain:
   effective-mass limits, color Levi-Civita and three-quark color contractions,
   explicit 4×4 DeGrand--Rossi gamma Clifford algebra and spin projectors,
   charge-conjugation/diquark matrix relations and three-quark spin-color
-  exchange symmetry/Pauli-type vanishing, generator anticommutation/nilpotency
+  exchange symmetry/Pauli-type vanishing, generator anticommutation/nilpotency,
+  non-top-degree list-product vanishing, arbitrary-pair Gaussian normalization
   and four-variable Gaussian 0–4 point Wick moments in a finite exterior
   algebra, finite-sample covariance,
   finite-group Haar averaging,
@@ -111,7 +116,7 @@ from myqcd import formalization
 report = formalization.audit_formalization()
 assert report["status"] == "verified"
 assert report["stage_count"] == 7
-assert report["theorem_count"] == 104
+assert report["theorem_count"] == 107
 assert {stage.stage_id for stage in formalization.chain()} == {
     "configuration_to_field_strength",
     "configuration_to_propagator",
@@ -176,6 +181,9 @@ print(contract["channel_count"])
   read directly from the Lean environment, not transcribed by hand. Finite
   `decide` theorems use no extra axioms; the others use the standard axioms
   `propext, Classical.choice, Quot.sound`.
+- A locally compiled PDF is kept at `docs/formalization.pdf` (ignored by the
+  root `.gitignore` whitelist); the exact XeLaTeX build and copy commands are
+  documented in `myqcd/formalization/README.md`.
 - The bundled `.tex` compiles with XeLaTeX using `fontspec` and the DejaVu
   Serif / Droid Sans Fallback fonts.
 - Command-line audit: `python -m myqcd.formalization --root . --json`.

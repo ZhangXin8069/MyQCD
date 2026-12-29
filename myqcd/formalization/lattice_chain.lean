@@ -12,6 +12,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.LinearAlgebra.Matrix.SchurComplement
 import Mathlib.LinearAlgebra.ExteriorAlgebra.Basis
 import Mathlib.Tactic.NoncommRing
+import Mathlib.Data.List.OfFn
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -49,12 +50,14 @@ open MeasureTheory intervalIntegral
    `ZMod 3` 与任意有限群 Haar 平均、`O(a²)` 外推 `Tendsto` 极限、一维高斯积分、
    一维标量蝌蚪积分及有限截断极限、实区间 Feynman 参数恒等式。这些是显式有限
    代理，不是完整 QCD 连续极限、非微扰矩阵元、四维圈积分或 SU(3) Haar 路径积分。
-7. **有限维外代数 Grassmann 模型与四变量高斯 Wick 定理**：用 Mathlib
-   `ExteriorAlgebra` 构造 `GrassmannAlgebra n = Λ(ℂ^{2n})`，证明生成元反对易/
-   幂零、满次数外积顶系数的行列式公式与非顶次数零化；在两对（四个）Grassmann
-   变量上定义规范化高斯权重与期望泛函，证明 `ω(1)=1`、一/三点矩为零、二点辛
-   协方差与四点 Pfaffian Wick 展开。该模型是显式有限维外代数定理，不冒充一
-   般 2n 点无限维 Grassmann 路径积分。
+7. **有限维外代数 Grassmann 模型、任意 n 对归一化与四变量高斯 Wick 定理**：
+   用 Mathlib `ExteriorAlgebra` 构造 `GrassmannAlgebra n = Λ(ℂ^{2n})`，证明
+   生成元反对易/幂零、满次数外积顶系数的行列式公式、非顶次数零化、生成元
+   列表乘积零化与规范顶单项式归一化；在两对（四个）Grassmann 变量上定义
+   规范化高斯权重与期望泛函，证明 `ω(1)=1`、一/三点矩为零、二点辛协方差与
+   四点 Pfaffian Wick 展开；并证明任意 `n` 对规范配对高斯权重的归一化
+   `ω(1)=1`。该模型是显式有限维外代数定理，不冒充一般 2n 点无限维
+   Grassmann 路径积分。
 
 来源（`refer/` 本地只读文档与 PyQCD 代码，详见 `myqcd/formalization/README.md`）：
 - `refer/git-rep/PyQCD/refer/docs/格点QCD中的场强张量.tex:99-165`
@@ -1945,6 +1948,9 @@ noncomputable def grassmannIotaMulti (n k : ℕ) (v : Fin k → GrassmannVector 
 def grassmannMatrixOf {m n : Type*} (f : m → n → ℂ) : Matrix m n ℂ :=
   Matrix.of f
 
+/-- 指标列表长度的接口包装（用于清晰的定理陈述与导出）。 -/
+def grassmannListLen (n : ℕ) (l : List (Fin (2 * n))) : ℕ := l.length
+
 /-- 顶系数在典范外基上的取值：仅满集合为 `1`。 -/
 lemma grassmannTopCoeff_extBasis (n : ℕ) (s : Finset (Fin (2 * n))) :
     grassmannTopCoeff n (grassmannExtBasis n s) = if s = Finset.univ then 1 else 0 := by
@@ -2064,6 +2070,15 @@ theorem grassmannGen_anticommute (n : ℕ) (i j : Fin (2 * n)) :
 theorem grassmannGen_sq_zero (n : ℕ) (i : Fin (2 * n)) :
     grassmannGen n i * grassmannGen n i = 0 := by
   simp [grassmannGen]
+
+/-- 生成元指标列表乘积的函数式接口包装。 -/
+noncomputable def grassmannListProd (n : ℕ) (l : List (Fin (2 * n))) :
+    GrassmannAlgebra n :=
+  (l.map (grassmannGen n)).prod
+
+/-- 规范顶单项式 `θ₀θ₁⋯θ_{2n-1}` 的接口包装。 -/
+noncomputable def grassmannCanonicalTopProduct (n : ℕ) : GrassmannAlgebra n :=
+  (List.ofFn fun i : Fin (2 * n) => grassmannGen n i).prod
 
 /-- 四点（两对）Grassmann 模型的生成元（`θ₀,θ₁,θ₂,θ₃`）。 -/
 noncomputable def grassmannGen4 (i : Fin 4) : GrassmannAlgebra 2 :=
@@ -2405,6 +2420,185 @@ theorem grassmannWick_three_point (u v w : GrassmannVector 2) :
   ring
 
 
+/-- 规范配对 `k` 的偶指标 `2k`。 -/
+def grassmannPairEven (n : ℕ) (k : Fin n) : Fin (2 * n) :=
+  ⟨2 * k.val, by omega⟩
+
+/-- 规范配对 `k` 的奇指标 `2k+1`。 -/
+def grassmannPairOdd (n : ℕ) (k : Fin n) : Fin (2 * n) :=
+  ⟨2 * k.val + 1, by omega⟩
+
+/-- 生成元列表的乘积等于对应 `ιMulti` 外积。 -/
+lemma grassmann_prod_list_eq_iotaMulti (n : ℕ) (l : List (Fin (2 * n))) :
+    (l.map (grassmannGen n)).prod =
+      ExteriorAlgebra.ιMulti ℂ l.length
+        (fun i : Fin l.length => grassmannBasis n (l.get i)) := by
+  rw [ExteriorAlgebra.ιMulti_apply]
+  conv_lhs => rw [← List.ofFn_get l]
+  rw [List.map_ofFn]
+  simp [Function.comp_def, grassmannGen]
+
+
+
+/-- 非满次数 `2n` 的生成元列表乘积顶系数为零。 -/
+lemma grassmannTopCoeff_prod_list_eq_zero_raw (n : ℕ) (l : List (Fin (2 * n)))
+    (hl : l.length ≠ 2 * n) :
+    grassmannTopCoeff n ((l.map (grassmannGen n)).prod) = 0 := by
+  rw [grassmann_prod_list_eq_iotaMulti]
+  apply grassmannTopCoeff_eq_zero_of_degree_ne n l.length _
+  · exact ExteriorAlgebra.ιMulti_range (R := ℂ) l.length (Set.mem_range_self _)
+  · exact hl
+
+/-- 规范顶单项式 `θ₀θ₁⋯θ_{2n-1}` 的顶系数为 `1`。 -/
+lemma grassmannTopCoeff_canonicalTop_raw (n : ℕ) :
+    grassmannTopCoeff n
+      ((List.ofFn fun i : Fin (2 * n) => grassmannGen n i).prod) = 1 := by
+  have hprod : (List.ofFn fun i : Fin (2 * n) => grassmannGen n i).prod =
+      ExteriorAlgebra.ιMulti ℂ (2 * n) (grassmannBasis n) := by
+    rw [ExteriorAlgebra.ιMulti_apply]
+    simp [grassmannGen]
+  rw [hprod, grassmannExteriorTopDet]
+  have hmat : (Matrix.of (fun i j : Fin (2 * n) =>
+      (grassmannBasis n).coord
+        (Finset.orderEmbOfFin (Finset.univ : Finset (Fin (2 * n))) (by simp) j)
+        (grassmannBasis n i)) : Matrix (Fin (2 * n)) (Fin (2 * n)) ℂ) = 1 := by
+    ext i j
+    simp [grassmannBasis, Module.Basis.coord_apply, Pi.basisFun_repr,
+      grassmannOrderEmbOfFin_univ_apply, Matrix.one_apply, Pi.single_apply, eq_comm]
+  rw [hmat, Matrix.det_one]
+
+/-- 非满次数 `2n` 的生成元列表乘积顶系数为零（接口形式）。 -/
+theorem grassmannTopCoeff_prod_list_eq_zero (n : ℕ) (l : List (Fin (2 * n)))
+    (hl : grassmannListLen n l ≠ 2 * n) :
+    grassmannTopEval n (grassmannListProd n l) = 0 := by
+  simpa [grassmannListLen, grassmannListProd, grassmannTopEval]
+    using grassmannTopCoeff_prod_list_eq_zero_raw n l hl
+
+/-- 规范顶单项式 `θ₀θ₁⋯θ_{2n-1}` 的顶系数为 `1`（接口形式）。 -/
+theorem grassmannTopCoeff_canonicalTop (n : ℕ) :
+    grassmannTopEval n (grassmannCanonicalTopProduct n) = 1 := by
+  simpa [grassmannCanonicalTopProduct, grassmannTopEval]
+    using grassmannTopCoeff_canonicalTop_raw n
+
+/-- 将 `Fin (2n)` 指标投影到其规范配对编号 `i / 2`。 -/
+noncomputable def grassmannPairProjection (n : ℕ) (i : Fin (2 * n)) : Fin n :=
+  ⟨i.val / 2, by omega⟩
+
+lemma grassmannPairProjection_even (n : ℕ) (k : Fin n) :
+    grassmannPairProjection n (grassmannPairEven n k) = k := by
+  ext
+  simp [grassmannPairProjection, grassmannPairEven]
+
+lemma grassmannPairProjection_odd (n : ℕ) (k : Fin n) :
+    grassmannPairProjection n (grassmannPairOdd n k) = k := by
+  ext
+  simp [grassmannPairProjection, grassmannPairOdd]
+  omega
+
+/-- 指标 `i` 所属的规范配对是否属于配对子集 `T`。 -/
+abbrev grassmannPairSelected (n : ℕ) (T : Finset (Fin n)) (i : Fin (2 * n)) : Prop :=
+  grassmannPairProjection n i ∈ T
+
+/-- 将含 `if p i then θᵢ else 1` 的列表乘积化为筛选后的生成元乘积。 -/
+lemma grassmann_list_prod_map_ite_gen (n : ℕ) (p : Fin (2 * n) → Bool)
+    (l : List (Fin (2 * n))) :
+    (l.map fun i => if p i then grassmannGen n i else 1).prod =
+      ((l.filter p).map (grassmannGen n)).prod := by
+  induction l with
+  | nil => simp
+  | cons a t ih =>
+      by_cases h : p a = true
+      · simp [h, ih]
+      · have h' : p a = false := Bool.eq_false_iff.mpr h
+        simp [h', ih]
+
+/-- 配对子集 `T` 对应的规范配对生成元乘积。 -/
+noncomputable def grassmannPairProductGen (n : ℕ) (T : Finset (Fin n)) :
+    GrassmannAlgebra n :=
+  (List.ofFn fun i : Fin (2 * n) =>
+    if decide (grassmannPairSelected n T i) then grassmannGen n i else 1).prod
+
+/-- `n` 对 Grassmann 变量的有限规范高斯权重（配对子集展开形式）。 -/
+noncomputable def grassmannGaussianWeightGen (n : ℕ) : GrassmannAlgebra n :=
+  ∑ T : Finset (Fin n), grassmannPairProductGen n T
+
+/-- `n` 对 Grassmann 模型的高斯期望泛函 `ω(x) = topCoeff(G x)`。 -/
+noncomputable def grassmannGaussianExpectationGen (n : ℕ) (x : GrassmannAlgebra n) : ℂ :=
+  grassmannTopCoeff n (grassmannGaussianWeightGen n * x)
+
+lemma grassmannPairProductGen_eq_filter (n : ℕ) (T : Finset (Fin n)) :
+    grassmannPairProductGen n T =
+      (((List.ofFn (id : Fin (2 * n) → Fin (2 * n))).filter
+        (grassmannPairSelected n T)).map (grassmannGen n)).prod := by
+  classical
+  let p : Fin (2 * n) → Bool := fun i => decide (grassmannPairSelected n T i)
+  change (List.ofFn fun i : Fin (2 * n) =>
+    if p i then grassmannGen n i else 1).prod =
+      (((List.ofFn (id : Fin (2 * n) → Fin (2 * n))).filter p).map
+        (grassmannGen n)).prod
+  have hmap : (List.ofFn fun i : Fin (2 * n) =>
+      if p i then grassmannGen n i else 1) =
+      (List.ofFn (id : Fin (2 * n) → Fin (2 * n))).map
+        (fun i : Fin (2 * n) => if p i then grassmannGen n i else 1) := by
+    rw [List.map_ofFn]
+    simp
+  rw [hmap, grassmann_list_prod_map_ite_gen n p (List.ofFn (id : Fin (2 * n) → Fin (2 * n)))]
+
+lemma grassmannPairSelected_even_false (n : ℕ) (T : Finset (Fin n)) (k : Fin n)
+    (hk : k ∉ T) : ¬ grassmannPairSelected n T (grassmannPairEven n k) := by
+  simp [grassmannPairSelected, grassmannPairProjection_even, hk]
+
+lemma grassmannPairProductGen_topCoeff_of_ne_univ (n : ℕ) (T : Finset (Fin n))
+    (hT : T ≠ Finset.univ) : grassmannTopCoeff n (grassmannPairProductGen n T) = 0 := by
+  classical
+  have hmissing : ∃ k : Fin n, k ∉ T := by
+    by_contra h
+    push Not at h
+    exact hT (Finset.eq_univ_of_forall h)
+  obtain ⟨k, hk⟩ := hmissing
+  let l := List.ofFn (id : Fin (2 * n) → Fin (2 * n))
+  have hlen_l : l.length = 2 * n := by simp [l]
+  have hi0mem : grassmannPairEven n k ∈ l := by simp [l]
+  have hi0false : ¬ grassmannPairSelected n T (grassmannPairEven n k) :=
+    grassmannPairSelected_even_false n T k hk
+  let p : Fin (2 * n) → Bool := fun i => decide (grassmannPairSelected n T i)
+  have hne : (l.filter p).length ≠ 2 * n := by
+    intro hEq
+    have hEq' : (l.filter p).length = l.length := by
+      rw [hEq, hlen_l]
+    have hall := (List.length_filter_eq_length_iff).mp hEq'
+    exact hi0false (of_decide_eq_true (hall _ hi0mem))
+  rw [grassmannPairProductGen_eq_filter]
+  exact grassmannTopCoeff_prod_list_eq_zero_raw n _ hne
+
+lemma grassmannPairProductGen_topCoeff_univ (n : ℕ) :
+    grassmannTopCoeff n (grassmannPairProductGen n Finset.univ) = 1 := by
+  classical
+  let l := List.ofFn (id : Fin (2 * n) → Fin (2 * n))
+  let p : Fin (2 * n) → Bool := fun i => decide (grassmannPairSelected n Finset.univ i)
+  have hp : ∀ i, i ∈ l → p i = true := by
+    intro i _
+    simp [p, grassmannPairSelected]
+  rw [grassmannPairProductGen_eq_filter]
+  have hfilter : l.filter p = l := List.filter_eq_self.mpr hp
+  rw [hfilter]
+  have hmap : l.map (grassmannGen n) = List.ofFn fun i : Fin (2 * n) => grassmannGen n i := by
+    simp [l, List.map_ofFn]
+  rw [hmap]
+  exact grassmannTopCoeff_canonicalTop_raw n
+
+/-- 任意 `n` 对规范配对 Grassmann 高斯权重的归一化 `ω(1)=1`。 -/
+theorem grassmannGaussian_normalization_general (n : ℕ) :
+    grassmannGaussianExpectationGen n (1 : GrassmannAlgebra n) = 1 := by
+  unfold grassmannGaussianExpectationGen grassmannGaussianWeightGen
+  rw [mul_one, map_sum]
+  rw [Finset.sum_eq_single Finset.univ]
+  · exact grassmannPairProductGen_topCoeff_univ n
+  · intro T _ hT
+    exact grassmannPairProductGen_topCoeff_of_ne_univ n T hT
+  · intro hnot
+    exact absurd (Finset.mem_univ _) hnot
+
 end GrassmannWickModel
 
 end LatticeChain
@@ -2555,10 +2749,16 @@ partial def latexConstName (n : Name) : String :=
   | "LatticeChain.grassmannWeight" => "\\grassmannWeight"
   | "LatticeChain.grassmannExpectation" => "\\grassmannExpectation"
   | "LatticeChain.grassmannCovariance" => "\\grassmannCovariance"
+  | "LatticeChain.grassmannGaussianExpectationGen" => "\\grassmannExpectationGen"
+  | "LatticeChain.grassmannGaussianWeightGen" => "\\grassmannWeightGen"
+  | "LatticeChain.grassmannPairProductGen" => "\\grassmannPairProduct"
   | "LatticeChain.grassmannTopEval" => "\\grassmannTopEval"
   | "LatticeChain.grassmannIota" => "\\grassmannIota"
   | "LatticeChain.grassmannIotaMulti" => "\\grassmannIotaMulti"
   | "LatticeChain.grassmannMatrixOf" => "\\grassmannMatrixOf"
+  | "LatticeChain.grassmannListProd" => "\\grassmannListProd"
+  | "LatticeChain.grassmannCanonicalTopProduct" => "\\grassmannCanonicalTopProduct"
+  | "LatticeChain.grassmannListLen" => "\\grassmannListLen"
   | "ExteriorAlgebra.ιMulti" => "\\gIotaMulti"
   | "ExteriorAlgebra.ι" => "\\gIota"
   | "Matrix.of" => "\\operatorname{Matrix.of}"
@@ -3326,9 +3526,11 @@ elab "#latex_export" : command => do
         `feynmanParameterIdentity]),
       ("Finite-dimensional Grassmann/exterior algebra and four-variable Gaussian Wick model",
        [`grassmannGen_anticommute, `grassmannGen_sq_zero,
+        `grassmannTopCoeff_prod_list_eq_zero, `grassmannTopCoeff_canonicalTop,
         `grassmannTopCoeff4_det, `grassmannGaussian_normalization,
         `grassmannWick_one_point, `grassmannWick_two_point,
-        `grassmannWick_three_point, `grassmannWick_four_point]) ]
+        `grassmannWick_three_point, `grassmannWick_four_point,
+        `grassmannGaussian_normalization_general]) ]
   let mut body := ""
   for (sectionTitle, names) in sections do
     body := body ++ "\\section*{" ++ sectionTitle ++ "}\n"
@@ -3455,6 +3657,12 @@ elab "#latex_export" : command => do
     ++ "\\newcommand{\\grassmannIota}{\\iota}\n"
     ++ "\\newcommand{\\grassmannIotaMulti}{\\bigwedge}\n"
     ++ "\\newcommand{\\grassmannMatrixOf}{\\operatorname{mat}}\n"
+    ++ "\\newcommand{\\grassmannListProd}{\\operatorname{Prod}}\n"
+    ++ "\\newcommand{\\grassmannCanonicalTopProduct}{\\Theta_{\\mathrm{top}}}\n"
+    ++ "\\newcommand{\\grassmannListLen}{\\operatorname{len}}\n"
+    ++ "\\newcommand{\\grassmannExpectationGen}{\\omega_n}\n"
+    ++ "\\newcommand{\\grassmannWeightGen}{G_n}\n"
+    ++ "\\newcommand{\\grassmannPairProduct}{\\operatorname{PairProd}}\n"
     ++ "\\newcommand{\\gIota}{\\iota}\n"
     ++ "\\newcommand{\\gIotaMulti}{\\bigwedge}\n"
     ++ "\\newcommand{\\tr}{\\operatorname{tr}}\n"

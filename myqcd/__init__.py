@@ -9,7 +9,7 @@
 语义化，并不表示论文公式错误。
 """
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 
 from . import (
     color,

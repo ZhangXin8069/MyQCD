@@ -31,7 +31,7 @@ python -m pytest
 - Sphinx `-W` 双语构建；双语代码块逐字节一致。
 - 双推 GitLab 与 Gitee；GitHub 跟随 Gitee 镜像。
 - Lean 形式化审计 `python -m myqcd.formalization --root .` 报告 `verified`
-  （7 阶段 104 条导出定理），Lean 生成的 `.tex` 经 XeLaTeX 构建无缺字。
+  （7 阶段 107 条导出定理），Lean 生成的 `.tex` 经 XeLaTeX 构建无缺字。
 
 ## 不声称
 

@@ -17,7 +17,8 @@ chain (configuration → field strength/propagator → two-point → effective m
 three-point connected/disconnected → bare matrix elements → sequential source /
 baryon three-point and spin-color contraction → finite ensemble and
 physical-limit proxies → finite-dimensional exterior-algebra Grassmann model
-with a four-variable Gaussian Wick theorem) with Lean-generated LaTeX and a
+with a four-variable Gaussian Wick theorem and arbitrary-pair Gaussian
+normalization) with Lean-generated LaTeX and a
 JSON contract for numerical correlator data; the SymPy audits below remain the
 broader baseline, and claims beyond the finite-dimensional/spectral scope
 remain open.
@@ -134,7 +135,7 @@ TikZ/DOT/SVG export are in
 | `myqcd.symmetry` | Vertex automorphisms and parallel-edge exchange counts |
 | `myqcd.lattice` | Lattice momenta, Fourier phases and dispersion relations |
 | `myqcd.statistics` | Jackknife, bootstrap and effective-mass estimators |
-| `myqcd.formalization` | Lean 4 derivation chain (7 stages, 104 exported theorems including finite exterior-algebra Wick model), Lean-generated LaTeX `.tex`, data contract and audit CLI |
+| `myqcd.formalization` | Lean 4 derivation chain (7 stages, 107 exported theorems including finite exterior-algebra Wick model), Lean-generated LaTeX `.tex`, data contract and audit CLI |
 | `myqcd.feynman` | Diagram structures, QCD rule catalog, Wick pairing graphs and loop counting |
 | `myqcd.topology` | Graph invariants, isomorphism, topology enumeration and builders |
 | `myqcd.diagram_export` | Zero-dependency JSON, Mermaid, LaTeX, TikZ, DOT and SVG export |

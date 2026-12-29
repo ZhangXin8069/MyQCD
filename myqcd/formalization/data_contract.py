@@ -165,6 +165,18 @@ _SCOPE_ITEMS: tuple[dict[str, Any], ...] = (
         "不是一般 2n 点无限维 Grassmann 路径积分或 QCD 费米子行列式。",
     },
     {
+        "id": "grassmann_general_pair_normalization",
+        "status": "formalized_general_pair_exterior_model",
+        "lean_theorems": (
+            "grassmannTopCoeff_prod_list_eq_zero",
+            "grassmannTopCoeff_canonicalTop",
+            "grassmannGaussian_normalization_general",
+        ),
+        "note": "任意 2n 个 Grassmann 变量的外代数生成元列表非满次数零化、"
+        "规范顶单项式顶系数为 1，以及任意 n 对规范配对高斯权重归一化 ω(1)=1；"
+        "一般 2n 点任意线性形式 Wick/Pfaffian 展开仍只在四变量模型上形式化。",
+    },
+    {
         "id": "real_ensemble_data",
         "status": "contract_only",
         "lean_theorems": (),

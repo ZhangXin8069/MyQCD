@@ -25,3 +25,5 @@
   `myst_update_mathjax = False`，避免 Sphinx 9/MyST 默认的 MathJax 4 CHTML 从
   jsDelivr 动态加载字体/子包在受限网络下失败；修改 `conf.py` 后须用真实浏览器或
   MathJax 页面探针验证公式与符号渲染。
+
+- `docs/formalization.pdf` 是 Lean 生成 LaTeX 的本地编译产物，按根 `.gitignore` 白名单规则忽略、不入库；XeLaTeX 编译命令见 `myqcd/formalization/README.md`。

@@ -8,10 +8,11 @@
 
 严格证明覆盖有限维矩阵代数、传播子行列式刻画、时间分块切片与 Schur 补
 分块逆、有限维对角能谱矩阵展开、矩阵迹 Wick 收缩模型、有限维外代数上的
-四变量（两对）Grassmann 高斯 Wick 定理、有限系综/有限群模型与一维实分析
-积分；矩阵迹模型不是从 Grassmann 路径积分推导一般 Wick 定理，四变量外代数
-模型仍不替代无限维 Grassmann 泛函积分，有限分块与有限群/积分代理不替代
-非微扰 QCD 矩阵元、完整四维圈积分或 SU(3) Haar 测度路径积分。
+任意配对高斯归一化与四变量（两对）Grassmann 高斯 Wick 定理、有限系综/
+有限群模型与一维实分析积分；矩阵迹模型不是从 Grassmann 路径积分推导一般
+Wick 定理，外代数模型仍不替代无限维 Grassmann 泛函积分或一般 2n 点路径
+积分，有限分块与有限群/积分代理不替代非微扰 QCD 矩阵元、完整四维圈积分
+或 SU(3) Haar 测度路径积分。
 """
 
 from __future__ import annotations
@@ -256,23 +257,28 @@ STAGES: tuple[StageSpec, ...] = (
     ),
     StageSpec(
         stage_id="grassmann_exterior_wick_model",
-        title="有限维外代数 Grassmann 模型与四变量高斯 Wick 定理",
+        title="有限维外代数 Grassmann 模型、任意 n 对归一化与四变量高斯 Wick 定理",
         summary=(
             "用 Mathlib 外代数构造有限维 Grassmann 模型：生成元反对易/幂零，"
-            "顶系数泛函与满次数外积行列式公式、非顶次数零化；在四个 Grassmann"
-            "变量（两对规范配对）上定义高斯权重与期望泛函，证明正规化 ω(1)=1、"
-            "一/三点矩为零、任意线性形式的二点辛协方差与四点 Pfaffian Wick 展开。"
-            "该外代数模型是显式有限维定理，不冒充无限维 Grassmann 路径积分。"
+            "顶系数泛函与满次数外积行列式公式、非顶次数零化、生成元列表乘积零化"
+            "与规范顶单项式归一化；在四个 Grassmann 变量（两对规范配对）上定义"
+            "高斯权重与期望泛函，证明正规化 ω(1)=1、一/三点矩为零、任意线性形式"
+            "的二点辛协方差与四点 Pfaffian Wick 展开；并证明任意 n 对规范配对"
+            "高斯权重的归一化 ω(1)=1。该外代数模型是显式有限维定理，不冒充"
+            "一般 2n 点无限维 Grassmann 路径积分。"
         ),
         theorems=(
             "grassmannGen_anticommute",
             "grassmannGen_sq_zero",
+            "grassmannTopCoeff_prod_list_eq_zero",
+            "grassmannTopCoeff_canonicalTop",
             "grassmannTopCoeff4_det",
             "grassmannGaussian_normalization",
             "grassmannWick_one_point",
             "grassmannWick_two_point",
             "grassmannWick_three_point",
             "grassmannWick_four_point",
+            "grassmannGaussian_normalization_general",
         ),
         source_refs=(
             "refer/git-rep/PyQCD/refer/docs/格点QCD中的维克收缩与傅里叶变换.tex:74-94",

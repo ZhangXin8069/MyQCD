@@ -46,8 +46,9 @@
    定义外代数基、顶系数泛函与生成元，证明生成元反对易/幂零、满次数外积顶系数
    的行列式公式和非顶次数零化；在四个 Grassmann 变量（两对规范配对）上定义
    高斯权重与期望泛函，证明正规化 $\omega(1)=1$、一/三点矩为零、任意线性形式
-   的二点辛协方差与四点 Pfaffian Wick 展开。该模型是显式有限维外代数定理，
-   不冒充一般 $2n$ 点无限维 Grassmann 路径积分。
+   的二点辛协方差与四点 Pfaffian Wick 展开；并证明任意生成元列表的非满次数零化、
+   规范顶单项式顶系数为 $1$，以及任意 $n$ 对规范配对高斯权重归一化 $\omega(1)=1$。
+   该模型是显式有限维外代数定理，不冒充一般 $2n$ 点无限维 Grassmann 路径积分。
 
 ## 证明强度与边界
 
@@ -56,8 +57,8 @@
   有限维对角能谱矩阵的 2pt/3pt 谱分解、有效质量极限、颜色 Levi-Civita 与
   三夸克颜色收缩、显式 4×4 DeGrand–Rossi gamma Clifford 代数与自旋投影算符、
    电荷共轭/双夸克矩阵关系与三夸克自旋-颜色交换对称性及 Pauli 型消失、
-   有限维外代数生成元反对易/幂零与四变量高斯模型 0–4 点 Wick 定理、
-   有限样本协方差、有限群 Haar 平均、一维高斯/
+   有限维外代数生成元反对易/幂零、列表乘积零化与任意 `n` 对高斯归一化、
+   四变量高斯模型 0–4 点 Wick 定理、有限样本协方差、有限群 Haar 平均、一维高斯/
   蝌蚪/有限截断积分与实区间 Feynman 参数恒等式。
 - 3pt 连通/非连通迹公式、重子蒸馏迹与顺序源迹均为**显式有限矩阵模型定义**，
   不是从 Grassmann 路径积分推导 Wick 定理；三夸克自旋-颜色部分仅覆盖局域旋量
@@ -74,7 +75,7 @@ from myqcd import formalization
 report = formalization.audit_formalization()
 assert report["status"] == "verified"
 assert report["stage_count"] == 7
-assert report["theorem_count"] == 104
+assert report["theorem_count"] == 107
 assert {stage.stage_id for stage in formalization.chain()} == {
     "configuration_to_field_strength",
     "configuration_to_propagator",
@@ -134,6 +135,9 @@ print(contract["channel_count"])
 - Lean 通过 `#latex_export` 命令自动写出 `myqcd/formalization/lattice_chain.tex`，
   定理陈述与 `collectAxioms` 公理审计直接读取 Lean 环境，不人工转写；
   有限 `decide` 定理无额外公理，其余为标准公理 `propext, Classical.choice, Quot.sound`；
+- 本地编译好的 PDF 留在 `docs/formalization.pdf`（被根 `.gitignore` 白名单规则
+  忽略，不入库）；完整的 XeLaTeX 编译与复制命令见
+  `myqcd/formalization/README.md` 的复现段；
 - 随包 `.tex` 使用 `fontspec` 与 DejaVu Serif / Droid Sans Fallback 字体，
   经 XeLaTeX 编译通过；
 - 命令行审计：`python -m myqcd.formalization --root . --json`；

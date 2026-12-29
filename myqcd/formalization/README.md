@@ -47,10 +47,11 @@
    生成元反对易/幂零、满次数外积顶系数的行列式公式和非顶次数零化；在四个
    Grassmann 变量（两对规范配对 `θ₀θ₁`、`θ₂θ₃`）上定义规范化高斯权重与期望
    泛函，证明 `ω(1)=1`、一/三点矩为零、任意线性形式的二点辛协方差与四点
-   Pfaffian Wick 展开。该模型是显式有限维外代数定理，不是一般 2n 点无限维
-   Grassmann 路径积分。
+   Pfaffian Wick 展开；并证明一般生成元列表乘积的非满次数零化、规范顶单项式
+   顶系数为 1，以及任意 `n` 对规范配对 Grassmann 高斯权重归一化 `ω(1)=1`。
+   该模型是显式有限维外代数定理，不是一般 2n 点无限维 Grassmann 路径积分。
 
-证明共 7 阶段 104 条定理/引理，全部通过 Lean `#latex_export` 同步导出到
+证明共 7 阶段 107 条定理/引理，全部通过 Lean `#latex_export` 同步导出到
 `lattice_chain.tex`；`collectAxioms` 审计显示有限 `decide` 定理无额外公理，
 其余为标准公理 `propext`、`Classical.choice`、`Quot.sound`。审计脚本同时校验
 LaTeX 中每条定理的公理审计完整且仅含标准公理。
@@ -128,6 +129,23 @@ lake env lean /home/zhangxin/MyQCD/myqcd/formalization/lattice_chain.lean
 python -m myqcd.formalization --root /home/zhangxin/MyQCD --json
 python -m myqcd.formalization.data_contract --input /path/to/data.json --json
 ```
+
+### 编译 `lattice_chain.tex` 为 PDF
+
+在仓库根目录执行（中间文件放在 `data/tmp/`，最终 PDF 放在 `docs/formalization.pdf`；
+该 PDF 是本地生成物，被根 `.gitignore` 的 `*` 白名单规则忽略、不入库）：
+
+```bash
+mkdir -p data/tmp/latex-build
+xelatex -interaction=nonstopmode -halt-on-error \
+  -output-directory data/tmp/latex-build \
+  myqcd/formalization/lattice_chain.tex
+cp data/tmp/latex-build/lattice_chain.pdf docs/formalization.pdf
+git check-ignore -v docs/formalization.pdf   # 应显示被 .gitignore 忽略
+```
+
+当前仓库工作区已留下编译好的 `docs/formalization.pdf`（107 条定理，11 页），
+供本地查阅；重新生成时使用上述命令即可。
 
 ## 边界
 

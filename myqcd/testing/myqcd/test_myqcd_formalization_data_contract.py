@@ -170,6 +170,10 @@ def test_scope_contract_covers_formalized_and_open_boundaries() -> None:
         by_id["grassmann_four_variable_wick_model"]["status"]
         == "formalized_four_variable_exterior_model"
     )
+    assert (
+        by_id["grassmann_general_pair_normalization"]["status"]
+        == "formalized_general_pair_exterior_model"
+    )
     assert by_id["finite_ensemble_average"]["status"] == "formalized_finite_sample_model"
     assert by_id["finite_group_haar_average"]["status"] == "formalized_finite_group_proxy"
     assert (
@@ -200,6 +204,10 @@ def test_scope_contract_covers_formalized_and_open_boundaries() -> None:
     assert (
         "grassmannWick_four_point"
         in by_id["grassmann_four_variable_wick_model"]["lean_theorems"]
+    )
+    assert (
+        "grassmannGaussian_normalization_general"
+        in by_id["grassmann_general_pair_normalization"]["lean_theorems"]
     )
     assert (
         by_id["feynman_parameter_identity"]["status"]

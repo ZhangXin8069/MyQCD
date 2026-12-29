@@ -34,7 +34,7 @@ twine 上传、PyPI 远程安装复验、双远端推送、Read the Docs 双语�
 | 国内镜像 | <https://gitee.com/zhangxin8069/MyQCD> |
 | 国外镜像 | <https://github.com/zhangxin8069/MyQCD>（Gitee 自动同步） |
 | 双推 | `gpush.sh`（GitLab）与 `gpush.sh -t gitee.com`（Gitee） |
-| 当前版本基线 | `0.5.0`（7 阶段 104 条 Lean 导出定理；发布前以本地 `pyproject.toml` 为准） |
+| 当前版本基线 | `0.6.0`（7 阶段 107 条 Lean 导出定理；发布前以本地 `pyproject.toml` 为准） |
 
 ## 发布门禁
 
@@ -52,7 +52,7 @@ twine 上传、PyPI 远程安装复验、双远端推送、Read the Docs 双语�
 | 10 | PyPI 远程 | `pip install --index-url https://pypi.org/simple myqcd==<ver>` 成功；JSON 只有 sdist，`project_urls` 含 6 项 |
 | 11 | RTD 远程 | builds API 最新 commit 为本地 HEAD 且 `state=finished`；中英文页面 200；静态图可访问 |
 | 12 | 双推 | 本地、GitLab、Gitee 三端 HEAD 相同；GitHub 镜像随 Gitee 同步 |
-| 13 | 形式化资产 | `python -m myqcd.formalization --root .` 报告 `verified`（当前 7 阶段 104 定理）；Lean 无 `sorry`；XeLaTeX 编译通过且无缺字 |
+| 13 | 形式化资产 | `python -m myqcd.formalization --root .` 报告 `verified`（当前 7 阶段 107 定理）；Lean 无 `sorry`；XeLaTeX 编译通过且无缺字 |
 
 ## 工作流
 
@@ -103,6 +103,7 @@ twine 上传、PyPI 远程安装复验、双远端推送、Read the Docs 双语�
 - 公式用 LaTeX：`conf.py` 加 `sphinx.ext.mathjax`，`myst_enable_extensions = ["dollarmath", "amsmath"]`；页面中的物理量写 `$...$`。PyPI README 不渲染 MathJax，README 用 Unicode（γ、δ、√）并链接到 RTD 公式页。
 - MathJax 采用单文件 MathJax 3 SVG（`cdnjs.cloudflare.com`）并设 `myst_update_mathjax = False`；Sphinx 9/MyST 默认的 MathJax 4 CHTML 从 jsDelivr 动态加载字体/子包，受限网络下会导致公式与符号不显示。发布后须用真实浏览器/探针确认 `mjx-container` 与符号渲染。
 - 导出器布局：树图水平链、纯环图圆周、平行边二次曲线、外部腿短桩；新增复杂图后同时更新 `_static` 与 `diagrams.md`。
+- Lean 自动导出的 `myqcd/formalization/lattice_chain.tex` 的 XeLaTeX 编译命令记录在 `myqcd/formalization/README.md`；本地编译好的 `docs/formalization.pdf` 留在工作区并由根 `.gitignore` 白名单规则忽略，发布前用 `git check-ignore -v docs/formalization.pdf` 核验不入库。
 
 ## 踩坑清单（全部实测）
 

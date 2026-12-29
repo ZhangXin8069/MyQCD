@@ -6,8 +6,9 @@ The library's major direction is to use strict Lean derivations to formalize
 and verify lattice QCD and the formal logic of broader theoretical physics.
 Lean formalization is a declared direction, not a completed verification
 claim. The current finite checkpoint is an executable 7-stage Lean chain
-(104 exported theorems: matrix/propagator blocks, spin-color contractions,
-finite exterior-algebra four-variable Gaussian Wick model, finite ensemble
+(107 exported theorems: matrix/propagator blocks, spin-color contractions,
+finite exterior-algebra arbitrary-pair Gaussian normalization and four-variable
+Gaussian Wick model, finite ensemble
 and one-dimensional integral proxies); general path integrals and continuum
 QCD remain open.
 

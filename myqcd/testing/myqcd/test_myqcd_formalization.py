@@ -14,7 +14,7 @@ def test_formalization_assets_and_audit_pass() -> None:
     report = formalization.audit_formalization(ROOT)
     assert report["status"] == "verified"
     assert report["stage_count"] == 7
-    assert report["theorem_count"] == 104
+    assert report["theorem_count"] == 107
     assert report["failed_checks"] == []
     assert report["missing_sources"] == []
     assert all(report["checks"].values())
@@ -104,6 +104,9 @@ def test_formalization_chain_metadata_and_sources() -> None:
     assert "grassmannWick_two_point" in names
     assert "grassmannWick_three_point" in names
     assert "grassmannWick_four_point" in names
+    assert "grassmannTopCoeff_prod_list_eq_zero" in names
+    assert "grassmannTopCoeff_canonicalTop" in names
+    assert "grassmannGaussian_normalization_general" in names
     assert "finiteEnsembleCovariance_eq" in formalization.theorem_names()
     assert "finiteHaarAverage_shift" in formalization.theorem_names()
     assert "finiteHaarAverage_const" in formalization.theorem_names()
@@ -153,4 +156,4 @@ def test_formalization_cli_outputs_json(capsys) -> None:
     assert rc == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["status"] == "verified"
-    assert payload["theorem_count"] == 104
+    assert payload["theorem_count"] == 107
