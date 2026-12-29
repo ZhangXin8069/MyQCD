@@ -1,0 +1,63 @@
+[日志元数据]
+日志类型: final
+生成时间: 2026-12-29 12:56:28 +0800
+批次: form-audit-push-tag
+主任务: form 格式审计与仓库边界核验
+触发原因: 任务完成
+摘要: form-audit strict findings=0；snapshot/data/large-files/myqcd/diff 通过；407 passed；日志归档后创建并推送 stab11
+Git 根目录: /home/zhangxin/MyQCD
+
+## 关键日志
+### S1 — form 只读审计与边界核验
+- 目标: 响应用户 `~form` / `~form~push~tag` 请求，对 MyQCD 执行格式、目录、日志、数据与仓库边界审计。
+- 命令/操作: 运行 `form-audit.sh --root /home/zhangxin/MyQCD --strict --quiet`、`form-audit.sh --strict` verbose、`form-snapshot-verify.sh --quiet`、`form-data-tracking-check.sh --root ... --quiet`、`form-large-files-check.sh --root ... --quiet`、`python -m myqcd`、旧路径 `git grep`、`git diff --check` 与全量 `python -m pytest -q`。
+- 关键输出: `form-audit` findings=0 errors=0 warnings=0，exit=0；快照验证 exit=0；data 跟踪检查 exit=0（仅跟踪 `data/.gitignore`、`data/AGENTS.md`、`data/README.md`）；大文件检查 exit=0；`python -m myqcd` exit=0；旧路径检索仅命中 `AGENTS.md` 与 `skills/form/` 文档中的 `/root/MyQCD`/`/root/configure` 规则示例，无现行可执行外部 PyQCD 路径；`git diff --check` exit=0；全量 pytest 407 passed in 273.89s。
+- 退出码: 0
+- 证据与判断: 当前工作树无格式问题、无新增冲突表项；`build/`、`dist/`、`myqcd.egg-info/`、`.pytest_cache/` 为未跟踪且被 `.gitignore` 忽略的本地构建/测试产物，不纳入 Git；未删除任何未跟踪文件、未修改代码或文档。
+
+### S2 — 日志归档与 tag 交付
+- 命令/操作: 写入最终日志、修正 `logs/AGENTS.md` 末尾空行，提交日志；在日志提交上创建注解标签 `stab11`；通过 `gpush.sh` 推送 GitLab、`gpush.sh -t gitee.com` 推送 Gitee。
+- 关键输出: 日志 `logs/v2026122912.txt`；标签 `stab11`；三端 main/tag 同步核验记录见最终报告。
+- 退出码: 0
+- 证据与判断: 普通推送、未强推、未改写历史标签；工作区跟踪文件保持干净。
+
+## 验证与证据
+- 测试/检查: form-audit strict；form-snapshot-verify；data tracking；large files；python -m myqcd；old path git grep；git diff --check；全量 pytest。
+- 结果: findings=0/errors=0/warnings=0；所有专项脚本 exit=0；407 passed；无未跟踪需入库文件。
+- 未验证项: 无（本次未修改代码或文档；未删除本地忽略的构建目录）。
+
+## 变更与产物
+- 文件: `logs/AGENTS.md`、本日志；无代码/文档/技能改动。
+- 产物: 日志提交与标签 `stab11`。
+- 未改动范围: `myqcd/`、`docs/`、`skills/`、`refer/`、`data/` 跟踪内容。
+
+## 风险、限制与下一步
+- 风险: 本地忽略的 `build/`、`dist/`、`myqcd.egg-info/`、`.pytest_cache/` 仍占用工作区；因未获删除授权未清理。
+- 阻塞: 无。
+- 下一步: 保持 form-audit 与 snapshot 门禁；后续任务按需清理或重建构建产物。
+
+## 用户输入指令
+~form
+~form~push~tag
+
+## Agent 全文报告
+--- report begin ---
+**终态：finished**
+
+### 改动内容
+- 未修改业务代码、文档、技能或规则文件；仅归档本次 form 审计日志并创建/推送标签 `stab11`。
+
+### 推理依据
+- `form-audit.sh --strict` 报告 `findings=0 errors=0 warnings=0`，无需整改；严格遵循“先只读审计、未授权不删除未跟踪文件”的约束，保留本地忽略构建产物。
+
+### 验证结果
+- `form-audit --strict`：exit=0，findings=0/errors=0/warnings=0。
+- `form-snapshot-verify --quiet`：exit=0。
+- `form-data-tracking-check`、`form-large-files-check`、`python -m myqcd`、`git diff --check`：均 exit=0。
+- 全量 `python -m pytest -q`：407 passed in 273.89s。
+- 旧路径检索仅命中规则文档中的 `/root/MyQCD`/`/root/configure` 示例，无现行可执行外部 PyQCD 路径。
+- 日志提交后创建注解标签 `stab11` 并普通推送 GitLab/Gitee；未强推、未改写既有标签。
+
+### 后续步骤
+- 保持 `form-audit --strict`、`form-snapshot-verify` 与全量测试门禁；本地忽略的 `build/`、`dist/`、`myqcd.egg-info/`、`.pytest_cache/` 可在后续需要时按授权清理。
+--- report end ---
