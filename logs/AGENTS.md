@@ -417,3 +417,11 @@
 - 关键内容: 新增 8 条 Grassmann 外代数 Wick 定理（7 阶段 104 定理），同步文档/技能/接口与测试，发布 PyPI 0.5.0、RTD 双语与 Git 三端；准备 stab9
 - 验证: path, size, required sections, conflict markers
 - 批次状态: complete
+## release-0.6.0-general-pair-pdf - final - 2026-12-29 11:02:32 +0800
+- 主任务: myqcd 0.6.0 发布：任意 n 对外代数高斯归一化与 docs/formalization.pdf
+- 日志文件: logs/v2026122911.txt
+- 文件大小: 9866 bytes
+- 触发原因: 任务完成
+- 关键内容: 新增 3 条一般外代数/任意 n 对高斯归一化定理（7 阶段 107 定理），补充 PDF 编译说明并生成被忽略的 docs/formalization.pdf，发布 PyPI 0.6.0/RTD；准备 stab10
+- 验证: path, size, required sections, conflict markers
+- 批次状态: complete
