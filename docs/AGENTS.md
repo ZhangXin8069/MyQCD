@@ -27,3 +27,12 @@
   MathJax 页面探针验证公式与符号渲染。
 
 - `docs/formalization.pdf` 是 Lean 生成 LaTeX 的本地编译产物，按根 `.gitignore` 白名单规则忽略、不入库；XeLaTeX 编译命令见 `myqcd/formalization/README.md`。
+
+## 正式文档索引
+
+- `docs/absorb_pyqcd_20261226.md`：PyQCD 0.5.22 吸收记录与适配落点。
+- `docs/absorb_reference_libraries_20261109.md`：参考库吸收矩阵与来源记录。
+- `docs/content_expansion_ledger_20261109.md`：文档内容扩展台账。
+- `docs/pypi_release_audit_myqcd_20261109.md`：PyPI 发布审计记录。
+- `docs/form_audit_20261229.md`：本次 form 审计冲突表、补齐改动、验证证据与恢复方法。
+- `docs/en/`、`docs/zh/`：Read the Docs 双语站点源目录（页面清单由 `index.rst` 维护）。

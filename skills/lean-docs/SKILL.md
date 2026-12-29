@@ -36,6 +36,15 @@ metadata:
 | `references/learning-resources.md` | 学习路径、官方与社区资源清单、推荐顺序、提问方式 | 规划学习路线、查官方文档/教程链接 |
 | `references/sources.md` | 参考来源、抓取日期、版本口径、示例验证状态 | 需要出处、许可证或验证范围 |
 | `examples/README.md` | 示例文件索引、依赖、运行方式与编译状态 | 需要示例或准备运行示例 |
+| `examples/01_core_basics.lean` | 核心语法与基础类型示例 | 入门语法 |
+| `examples/02_tactics.lean` | 逻辑与代数 tactic 示例 | 写证明 |
+| `examples/03_inductive_structures_classes.lean` | 归纳类型、结构与类型类示例 | 数据结构建模 |
+| `examples/04_algebra_matrices.lean` | 群引理、有理/复数计算、2×2 矩阵、迹与共轭 | 矩阵与代数 |
+| `examples/05_analysis.lean` | 连续性、导数与序列极限示例 | 分析命题 |
+| `examples/06_qcd_su2_example.lean` | Pauli 矩阵、交换子与迹（SU(2) 代数骨架） | QCD 物理形式化 |
+| `examples/07_metaprogramming.lean` | Lean 元编程与宏/策略入门示例 | 扩展工具 |
+| `examples/08_wilson_loop_gauge_invariance.lean` | Wilson 线规范变换与闭路迹不变性 | 格点 QCD 形式化 |
+| `examples/08_wilson_loop_gauge_invariance.tex` | 示例 08 由 Lean `#latex_export` 自动生成的 LaTeX 伴生产物 | 检查 Lean→LaTeX 同步 |
 
 示例位于 `examples/`，核心 Lean 示例不依赖 mathlib；带 `import Mathlib` 的示例需要在
 已配置匹配版本 mathlib 的 Lake 项目内运行。

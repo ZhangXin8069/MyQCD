@@ -34,27 +34,59 @@
 > 本库原有明确约定与本节通用规则冲突时，以原有约定为准；用户明确指令优先于二者。
 
 - 库类型：`complex`。
-- 主导语言：根包与技能脚本为 Python，交付文档和参考转排为 LaTeX/Markdown，其他资源为数据或图片。
-- Python 文件与模块使用全小写下划线；包私有模块使用 `_` 前缀；类型使用大驼峰；
-  普通函数和变量使用小写下划线；模块级常量使用全大写下划线。
-- 数学或领域缩写可保留标准大写，如 `QCD`、`TMD`、`SU3`；Python 特殊名称
-  `__init__.py`、`__main__.py` 是语言强制例外。
+- 主导语言：根包与技能脚本为 Python；交付文档和参考转排为 LaTeX/Markdown；其余资源为数据或图片。
+- 文件、函数、变量、对象命名：Python 文件与模块全小写下划线，包私有模块 `_` 前缀；
+  类型大驼峰；普通函数与变量小写下划线；模块级常量全大写下划线。数学/领域缩写可保留
+  标准大写（`QCD`、`TMD`、`SU3`）；`__init__.py`、`__main__.py` 为语言强制例外。
+- 名称质量与标签边界：名称清晰、简短、语义完整；Git 标签名（`stabN`、`devN` 等）只可作
+  版本引用，禁止进入路径、对象、函数、变量、配置键或测试标识。
 - 顶层目录白名单：`data/`、`docs/`、`logs/`、`myqcd/`、`refer/`、`skills/`。
-  根目录仅允许 `README.md`、`LICENSE`、`.gitignore`、`pytest.ini` 和 agent 配置文件。
+- 根文件白名单：`README.md`、`README.zh-CN.md`、`LICENSE`、`.gitignore`、`.gitmodules`、
+  `pytest.ini`、`pyproject.toml`（setuptools 根构建入口）、`MANIFEST.in`（sdist 清单）、
+  `AGENTS.md` 及 agent 配置文件；新增根文件需先登记理由。
 - Agent 指令文件唯一名称是 `AGENTS.md`；`AGENT.md` 是历史输入错误，不是兼容别名。
-  同目录同时存在两者时，必须先将 `AGENT.md` 的有效内容合并到 `AGENTS.md` 并去重，
-  再删除 `AGENT.md`，并同步全部现行引用。
-- `docs/` 只放 Markdown、TeX、PDF 和图片；`logs/` 只放 `AGENTS.md` 以及
-  `log/json/tsv/csv/txt` 文件，不允许 `.DS_Store`；`data/` 只跟踪 `.gitignore`、
-  `AGENTS.md`、`README.md`。
-- 测试入口：`python -m pytest`；公式与来源审计入口：`python -m myqcd`。
+  同目录同时存在两者时，先合并有效内容到 `AGENTS.md` 并去重，再删除 `AGENT.md` 并同步引用。
+- 技能索引与计数：当前 `5/5` 项技能，以 `skills/AGENTS.md` 为唯一索引；新增/删除技能时同步
+  `skills/AGENTS.md` 的 `当前 N/N`、`## 技能表（N/N）` 与根规则中的技能数量。
+- 文档、日志、数据：
+  - `docs/` 只放 Markdown、TeX、PDF 和图片；`docs/en/`、`docs/zh/` 为 per-language
+    ReadTheDocs/Sphinx 源目录，`docs/.gitignore` 只保留允许的站点源；根目录不设
+    `.readthedocs.yaml`；`docs/formalization.pdf` 为本地编译 PDF，按根 `.gitignore` 忽略。
+  - `logs/` 只跟踪 `AGENTS.md`、生成的 `.gitignore` 和 `log/json/tsv/csv/txt` 文件；
+    日志命名使用 `vYYYYMMDD[HH[MM[SS]]][-N].txt`；历史日志快照按本库约定保留，不允许 `.DS_Store`。
+  - `data/` 只跟踪 `.gitignore`、`AGENTS.md`、`README.md`；运行内容、缓存与图片由
+    `data/.gitignore` 排除，`scripts/form-data-tracking-check.sh` 必须在提交/推送前通过。
+- 测试入口与功能复现：
+  - 测试入口：`python -m pytest`（当前发布基线 407 passed）；非正式测试树为
+    `myqcd/testing/myqcd/`，由 `pytest.ini` 声明，sdist 通过 `MANIFEST.in` 排除。
+  - 快速复现：`python -m compileall -q myqcd`；`python -m myqcd`；
+    `python -m myqcd.operator_audit --root .`；`python -m myqcd.pyqcd_theory_audit --root .`；
+    `python -m myqcd.formalization --root .`。
+  - 文档构建：`python -m sphinx -b html -W docs/en <输出目录>` 与 `docs/zh` 双语言均须通过；
+    `conf.py` 的 `version`/`release`、`overview.md` 版本与 `install.md` 版本断言随发布同步。
+  - Lean 形式化复验：在匹配的 Lean 4.33.0 + mathlib v4.33.0 项目运行
+    `lake env lean myqcd/formalization/lattice_chain.lean` 与 XeLaTeX；编译/PDF 说明见
+    `myqcd/formalization/README.md`。
 - 格式验证入口：
-  `/root/configure/skills/form/scripts/form-audit.sh --root /root/MyQCD --strict --quiet`。
-- Git 交付按 `~form` 批准范围分批提交并普通推送；禁止强推。`refer/**` 保留上游目录名；
-  `logs/**` 是历史证据快照，迁移记录也可以引用旧路径，但当前可执行文件和现行文档
-  不得继续使用旧路径。
-- PyQCD 源码、文档和 `refer/` 参考统一从仓库内
-  `refer/git-rep/PyQCD/` 解析；仓库外同级 PyQCD 不再是有效入口。
-- `data/**` 的运行内容、缓存和图片是本库唯一批准的不入库例外；由 `data/.gitignore`
-  统一排除。
+  `FORM_SKILL_DIR="${FORM_SKILL_DIR:-$HOME/configure/skills/form}"`；
+  `"$FORM_SKILL_DIR/scripts/form-audit.sh" --root "$(git rev-parse --show-toplevel)" --strict --quiet`；
+  `"$FORM_SKILL_DIR/scripts/form-snapshot-verify.sh" --quiet`。
+  历史环境若仅提供 `/root/configure/skills/form`，使用该只读路径等价执行。
+- 参考 Git 库：统一以 submodule 放在 `refer/git-rep/<name>`；`refer/git-rep/README.md` 记录
+  每个子库的路径、来源、固定提交、用途与许可/致谢；本库分析文档只放 `refer/git-rep/docs/`；
+  子库工作树只读，不修改或复制上游内容。PyQCD 唯一源码事实源是仓库内
+  `refer/git-rep/PyQCD/`，仓库外同级 PyQCD 不再作为有效入口。
+- Git 交付与清理边界：按 `~form` 批准范围逐个暂存本任务文件（禁止 `git add -A`/`git add .`），
+  分批次提交并普通推送；禁止强推、改写或删除已推送标签。每个暂存批次运行
+  `form-data-tracking-check.sh` 与 `form-large-files-check.sh`；除用户明确授权外禁止提交单个
+  大于 `10,000,000` 字节的文件。不得删除未跟踪用户文件。
+- 本地已批准例外：
+  1. ReadTheDocs 固定文件名 `docs/<lang>/{.readthedocs.yaml,conf.py,index.rst,requirements.txt}`；
+  2. `docs/formalization.pdf` 为本地忽略 PDF（根 `.gitignore` 的 `*` 白名单规则排除）；
+  3. `myqcd/testing/myqcd/**` 为本库唯一非正式 pytest 测试树，不随 sdist 发行；当前无包内正式
+     测试端口，登记为本地测试端口架构例外；
+  4. 既有历史中文代码注释/docstring（含 Lean 形式化中文说明）与历史 `logs/v*.txt` 证据快照
+     保留为只读例外，不在格式治理批次中批量翻译/删除；新写或实质改写的非形式化 Python 代码
+     注释遵循英文规范，`docs/`、`logs/`、`skills/` 正文以中文为主；
+  5. 根文件 `pyproject.toml`、`MANIFEST.in`、`README.zh-CN.md` 为构建/发布/双语契约例外。
 <!-- form-skill:end -->

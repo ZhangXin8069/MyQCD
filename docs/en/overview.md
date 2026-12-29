@@ -1,7 +1,7 @@
 # Overview
 
 `myqcd` provides executable evidence for lattice-QCD formulas used by MyQCD.
-It splits a physics report into three layers:
+Current release: `0.6.0`. It splits a physics report into three layers:
 
 - SymPy derivations with explicit assumptions and pass/fail checks;
 - a source registry that binds formulas to report line numbers;
@@ -15,8 +15,12 @@ independently in the test suite.
 
 MyQCD's major direction is to use strict Lean derivations to formalize and
 verify lattice QCD and the formal logic of broader theoretical physics. The
-current SymPy audit layer is the executable baseline; Lean proofs are a
-declared direction and are not yet claimed as verified here.
+current SymPy audit layer is the executable baseline; `myqcd.formalization`
+provides an executable 7-stage Lean 4 chain with 107 exported theorems and
+Lean-generated LaTeX for finite-dimensional matrix, propagator-block,
+spin-color, exterior-algebra and four-variable Gaussian Wick models. General
+infinite-dimensional path integrals, nonperturbative matrix elements and the
+continuum limit remain outside the verified scope.
 
 ## Module map
 
@@ -33,6 +37,7 @@ declared direction and are not yet claimed as verified here.
 | `myqcd.operators` | Dirac bilinear decomposition, parity/C classification and PyQCD index mapping |
 | `myqcd.feynman` | Diagram data structures, QCD rule catalog and Wick pairing graphs |
 | `myqcd.diagram_export` | Zero-dependency TikZ-Feynman, DOT and SVG export |
+| `myqcd.formalization` | Lean 4 derivation chain, Lean-generated LaTeX, data contract and audit CLI |
 
 ## Evidence boundary
 

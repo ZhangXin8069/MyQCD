@@ -8,6 +8,17 @@ independent operator-construction and Feynman-diagram layers. Reference
 libraries are read-only Git submodules; GPL-3.0 or unlicensed upstream content is
 never copied.
 
+## Platform and runtime
+
+| Item | Support |
+|---|---|
+| Python | 3.10+ (current test baseline: Python 3.12) |
+| Core dependency | SymPy 1.12+ |
+| Operating system | Pure Python, OS-independent (Linux, macOS, Windows) |
+| Compute | CPU-only by default; no GPU/MPI requirement |
+| Documentation | Sphinx 7+, Read the Docs theme 2+, MyST parser 2+ (source checkout only) |
+| Lean assets (optional) | Lean 4.33.0 + mathlib v4.33.0 only for recompiling Lean sources and LaTeX |
+
 ## Major direction
 
 The major direction of this library is to use strict Lean derivations to
@@ -22,6 +33,26 @@ normalization) with Lean-generated LaTeX and a
 JSON contract for numerical correlator data; the SymPy audits below remain the
 broader baseline, and claims beyond the finite-dimensional/spectral scope
 remain open.
+
+## Acknowledgements
+
+MyQCD builds on the following open-source projects and reference libraries;
+pinned commits, URLs and licenses are recorded in `refer/git-rep/README.md`.
+GPL-3.0 and unlicensed upstream sources are used as read-only references only
+and are never copied into the package.
+
+- [PyQCD](https://gitlab.itp.ac.cn/zhangxin8069/PyQCD) — lattice-QCD
+  operators, physical documentation and the primary source reference;
+- [FeynCalc](https://github.com/FeynCalc/feyncalc), [LQCD_Wickcontraction_reduce](https://github.com/YuhangJia123/LQCD_Wickcontraction_reduce),
+  [syhep](https://github.com/mardsouza/syhep), [RGBeta](https://github.com/aethomsen/RGBeta),
+  [pyfeyn2](https://github.com/APN-Pucky/pyfeyn2) and
+  [pyfeyngen](https://github.com/paulhenry46/pyfeyngen) — read-only math and
+  diagram references;
+- [SymPy](https://www.sympy.org/) — symbolic algebra and exact checks;
+- [Sphinx](https://www.sphinx-doc.org/), [Read the Docs](https://readthedocs.org/)
+  and [MyST](https://myst-parser.readthedocs.io/) — bilingual documentation;
+- [PyQCU](https://gitlab.itp.ac.cn/zhangxin8069/PyQCU) — MIT-licensed
+  per-language Read the Docs layout reference.
 
 ## Install
 
@@ -154,6 +185,27 @@ python -m myqcd.formalization --root .
 `logs/data/operator_audit/operator_feynman_audit.json` under the current
 directory and exits non-zero if any check fails.
 
+## Status and exit semantics
+
+| Status / behavior | Meaning |
+|---|---|
+| `verified` | All checks in the invoked audit actually ran and passed |
+| `verified_with_unverified_boundaries` | Local checks passed; declared external boundaries remain unverified |
+| `verified_core_without_inventory` | Installed-package core checks passed and the optional paper inventory was skipped |
+| `failed` | At least one check failed; the CLI exits non-zero and reports failing checks |
+| Exit code `0` | Successful command or degradation explicitly reported as verified |
+| Exit code `1` | Audit failure or missing required local evidence |
+| Exit code `2` | Invalid requested input (for example an explicitly requested missing paper id or inventory file) |
+
+## Common issues
+
+| Symptom | Likely cause | Action |
+|---|---|---|
+| `pip install myqcd==<ver>` finds no matching distribution | PyPI CDN or simple-index lag | Recheck the pinned version and retry; do not overwrite an already-published version |
+| `python -m myqcd` reports `verified_core_without_inventory` | Installed package has no `refer/papers/INDEX.md` | Expected degradation; core checks still ran |
+| `python -m myqcd.operator_audit` exits non-zero | One or more operator/diagram checks failed | Inspect `logs/data/operator_audit/operator_feynman_audit.json` or the JSON output |
+| Lean/LaTeX assets need rebuilding | Different Lean/mathlib environment or no local toolbox | Follow `myqcd/formalization/README.md` with Lean 4.33.0 + mathlib v4.33.0 and XeLaTeX |
+
 ## Evidence boundary
 
 - `verified` covers only the algebra, dimensions, finite-dimensional proxies and
@@ -170,6 +222,22 @@ directory and exits non-zero if any check fails.
   `-delta^{ab}/2`. The two conventions must not be mixed.
 - Diagram export guarantees combinatorial structure and string format only; it
   does not prove symmetry factors or loop-integral results.
+
+## For developers
+
+- Source install and tests: `pip install .`, `python -m pytest` (current
+  baseline: 407 passed), `python -m compileall -q myqcd`.
+- Audits: `python -m myqcd`, `python -m myqcd.operator_audit --root .`,
+  `python -m myqcd.pyqcd_theory_audit --root .`, and
+  `python -m myqcd.formalization --root .`.
+- Documentation: `python -m sphinx -b html -W docs/en data/release_check/sphinx-en`
+  and the matching `docs/zh` build; per-language configuration is described in
+  `docs/AGENTS.md`.
+- Formalization assets and local PDF build: see `myqcd/formalization/README.md`
+  (the ignored local PDF is `docs/formalization.pdf`).
+- Skills: `skills/` and its index `skills/AGENTS.md`.
+- Historical evidence logs: `logs/` and `logs/AGENTS.md`; runtime data under
+  `data/` is untracked and guarded by `data/.gitignore`.
 
 ## License
 

@@ -18,10 +18,19 @@ pip install myqcd
 pip install .
 ```
 
+## 版本检查
+
+```python
+import myqcd
+
+assert myqcd.__version__ == "0.6.0"
+```
+
 ## 文档构建
 
 ```bash
-python -m sphinx -b html -W docs/en docs/en/_build
+python -m sphinx -b html -W docs/en data/release_check/sphinx-en
+python -m sphinx -b html -W docs/zh data/release_check/sphinx-zh
 ```
 
 ## 证据边界

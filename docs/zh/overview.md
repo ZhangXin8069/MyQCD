@@ -1,6 +1,7 @@
 # 概览
 
-`myqcd` 为 MyQCD 使用的格点 QCD 公式提供可执行证据。它把物理报告拆成三层：
+`myqcd` 为 MyQCD 使用的格点 QCD 公式提供可执行证据。当前发布版本：`0.6.0`。
+它把物理报告拆成三层：
 
 - 带明确假设与通过/失败检查的 SymPy 推导；
 - 把公式绑定到报告行号的来源注册表；
@@ -12,8 +13,10 @@
 ## 大方向
 
 本库的大方向是使用严格的 Lean 推导加验证格点 QCD 或更多理论物理领域的形式化逻辑。
-当前 SymPy 审计层是可执行基线；Lean 证明是已声明的发展方向，本库尚不宣称已完成
-形式化验证。
+当前 SymPy 审计层是可执行基线；`myqcd.formalization` 已提供可执行的 7 阶段 Lean 4
+推导链，含 107 条导出定理与 Lean 自动生成的 LaTeX，覆盖有限维矩阵、传播子分块、
+自旋-颜色、外代数与四变量高斯 Wick 模型。一般无限维路径积分、非微扰矩阵元与连续
+极限仍在已验证范围之外。
 
 ## 模块表
 
@@ -30,6 +33,7 @@
 | `myqcd.operators` | Dirac 双线性分解、宇称/C 分类与 PyQCD 索引映射 |
 | `myqcd.feynman` | 图数据结构、QCD 规则清单与 Wick 配对图 |
 | `myqcd.diagram_export` | 零依赖 TikZ-Feynman、DOT 与 SVG 导出 |
+| `myqcd.formalization` | Lean 4 推导链、Lean 生成 LaTeX、数据契约与审计 CLI |
 
 ## 证据边界
 

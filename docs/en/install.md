@@ -19,10 +19,19 @@ automatically verified on this machine.
 pip install .
 ```
 
+## Version check
+
+```python
+import myqcd
+
+assert myqcd.__version__ == "0.6.0"
+```
+
 ## Documentation build
 
 ```bash
-python -m sphinx -b html -W docs/en docs/en/_build
+python -m sphinx -b html -W docs/en data/release_check/sphinx-en
+python -m sphinx -b html -W docs/zh data/release_check/sphinx-zh
 ```
 
 ## Evidence boundary

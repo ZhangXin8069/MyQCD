@@ -6,6 +6,17 @@ MyQCD 为 PyQCD 使用的格点 QCD 公式提供可执行审计。它把物理�
 SymPy 可检查推导、来源注册表，以及独立的算符构建与费曼图层。参考库以只读
 Git 子模块引入；GPL-3.0 或无许可证的上游内容一律不复制。
 
+## 平台与运行时
+
+| 项目 | 支持范围 |
+|---|---|
+| Python | 3.10+（当前测试基线：Python 3.12） |
+| 核心依赖 | SymPy 1.12+ |
+| 操作系统 | 纯 Python，跨平台（Linux、macOS、Windows） |
+| 计算资源 | 默认仅需 CPU；无 GPU/MPI 依赖 |
+| 文档构建 | Sphinx 7+、Read the Docs 主题 2+、MyST 解析器 2+（仅源码检出需要） |
+| Lean 资产（可选） | 仅重编译 Lean 源码与 LaTeX 时需要 Lean 4.33.0 + mathlib v4.33.0 |
+
 ## 大方向
 
 本库的大方向是使用严格的 Lean 推导加验证格点 QCD 或更多理论物理领域的形式化逻辑。
@@ -14,6 +25,23 @@ Git 子模块引入；GPL-3.0 或无许可证的上游内容一律不复制。
 与物理极限代理→有限维外代数 Grassmann 模型与四变量高斯 Wick 定理及任意配对高斯归一化）及 Lean 自动
 生成的 LaTeX，并提供真实数值关联函数数据的 JSON 契约；下方 SymPy 审计仍是更广范围
 的基线，超出有限维/谱模型范围的物理结论仍保持开放。
+
+## 致谢
+
+MyQCD 基于以下开源项目与参考库构建；固定提交、地址与许可记录在
+`refer/git-rep/README.md`。GPL-3.0 或无许可证上游内容仅作只读参考，不复制进包。
+
+- [PyQCD](https://gitlab.itp.ac.cn/zhangxin8069/PyQCD) — 格点 QCD 算符、物理文档
+  与主要来源参考；
+- [FeynCalc](https://github.com/FeynCalc/feyncalc)、[LQCD_Wickcontraction_reduce](https://github.com/YuhangJia123/LQCD_Wickcontraction_reduce)、
+  [syhep](https://github.com/mardsouza/syhep)、[RGBeta](https://github.com/aethomsen/RGBeta)、
+  [pyfeyn2](https://github.com/APN-Pucky/pyfeyn2) 与
+  [pyfeyngen](https://github.com/paulhenry46/pyfeyngen) — 只读数学与费曼图参考；
+- [SymPy](https://www.sympy.org/) — 符号代数与精确检查；
+- [Sphinx](https://www.sphinx-doc.org/)、[Read the Docs](https://readthedocs.org/)
+  与 [MyST](https://myst-parser.readthedocs.io/) — 双语文档；
+- [PyQCU](https://gitlab.itp.ac.cn/zhangxin8069/PyQCU) — MIT 许可的 per-language
+  Read the Docs 布局参考。
 
 ## 安装
 
@@ -145,6 +173,27 @@ python -m myqcd.formalization.data_contract --scope
 `logs/data/operator_audit/operator_feynman_audit.json`；任一检查失败时返回非零
 退出码。
 
+## 状态与退出码语义
+
+| 状态 / 行为 | 含义 |
+|---|---|
+| `verified` | 被调用审计的全部检查均已实际执行并通过 |
+| `verified_with_unverified_boundaries` | 本地检查通过；声明的外部边界仍未验证 |
+| `verified_core_without_inventory` | 安装包核心检查通过，可选论文清单被跳过 |
+| `failed` | 至少一项检查失败；CLI 返回非零并报告失败检查 |
+| 退出码 `0` | 命令成功，或显式报告为已验证的降级状态 |
+| 退出码 `1` | 审计失败或缺少必需的本地证据 |
+| 退出码 `2` | 请求输入非法（如显式请求不存在的 paper id 或 inventory 文件） |
+
+## 常见问题
+
+| 症状 | 可能原因 | 处理 |
+|---|---|---|
+| `pip install myqcd==<ver>` 找不到匹配版本 | PyPI CDN 或 simple index 滞后 | 核对固定版本后重试；不覆盖已发布版本 |
+| `python -m myqcd` 报告 `verified_core_without_inventory` | 安装包缺少 `refer/papers/INDEX.md` | 预期降级；核心检查仍已执行 |
+| `python -m myqcd.operator_audit` 返回非零 | 一项或多项算符/图检查失败 | 查看 `logs/data/operator_audit/operator_feynman_audit.json` 或 JSON 输出 |
+| 需要重建 Lean/LaTeX 资产 | Lean/mathlib 环境不同或本机缺少工具链 | 按 `myqcd/formalization/README.md` 使用 Lean 4.33.0 + mathlib v4.33.0 与 XeLaTeX |
+
 ## 证据边界
 
 - `verified` 只覆盖实际检查过的代数、量纲、有限维代理与组合恒等式。
@@ -155,6 +204,21 @@ python -m myqcd.formalization.data_contract --scope
 - `myqcd.color` 使用厄米归一化 `Tr[T^aT^b] = +delta^{ab}/2`；`myqcd.derivations`
   中的历史 SU(3) 推导使用反厄米 `-delta^{ab}/2`。两套约定不可混用。
 - 费曼图导出只保证组合结构与字符串格式，不证明具体图的对称因子或圈积分结果。
+
+## 开发者说明
+
+- 源码安装与测试：`pip install .`、`python -m pytest`（当前基线 407 passed）、
+  `python -m compileall -q myqcd`。
+- 审计入口：`python -m myqcd`、`python -m myqcd.operator_audit --root .`、
+  `python -m myqcd.pyqcd_theory_audit --root .` 与
+  `python -m myqcd.formalization --root .`。
+- 文档构建：`python -m sphinx -b html -W docs/en data/release_check/sphinx-en`
+  及对应的 `docs/zh` 构建；per-language 配置见 `docs/AGENTS.md`。
+- 形式化资产与本地 PDF：见 `myqcd/formalization/README.md`（被忽略的本地 PDF 为
+  `docs/formalization.pdf`）。
+- 技能：`skills/` 与索引 `skills/AGENTS.md`。
+- 历史证据日志：`logs/` 与 `logs/AGENTS.md`；`data/` 下的运行数据不入库，由
+  `data/.gitignore` 守卫。
 
 ## 许可
 

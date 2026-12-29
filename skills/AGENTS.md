@@ -2,6 +2,9 @@
 
 本目录存放 MyQCD 项目的 agent 技能库。MyQCD 以解释
 `refer/git-rep/PyQCD` 中的格点 QCD 物理为核心，`{~skill-name}` 触发。
+当前 5/5 项技能；各技能的 `SKILL.md` 描述触发与工作流，`AGENTS.md` 给出目录约束。
+
+## 技能表（5/5）
 
 | 技能 | 用途 |
 |---|---|
