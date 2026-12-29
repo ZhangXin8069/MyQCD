@@ -14,8 +14,9 @@ metadata:
 
 遵循根 `AGENTS.md` 的「技能执行公共契约」与 form 章节；本库为 **complex** 库，
 主导语言为 Python（根包与技能脚本），交付文档和参考转排使用 LaTeX/Markdown。
-通用命名矩阵、快照证据和复杂库框架读取全局 form 技能的 `references/`
-（`FORM_SKILL_DIR=${FORM_SKILL_DIR:-$HOME/configure/skills/form}`）；本库目录白名单、
+通用命名矩阵、快照证据、复杂库框架和 12 维作用域覆盖矩阵读取全局 form 技能的 `references/`
+（`FORM_SKILL_DIR=${FORM_SKILL_DIR:-$HOME/configure/skills/form}`），每次审计先读
+`references/scope-coverage.md` 并在任务报告/最终汇报输出 12 行覆盖表；本库目录白名单、
 已批准例外、验证命令和入口以根 `AGENTS.md` 为准。两者冲突时根 `AGENTS.md` 的本地
 规则优先，并登记在本次 `docs/` 任务文档的冲突表中。
 
@@ -88,7 +89,9 @@ metadata:
   若运行环境只有 `/root/configure/skills/form` 路径，将 `FORM_SKILL_DIR` 指向该只读技能树；
   不修改全局脚本。
 - **本地批准例外（登记在根 `AGENTS.md`）**：
-  1. RTD 固定文件名 `docs/<lang>/{.readthedocs.yaml,conf.py,index.rst,requirements.txt}`；
+  1. RTD 固定文件名 `docs/<lang>/{.readthedocs.yaml,conf.py,index.rst,requirements.txt}`；MyQCD
+     既有双语领域分页结构（每侧 59 个跟踪文件与当前 toctree）按本地原约定保留，不缩减为
+     PyQCU 七节 15 文件模板；
   2. `docs/formalization.pdf` 为本地忽略产物；
   3. `myqcd/testing/myqcd/**` 是本库唯一测试树（非正式 pytest 端口），sdist 通过 `prune` 排除；
   4. 既有历史中文代码注释/docstring（含 Lean 形式化中文说明）为只读例外，历史 `logs/v*.txt`
@@ -98,7 +101,9 @@ metadata:
 ## 工作流程
 
 1. **只读锁定与审计**：确认 Git 根、分支、工作区状态、顶层目录、语言树与忽略规则；执行
-   `form-audit --strict`、快照、data、large-files、`git diff --check`、`python -m myqcd`。
+   `form-audit --strict`、快照、data、large-files、`git diff --check`、`python -m myqcd`；
+   按全局 `scope-coverage.md` 生成 12 维覆盖表（维度/适用类型/本次命令输出或 `文件:行号`
+   证据/结论/处理），`form-audit` exit 0 不能替代 #3–#7、#10–#12 的语义检查。
 2. **建立冲突表**：逐项列出 `对象/类型/当前位置/预期规则/冲突/处理`；先判资产合法还是布局真违规，
    合法例外精确登记到根 `AGENTS.md`，不整体 `--exclude` 或关闭审计。
 3. **生成/同步根规则**：读取根 `AGENTS.md`，将本库特化 form 区块写入临时文件并用
@@ -107,11 +112,13 @@ metadata:
 4. **分批整改**：按目录/移动/引用/文档/测试/清理/Git 依赖顺序执行；每批后运行最小相关验证，
    不保留断链旧引用；技能目录增删时同步 `skills/AGENTS.md` 两处计数与根规则技能数。
 5. **文档与任务报告**：更新相关 `AGENTS.md`/README/技能表/代码注释；在 `docs/` 写入本次
-   技术任务 Markdown 文档，记录目标、冲突表摘要、改动、验证证据、未决项与恢复方法；
-   历史日志原件保持只读。
+   技术任务 Markdown 文档，记录目标、冲突表摘要、12 维覆盖表、改动、验证证据、未决项与
+   恢复方法；历史日志原件保持只读。
 6. **功能复现与收尾**：运行根 `pytest`、编译/入口冒烟、旧路径搜索、`git diff --check`、
    form-audit `--strict`、快照验证、data/large-files 闸门；仅逐个暂存本任务文件，写清晰提交
-   消息并普通推送；确认本地/远程分支与标签一致，必要时按用户授权创建新标签（不改写已推送标签）。
+   消息并普通推送；确认本地/远程分支与标签一致，新注解标签的说明以
+   `follow <前一标签>, ...` 开头（通过 `tag-chain.sh --check` 检查）；既有已推送标签不得在
+   未获明确授权时改写或删除。
 
 ## 验收证据
 

@@ -67,6 +67,9 @@
   - Lean 形式化复验：在匹配的 Lean 4.33.0 + mathlib v4.33.0 项目运行
     `lake env lean myqcd/formalization/lattice_chain.lean` 与 XeLaTeX；编译/PDF 说明见
     `myqcd/formalization/README.md`。
+- 覆盖矩阵：每次 `~form` 审计先读取全局 `references/scope-coverage.md`，在任务报告与最终
+  汇报中输出 12 行覆盖表（维度/适用/命令输出或 `文件:行号` 证据/结论/处理），不得仅以
+  `form-audit` exit 0 替代语义维度检查。
 - 格式验证入口：
   `FORM_SKILL_DIR="${FORM_SKILL_DIR:-$HOME/configure/skills/form}"`；
   `"$FORM_SKILL_DIR/scripts/form-audit.sh" --root "$(git rev-parse --show-toplevel)" --strict --quiet`；
@@ -80,8 +83,12 @@
   分批次提交并普通推送；禁止强推、改写或删除已推送标签。每个暂存批次运行
   `form-data-tracking-check.sh` 与 `form-large-files-check.sh`；除用户明确授权外禁止提交单个
   大于 `10,000,000` 字节的文件。不得删除未跟踪用户文件。
+- 标签链格式：新建注解标签的说明以 `follow <前一标签>, ...` 开头，便于 `tag-chain.sh --check`；
+  既有已推送的历史标签不得在未获明确授权时改写或删除。
 - 本地已批准例外：
   1. ReadTheDocs 固定文件名 `docs/<lang>/{.readthedocs.yaml,conf.py,index.rst,requirements.txt}`；
+     MyQCD 既有双语领域分页结构（每侧 59 个跟踪文件、当前 toctree 与页面集合）按本地原约定
+     保留，不缩减为 PyQCU 七节 15 文件模板；
   2. `docs/formalization.pdf` 为本地忽略 PDF（根 `.gitignore` 的 `*` 白名单规则排除）；
   3. `myqcd/testing/myqcd/**` 为本库唯一非正式 pytest 测试树，不随 sdist 发行；当前无包内正式
      测试端口，登记为本地测试端口架构例外；
