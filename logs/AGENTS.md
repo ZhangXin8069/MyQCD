@@ -433,3 +433,11 @@
 - 关键内容: form-audit strict findings=0；snapshot/data/large-files/myqcd/diff 通过；407 passed；日志归档后创建并推送 stab11
 - 验证: path, size, required sections, conflict markers
 - 批次状态: complete
+## form-complex-compliance-push-tag - final - 2026-12-29 13:36:43 +0800
+- 主任务: 补齐复杂库 form 要求：根规则/技能/README/版本/打包/索引与任务文档
+- 日志文件: logs/v2026122913.txt
+- 文件大小: 7081 bytes
+- 触发原因: 任务完成
+- 关键内容: form-audit 0/0/0；同步根 AGENTS 托管块、技能计数与技能、MANIFEST、双语 README/RTD 版本与文档索引；407 passed；准备 stab12
+- 验证: path, size, required sections, conflict markers
+- 批次状态: complete
