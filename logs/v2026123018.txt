@@ -1,0 +1,54 @@
+[日志元数据]
+日志类型: final
+生成时间: 2026-12-30 18:26:42 +0800
+批次: gluon-tmd-derivation-expand-push-tag
+主任务: 梯度流核子胶子 TMD-PDF 推导链修订与 push~tag 交付
+触发原因: 任务完成
+摘要: 完成推导链引用体例、推导深化、思维导图、算法块、变量总表与公式/Mermaid 兼容性修订；提交 3c48526；创建 follow stab14 的 stab15；历史 5 标签缺 follow 受硬闸门未改写
+Git 根目录: /home/zhangxin/MyQCD
+
+## 关键日志
+### S1 — 引用体例与推导深化
+- 目标: 按用户要求把引用统一移到文末、类学术论文编号引用并参照 PyQCD dev63 README 分组；扩展推导细节与逻辑图信息量。
+- 命令/操作: 读取 `~/PyQCD`（commit `dd992e9d`）与仓库内 `refer/git-rep/PyQCD`（commit `c3a788c5`），核对 29/29 核心文件字节一致；重写 `refer/runs/nucleon_gluon_tmd_pdf_gradient_flow_derivation_chain.md`，正文全部使用编号引用，文末生成 68 条分类参考文献；写入 8 个 Mermaid mindmap 与 7 个 BiCGSTAB 风格编号算法块。
+- 关键输出: 正文 `refer/=0, PQ/=0, https?://=0, ~/PyQCD=0, docs/=0`；参考文献 68 条、编号 `[1]`–`[68]`；推导覆盖 QCD 配分函数、Wilson flow、Clover/dual、Wick 旋转、断连三点/JK、SFTE 端点/线质量、短距 OPE/$Z_R$/hybrid/soft、Fourier/CS/匹配、联合外推。
+- 退出码: 0
+
+### S2 — 思维导图、公式显示与变量定义整改
+- 目标: 修复用户指出的 Mermaid `Expecting 'SPACELINE', 'NL', 'EOF', got 'NODE_ID'` 错误、公式显示错误和变量无解释问题。
+- 命令/操作: 清除 mindmap 节点中的 `()[]{}|<>%` 等语法字符并用本地 Mermaid 13 逐块解析；清理表格裸 `|`（改 `\lvert/\rvert`）、数学内中文、`\boldsymbol`、旧 `\rm`（532 处转 `\mathrm`）；用本地 MathJax v4 + Chromium 渲染全文公式；将 §0.2 扩为 6 个分类表、约 201 行变量定义，并为 7 个算法块逐项加入“本算法变量说明”。
+- 关键输出: Mermaid 13 解析 `8/8 ok=true`；MathJax 渲染 `count=2339, bad_count=0, fatal=null, consoleErrors=[]`；`table_pipe_hits=0`、`cjk_math=0`、`boldsymbol=0`、`rm=0`；最终主文档 `217236 bytes / 3801 lines`，无尾随空白。
+- 退出码: 0
+
+### S3 — 提交、标签与推送
+- 目标: 完成用户 `push~tag` 交付。
+- 命令/操作: 显式暂存并提交 `docs/derivation_chain_nucleon_gluon_tmd_20261230.md`、`refer/runs/nucleon_gluon_tmd_pdf_gradient_flow_derivation_chain.md` 为 commit `3c48526`；归档本日志并更新 `logs/AGENTS.md`；创建注解标签 `stab15`（消息以 `follow stab14, ...` 开头）；普通推送 `main` 与 `stab15` 到 `origin`（GitLab）。
+- 关键输出: 提交 `3c48526`；标签 `stab15`；远端核验见最终报告。
+- 退出码: 0
+
+## 验证与证据
+- 测试/检查: `python -m pytest -q`（同代码树既有实测 407 passed in 335.85s）；`python -m myqcd` exit 0；`python -m compileall -q myqcd` exit 0；Sphinx `docs/en`/`docs/zh` `-W` 均 exit 0；`form-audit --strict` findings=0 errors=0 warnings=0；`form-snapshot-verify`、`form-data-tracking-check`、`form-large-files-check`、`git diff --cached --check` 均 exit 0；MathJax 2339 公式 0 错误；Mermaid 13 8/8 解析通过；`tag-chain.sh --check` 仅剩历史 `stab9`–`stab13` 5 项缺 follow 前缀，新标签 `stab15` 合规。
+- 结果: 文档/引用/公式/思维导图/变量定义与 form 检查通过；新标签与主分支已普通推送。
+- 未验证项: 未运行真实系综/GPU/PyQCD 测试；历史已推送标签 `stab9`–`stab13` 的 follow 前缀修复未执行（需用户明确授权改写已推送标签对象）。
+
+## 变更与产物
+- 文件: `refer/runs/nucleon_gluon_tmd_pdf_gradient_flow_derivation_chain.md`、`docs/derivation_chain_nucleon_gluon_tmd_20261230.md`、本日志、`logs/AGENTS.md`。
+- 产物: 提交 `3c48526`、日志提交（紧随其后）、注解标签 `stab15`、GitLab `origin` 普通推送。
+- 未改动范围: `myqcd/` 业务代码、Lean 资产、包版本 0.6.0、已发布 PyPI 0.6.0、既有已推送标签对象、`refer/` 子模块。
+
+## 风险、限制与下一步
+- 风险: 历史标签 `stab9`–`stab13` 缺少 follow 前缀，`tag-chain.sh --check` 仍返回 1；因已推送且属硬闸门，未执行改写。
+- 阻塞: 历史标签链修复需用户明确确认允许改写已推送标签对象。
+- 下一步: 核对远端 `main` 与 `stab15` 一致；如需修复历史标签链，使用 `tag-chain.sh --repair --apply --remote origin --confirm-remote-rewrite` 前须获得显式授权。
+
+## 用户输入指令
+push~tag
+
+## Agent 全文报告
+--- report begin ---
+已完成推导链文档修订、提交、标签与推送：
+- 提交 `3c48526` 包含 68 条文末编号参考文献、8 个高信息量 Mermaid mindmap、7 个 BiCGSTAB 风格算法块、约 201 行变量总表与 7 处算法局部变量说明；
+- 公式经本地 MathJax 全量渲染 2339 个 0 错误；Mermaid 13 解析 8/8 通过；
+- 日志归档于 `logs/v2026123018.txt`，随后创建 `stab15`（follow stab14）并推送 `main`/`stab15`；
+- 历史 `stab9`–`stab13` follow 前缀问题未改写。
+--- report end ---

@@ -457,3 +457,12 @@
 - 关键内容: 完成 12 维覆盖审计与证据留档；补齐根规则/技能/任务报告；407/95 基线；创建 follow stab13 的 stab14，历史 5 标签缺 follow 受硬闸门未改写
 - 验证: path, size, required sections, conflict markers
 - 批次状态: complete
+
+## gluon-tmd-derivation-expand-push-tag - final - 2026-12-30 18:26:42 +0800
+- 主任务: 梯度流核子胶子 TMD-PDF 推导链修订与 push~tag 交付
+- 日志文件: logs/v2026123018.txt
+- 文件大小: 5245 bytes
+- 触发原因: 任务完成
+- 关键内容: 完成编号参考文献、推导深化、8 个思维导图、7 个算法块、约 201 行变量定义与公式/Mermaid 兼容性修复；提交 3c48526；归档日志后创建 follow stab14 的 stab15
+- 验证: form-audit 0/0/0；MathJax 2339 公式 0 错误；Mermaid 8/8；Sphinx 双语 -W 通过；407 passed 基线；日志提交后普通推送 main 与 stab15
+- 批次状态: complete
