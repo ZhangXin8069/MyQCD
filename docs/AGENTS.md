@@ -35,4 +35,5 @@
 - `docs/content_expansion_ledger_20261109.md`：文档内容扩展台账。
 - `docs/pypi_release_audit_myqcd_20261109.md`：PyPI 发布审计记录。
 - `docs/form_audit_20261229.md`：本次 form 审计冲突表、补齐改动、验证证据与恢复方法。
+- `docs/derivation_chain_nucleon_gluon_tmd_20261230.md`：梯度流核子胶子 TMD-PDF 完整推导链任务与 form 记录。
 - `docs/en/`、`docs/zh/`：Read the Docs 双语站点源目录（页面清单由 `index.rst` 维护）。

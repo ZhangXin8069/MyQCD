@@ -1,11 +1,15 @@
 # AGENTS.md — refer
 
-本目录为 PyQCD 物理说明提供文献辅助，分为三部分：
+本目录为 PyQCD 物理说明提供文献辅助，分为以下部分：
 
 - `git-rep/PyQCD/`：唯一外部源码子模块，探索 PyQCD 物理与接口的事实源；
   `git-rep/PyQCD/refer/` 是其只读书籍、论文、历史代码和外部软件参考树。
 - `papers/`：50 篇格点 QCD/部分子物理论文的英中 LaTeX 转排，用于公式追溯和术语对照。
 - `books/`：格点 QCD 与量子场论教材的英中 LaTeX 转排，用于定义和推导核对。
+- `runs/`：按用户指定任务保存的推导链/运行说明 Markdown（如
+  `runs/nucleon_gluon_tmd_pdf_gradient_flow_derivation_chain.md`）。这些文件只做
+  独立中文综合与路径/行号引用，不复制上游正文、不修改只读子模块；属于根
+  `AGENTS.md` 目录边界内的用户指定落点，与 `git-rep/docs/` 的参考索引分工并存。
 
 ## PyQCD 参考映射
 
@@ -35,6 +39,7 @@
 ## 入口
 
 - PyQCD 参考索引：`git-rep/docs/pyqcd-physics-reference.md`
+- 推导链/运行说明：`runs/nucleon_gluon_tmd_pdf_gradient_flow_derivation_chain.md`
 - 本地论文索引：`papers/INDEX.md`
 - 本地教材说明：`books/AGENTS.md`
 
